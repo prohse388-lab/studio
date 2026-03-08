@@ -1,9 +1,8 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { db, storage } from '@/lib/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { useState } from 'react';
+import { doc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,27 +10,30 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Image as ImageIcon, Loader2, Save, UploadCloud, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { 
+  useFirestore, 
+  useDoc, 
+  useMemoFirebase, 
+  setDocumentNonBlocking,
+  getFirebaseApp 
+} from '@/firebase';
+import { getStorage } from 'firebase/storage';
 
 export default function SettingsPage() {
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [companyName, setCompanyName] = useState('SafetyCorp');
-  const [logoUrl, setLogoUrl] = useState('');
-  const [uploading, setUploading] = useState(false);
+  const db = useFirestore();
+  const storage = getStorage(getFirebaseApp());
   const { toast } = useToast();
+  
+  const settingsRef = useMemoFirebase(() => doc(db, 'company_profile', 'profile'), [db]);
+  const { data: settingsData, isLoading } = useDoc(settingsRef);
 
-  useEffect(() => {
-    const fetchSettings = async () => {
-      const d = await getDoc(doc(db, 'settings', 'general'));
-      if (d.exists()) {
-        const data = d.data();
-        setCompanyName(data.companyName);
-        setLogoUrl(data.companyLogo);
-      }
-      setLoading(false);
-    };
-    fetchSettings();
-  }, []);
+  const [uploading, setUploading] = useState(false);
+  const [localCompanyName, setLocalCompanyName] = useState('');
+  const [localLogoUrl, setLocalLogoUrl] = useState('');
+
+  // Sinkronisasi data awal jika belum ada input lokal
+  const companyName = localCompanyName || settingsData?.companyName || 'HSE Guardian';
+  const logoUrl = localLogoUrl || settingsData?.companyLogoUrl || '';
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -42,32 +44,26 @@ export default function SettingsPage() {
       const storageRef = ref(storage, `logos/${Date.now()}_${file.name}`);
       await uploadBytes(storageRef, file);
       const url = await getDownloadURL(storageRef);
-      setLogoUrl(url);
-      toast({ title: "Logo Uploaded", description: "Save changes to apply permanently." });
+      setLocalLogoUrl(url);
+      toast({ title: "Logo Terunggah", description: "Klik simpan untuk menerapkan perubahan." });
     } catch (err) {
-      toast({ title: "Upload Failed", variant: "destructive" });
+      toast({ title: "Gagal Mengunggah", variant: "destructive" });
     } finally {
       setUploading(false);
     }
   };
 
-  const handleSave = async () => {
-    setSaving(true);
-    try {
-      await setDoc(doc(db, 'settings', 'general'), {
-        companyName,
-        companyLogo: logoUrl,
-        updatedAt: new Date().toISOString()
-      });
-      toast({ title: "Settings Saved", description: "Company profile updated successfully." });
-    } catch (err) {
-      toast({ title: "Save Failed", variant: "destructive" });
-    } finally {
-      setSaving(false);
-    }
+  const handleSave = () => {
+    setDocumentNonBlocking(settingsRef, {
+      companyName,
+      companyLogoUrl: logoUrl,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+    
+    toast({ title: "Pengaturan Disimpan", description: "Profil perusahaan berhasil diperbarui." });
   };
 
-  if (loading) return (
+  if (isLoading) return (
     <div className="flex items-center justify-center h-64">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
@@ -93,7 +89,7 @@ export default function SettingsPage() {
             <Input 
               id="compName" 
               value={companyName} 
-              onChange={e => setCompanyName(e.target.value)} 
+              onChange={e => setLocalCompanyName(e.target.value)} 
               className="h-12 text-lg px-4 bg-muted/30 focus:bg-white transition-all"
             />
           </div>
@@ -125,7 +121,7 @@ export default function SettingsPage() {
                     </label>
                   </Button>
                   {logoUrl && (
-                    <Button variant="ghost" className="text-red-500 hover:text-red-600" onClick={() => setLogoUrl('')}>
+                    <Button variant="ghost" className="text-red-500 hover:text-red-600" onClick={() => setLocalLogoUrl('')}>
                       Hapus
                     </Button>
                   )}
@@ -136,8 +132,8 @@ export default function SettingsPage() {
           </div>
 
           <div className="pt-6 border-t flex justify-end">
-            <Button size="lg" className="px-10 rounded-xl" onClick={handleSave} disabled={saving}>
-              {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Save className="h-4 w-4 mr-2" />}
+            <Button size="lg" className="px-10 rounded-xl" onClick={handleSave}>
+              <Save className="h-4 w-4 mr-2" />
               Simpan Perubahan
             </Button>
           </div>

@@ -1,17 +1,12 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { db } from '@/lib/firebase';
+import { useState } from 'react';
 import { 
   collection, 
-  onSnapshot, 
-  addDoc, 
-  deleteDoc, 
-  doc, 
-  updateDoc,
   query,
-  orderBy
+  orderBy,
+  doc
 } from 'firebase/firestore';
 import { 
   Table, 
@@ -36,6 +31,14 @@ import { Badge } from '@/components/ui/badge';
 import { Plus, Search, Edit2, Trash2, Sparkles, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { aiSafetyRecommendationGenerator } from '@/ai/flows/ai-safety-recommendation-generator';
+import { 
+  useFirestore, 
+  useCollection, 
+  useMemoFirebase,
+  addDocumentNonBlocking,
+  updateDocumentNonBlocking,
+  deleteDocumentNonBlocking
+} from '@/firebase';
 
 interface EmployeeSafety {
   id?: string;
@@ -52,7 +55,9 @@ interface EmployeeSafety {
 }
 
 export default function MasterDataPage() {
-  const [data, setData] = useState<EmployeeSafety[]>([]);
+  const db = useFirestore();
+  const { toast } = useToast();
+  
   const [search, setSearch] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isAiLoading, setIsAiLoading] = useState(false);
@@ -60,44 +65,26 @@ export default function MasterDataPage() {
     nik: '', nama: '', dept: '', jabatan: '', lagging: '0', 
     leadingSafety: '0%', leadingHealth: '0%', concern: '', rekomendasi: '', periode: 'Januari 2024'
   });
-  const { toast } = useToast();
 
-  useEffect(() => {
-    const q = query(collection(db, 'employees'), orderBy('nik', 'asc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const items: EmployeeSafety[] = [];
-      snapshot.forEach((doc) => {
-        items.push({ id: doc.id, ...doc.data() } as EmployeeSafety);
-      });
-      setData(items);
-    });
-    return () => unsubscribe();
-  }, []);
+  const employeesQuery = useMemoFirebase(() => query(collection(db, 'employees'), orderBy('nik', 'asc')), [db]);
+  const { data: employeesData, isLoading: isDataLoading } = useCollection<EmployeeSafety>(employeesQuery);
 
-  const handleSave = async () => {
-    try {
-      if (formData.id) {
-        await updateDoc(doc(db, 'employees', formData.id), { ...formData });
-        toast({ title: "Success", description: "Record updated successfully." });
-      } else {
-        await addDoc(collection(db, 'employees'), { ...formData });
-        toast({ title: "Success", description: "New record added." });
-      }
-      setIsAddOpen(false);
-      resetForm();
-    } catch (err) {
-      toast({ title: "Error", description: "Failed to save record.", variant: "destructive" });
+  const handleSave = () => {
+    if (formData.id) {
+      updateDocumentNonBlocking(doc(db, 'employees', formData.id), { ...formData });
+      toast({ title: "Berhasil", description: "Data berhasil diperbarui." });
+    } else {
+      addDocumentNonBlocking(collection(db, 'employees'), { ...formData });
+      toast({ title: "Berhasil", description: "Data baru telah ditambahkan." });
     }
+    setIsAddOpen(false);
+    resetForm();
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this record?')) return;
-    try {
-      await deleteDoc(doc(db, 'employees', id));
-      toast({ title: "Deleted", description: "Record has been removed." });
-    } catch (err) {
-      toast({ title: "Error", description: "Failed to delete.", variant: "destructive" });
-    }
+  const handleDelete = (id: string) => {
+    if (!confirm('Apakah Anda yakin ingin menghapus data ini?')) return;
+    deleteDocumentNonBlocking(doc(db, 'employees', id));
+    toast({ title: "Terhapus", description: "Data telah dihapus." });
   };
 
   const resetForm = () => {
@@ -109,22 +96,22 @@ export default function MasterDataPage() {
 
   const generateAiRecommendation = async () => {
     if (!formData.concern) {
-      toast({ title: "Input Required", description: "Please enter a safety concern first.", variant: "destructive" });
+      toast({ title: "Input Diperlukan", description: "Silakan masukkan concern safety terlebih dahulu.", variant: "destructive" });
       return;
     }
     setIsAiLoading(true);
     try {
       const result = await aiSafetyRecommendationGenerator({ safetyConcern: formData.concern });
       setFormData(prev => ({ ...prev, rekomendasi: result.recommendations.join('. ') }));
-      toast({ title: "AI Generation Complete", description: "Smart recommendations applied." });
+      toast({ title: "AI Selesai", description: "Rekomendasi cerdas telah diterapkan." });
     } catch (err) {
-      toast({ title: "AI Error", description: "Failed to generate recommendations.", variant: "destructive" });
+      toast({ title: "Kesalahan AI", description: "Gagal menghasilkan rekomendasi.", variant: "destructive" });
     } finally {
       setIsAiLoading(false);
     }
   };
 
-  const filteredData = data.filter(item => 
+  const filteredData = (employeesData || []).filter(item => 
     item.nama.toLowerCase().includes(search.toLowerCase()) || 
     item.nik.includes(search)
   );
@@ -134,7 +121,7 @@ export default function MasterDataPage() {
       <div className="bg-white rounded-2xl shadow-sm border p-4 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-xl font-bold font-headline">Daftar Rapor Safety Karyawan</h1>
-          <p className="text-sm text-muted-foreground">Manage and monitor individual employee safety performance</p>
+          <p className="text-sm text-muted-foreground">Kelola dan pantau kinerja keselamatan individu karyawan</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
@@ -205,15 +192,15 @@ export default function MasterDataPage() {
                       disabled={isAiLoading}
                     >
                       {isAiLoading ? <Loader2 className="h-3 w-3 mr-2 animate-spin" /> : <Sparkles className="h-3 w-3 mr-2" />}
-                      GenAI Assist
+                      Bantuan AI
                     </Button>
                   </div>
                   <Input value={formData.rekomendasi} onChange={e => setFormData({...formData, rekomendasi: e.target.value})} className="italic text-muted-foreground" />
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setIsAddOpen(false)}>Cancel</Button>
-                <Button onClick={handleSave}>Save Changes</Button>
+                <Button variant="outline" onClick={() => setIsAddOpen(false)}>Batal</Button>
+                <Button onClick={handleSave}>Simpan Perubahan</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -233,13 +220,20 @@ export default function MasterDataPage() {
                 <TableHead>Health %</TableHead>
                 <TableHead>Concern</TableHead>
                 <TableHead>Periode</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredData.length === 0 ? (
+              {isDataLoading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="h-32 text-center text-muted-foreground">No records found.</TableCell>
+                  <TableCell colSpan={9} className="h-32 text-center">
+                    <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                    <span className="text-sm text-muted-foreground mt-2 block">Memuat data...</span>
+                  </TableCell>
+                </TableRow>
+              ) : filteredData.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell>
                 </TableRow>
               ) : (
                 filteredData.map((item) => (
