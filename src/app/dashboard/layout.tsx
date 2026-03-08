@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { signOut } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
@@ -27,6 +26,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const auth = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Efek untuk menangani pengalihan jika pengguna tidak terautentikasi
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
   // Menunda pembuatan referensi hingga user tersedia untuk mencegah error "auth: null"
   const settingsRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -43,11 +49,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { label: 'Pengaturan', href: '/dashboard/settings', icon: Settings },
   ];
 
-  if (isUserLoading) return null;
-  
-  if (!user) {
-    router.push('/login');
-    return null;
+  // Tampilkan loading atau null selama status user sedang dicek
+  if (isUserLoading || !user) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center bg-background">
+        <div className="animate-pulse flex flex-col items-center gap-4">
+          <ShieldCheck className="h-12 w-12 text-primary" />
+          <p className="text-sm text-muted-foreground">Memuat...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
