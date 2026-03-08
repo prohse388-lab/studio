@@ -59,8 +59,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   ];
 
   const employeeNavItems = [
+    { label: 'Statistik Performa', href: '/dashboard/profile', icon: UserCircle },
     { label: 'Rapor Saya', href: '/dashboard/my-report', icon: FileUser },
-    { label: 'Profil', href: '/dashboard/profile', icon: UserCircle },
   ];
 
   const navItems = isAdmin ? adminNavItems : employeeNavItems;
