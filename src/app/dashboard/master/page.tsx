@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -49,8 +48,6 @@ import {
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking
 } from '@/firebase';
-import { jsPDF } from 'jspdf';
-import html2canvas from 'html2canvas';
 
 interface EmployeeSafety {
   id?: string;
@@ -172,6 +169,10 @@ export default function MasterDataPage() {
     
     setIsDownloading(true);
     try {
+      // Dynamic import to avoid SSR/Turbopack issues with browser-only libs
+      const html2canvas = (await import('html2canvas')).default;
+      const { jsPDF } = await import('jspdf');
+
       const element = reportRef.current;
       const canvas = await html2canvas(element, {
         scale: 2,
