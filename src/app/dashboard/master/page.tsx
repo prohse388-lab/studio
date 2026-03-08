@@ -179,7 +179,7 @@ export default function MasterDataPage() {
         useCORS: true,
         logging: false,
         backgroundColor: '#ffffff',
-        windowWidth: 794, 
+        windowWidth: 794, // Standard A4 at 96 DPI
         windowHeight: 1123,
       });
       
@@ -491,6 +491,7 @@ export default function MasterDataPage() {
               className="bg-white p-6 mx-auto w-[210mm] h-[297mm] shadow-2xl border-[6px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col"
               style={{ boxSizing: 'border-box' }}
             >
+              {/* Header Rapor */}
               <div className="flex items-start justify-between border-b-2 border-primary pb-3 mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-14 h-14 bg-primary rounded-lg flex items-center justify-center text-white shadow-md overflow-hidden shrink-0">
@@ -513,6 +514,7 @@ export default function MasterDataPage() {
                 </div>
               </div>
 
+              {/* Bagian I: Data Personal */}
               <section className="mb-4">
                 <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">I. DATA PERSONAL KARYAWAN</h2>
                 <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 px-3">
@@ -535,10 +537,12 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
+              {/* Bagian II: KPI */}
               <section className="mb-4">
                 <h2 className="bg-accent/5 text-accent border-l-4 border-accent px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">II. INDIKATOR KINERJA (KPI) SAFETY</h2>
                 
                 <div className="space-y-4">
+                  {/* Lagging */}
                   <div>
                     <h3 className="text-[9px] font-black uppercase text-accent/80 mb-1 ml-2 tracking-widest">A. Lagging Indicator</h3>
                     <div className="border rounded-md overflow-hidden">
@@ -569,6 +573,7 @@ export default function MasterDataPage() {
                     </div>
                   </div>
 
+                  {/* Leading */}
                   <div>
                     <h3 className="text-[9px] font-black uppercase text-green-700 mb-1 ml-2 tracking-widest">B. Leading Safety Indicator</h3>
                     <div className="border rounded-md overflow-hidden">
@@ -613,6 +618,7 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
+              {/* Bagian III: Safety Concern */}
               <section className="mb-4">
                 <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">III. SAFETY CONCERN & CATATAN KEJADIAN</h2>
                 <div className="grid grid-cols-12 gap-3 bg-red-50/20 p-3 rounded-lg border border-red-100">
@@ -631,7 +637,8 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              <section className="mb-4 flex-grow">
+              {/* Bagian IV: Rekomendasi */}
+              <section className="mb-4">
                 <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">IV. REKOMENDASI PENGEMBANGAN</h2>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-3 border border-blue-100 bg-blue-50/10 rounded-lg relative overflow-hidden">
@@ -645,6 +652,20 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
+              {/* Bagian V: Summary Performa & Analisis */}
+              <section className="mb-4 flex-grow">
+                <h2 className="bg-gray-100 text-gray-800 border-l-4 border-gray-800 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">V. RINGKASAN PERFORMA & POIN KRITIKAL</h2>
+                <div className="p-3 border border-gray-200 bg-gray-50/50 rounded-lg">
+                  <p className="text-[9px] leading-relaxed font-medium text-justify">
+                    Laporan ini merangkum pencapaian K3 individu selama periode {selectedReport?.bulan} {selectedReport?.tahun}. 
+                    Meskipun beberapa parameter telah mencapai target, terdapat poin kritikal pada bagian {selectedReport?.catatanKejadian ? 'Safety Concern' : 'Indikator Utama'} 
+                    yang memerlukan perhatian segera. Disarankan untuk memprioritaskan {selectedReport?.devPelatihan || 'pelatihan berkelanjutan'} 
+                    serta pengawasan intensif pada aspek {selectedReport?.catatanKeterangan || 'kepatuhan prosedur'} guna meminimalisir risiko insiden di masa mendatang.
+                  </p>
+                </div>
+              </section>
+
+              {/* Bagian Tanda Tangan */}
               <div className="mt-auto pt-4 border-t border-gray-100 grid grid-cols-3 gap-4 items-end">
                 <div className="text-center">
                   <p className="text-[8px] font-bold uppercase text-muted-foreground mb-10">Dibuat Oleh:</p>
@@ -665,10 +686,12 @@ export default function MasterDataPage() {
                 </div>
               </div>
               
+              {/* Footer Rapor */}
               <div className="text-center mt-2 border-t pt-2 opacity-30">
                  <p className="text-[7px] font-bold text-muted-foreground italic">Dicetak secara sistem pada: {new Date().toLocaleDateString('id-ID')}</p>
               </div>
 
+              {/* Elemen Dekoratif */}
               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10 pointer-events-none"></div>
             </div>
           </div>
