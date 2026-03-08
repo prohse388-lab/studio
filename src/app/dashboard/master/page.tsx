@@ -41,7 +41,8 @@ import {
   AlertTriangle,
   Lightbulb,
   ClipboardList,
-  Target
+  Target,
+  TrendingUp
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
