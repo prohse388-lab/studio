@@ -1,18 +1,15 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { collection, query, where, orderBy, doc } from 'firebase/firestore';
+import { collection, query, where, doc } from 'firebase/firestore';
 import { 
   TrendingUp, 
-  TrendingDown, 
   Activity, 
   Award, 
   AlertTriangle, 
-  Calendar,
   ChevronRight,
   Target,
   ShieldCheck,
-  User,
   Loader2,
   FileSearch,
   Zap
@@ -27,8 +24,7 @@ import {
   CartesianGrid, 
   Tooltip, 
   ResponsiveContainer,
-  Legend,
-  Cell
+  Legend
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -53,7 +49,7 @@ export default function EmployeeProfilePage() {
   }, [db, user]);
   const { data: userData, isLoading: isUserLoading } = useDoc(userRef);
 
-  // 2. Cari semua data Employee (Rapor) berdasarkan NIK untuk satu tahun
+  // 2. Cari semua data Employee (Rapor) berdasarkan NIK
   const reportsQuery = useMemoFirebase(() => {
     if (!userData?.nik) return null;
     return query(
@@ -63,7 +59,7 @@ export default function EmployeeProfilePage() {
   }, [db, userData]);
   const { data: reportsData, isLoading: isReportsLoading } = useCollection(reportsQuery);
 
-  // 3. Olah data untuk Chart
+  // 3. Olah data untuk Chart (Urutkan kronologis)
   const chartData = useMemo(() => {
     if (!reportsData) return [];
     
@@ -76,7 +72,7 @@ export default function EmployeeProfilePage() {
       .map(report => ({
         name: report.bulan.substring(0, 3),
         safetyIndex: parseFloat(report.sapAchieve?.replace('%', '') || '0'),
-        healthIndex: 100 - parseFloat(report.absenAktual || '0') * 10, // Simulasi index kesehatan
+        healthIndex: Math.max(0, 100 - (parseFloat(report.absenAktual || '0') * 5)), // Simulasi index kesehatan (max 100)
         sap: parseFloat(report.sapAktual || '0'),
         p5m: parseFloat(report.p5mAktual || '0'),
         coaching: parseFloat(report.coachingAktual || '0'),
@@ -85,16 +81,26 @@ export default function EmployeeProfilePage() {
       }));
   }, [reportsData]);
 
-  // 4. Hitung Statistik Kumulatif
+  // 4. Hitung Statistik Kumulatif (Akumulasi Otomatis)
   const stats = useMemo(() => {
     if (!reportsData || reportsData.length === 0) return null;
-    const latest = reportsData[reportsData.length - 1];
+    
+    // Urutkan untuk dapet laporan terakhir
+    const sorted = [...reportsData].sort((a, b) => {
+      const yearDiff = (parseInt(b.tahun) || 0) - (parseInt(a.tahun) || 0);
+      if (yearDiff !== 0) return yearDiff;
+      return (MONTH_MAP[b.bulan] || 0) - (MONTH_MAP[a.bulan] || 0);
+    });
+
+    const latest = sorted[0];
     const totalSap = reportsData.reduce((acc, curr) => acc + (parseFloat(curr.sapAktual) || 0), 0);
+    const totalP5m = reportsData.reduce((acc, curr) => acc + (parseFloat(curr.p5mAktual) || 0), 0);
     const avgSafety = reportsData.reduce((acc, curr) => acc + parseFloat(curr.sapAchieve?.replace('%', '') || '0'), 0) / reportsData.length;
     
     return {
       latest,
       totalSap,
+      totalP5m,
       avgSafety: Math.round(avgSafety),
       totalReports: reportsData.length
     };
@@ -185,10 +191,10 @@ export default function EmployeeProfilePage() {
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div className="space-y-1">
-                <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Index Safety</p>
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Avg Safety Index</p>
                 <h3 className="text-3xl font-black text-primary">{stats?.avgSafety}%</h3>
                 <div className="flex items-center text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full w-fit">
-                  <TrendingUp className="h-3 w-3 mr-1" /> Rata-rata Tahunan
+                  <TrendingUp className="h-3 w-3 mr-1" /> Kumulatif {stats?.totalReports} Bulan
                 </div>
               </div>
               <div className="bg-primary/10 p-3 rounded-2xl">
@@ -204,7 +210,7 @@ export default function EmployeeProfilePage() {
               <div className="space-y-1">
                 <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Total SAP</p>
                 <h3 className="text-3xl font-black text-green-600">{stats?.totalSap}</h3>
-                <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">Observasi Dilakukan</div>
+                <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">Observasi Kumulatif</div>
               </div>
               <div className="bg-green-100 p-3 rounded-2xl">
                 <ShieldCheck className="h-5 w-5 text-green-600" />
@@ -217,12 +223,12 @@ export default function EmployeeProfilePage() {
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div className="space-y-1">
-                <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Absen Sakit</p>
-                <h3 className="text-3xl font-black text-accent">{stats?.latest?.absenAktual} <span className="text-sm">Hari</span></h3>
-                <div className="text-[10px] text-accent font-bold uppercase tracking-tighter italic">Bulan Terakhir</div>
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Total P5M</p>
+                <h3 className="text-3xl font-black text-blue-600">{stats?.totalP5m}</h3>
+                <div className="text-[10px] text-blue-600/70 font-bold uppercase tracking-tighter">Sesi Narasumber</div>
               </div>
-              <div className="bg-accent/10 p-3 rounded-2xl">
-                <Activity className="h-5 w-5 text-accent" />
+              <div className="bg-blue-50 p-3 rounded-2xl">
+                <Activity className="h-5 w-5 text-blue-600" />
               </div>
             </div>
           </CardContent>
@@ -234,7 +240,7 @@ export default function EmployeeProfilePage() {
               <div className="space-y-1">
                 <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Record Kejadian</p>
                 <h3 className="text-3xl font-black text-red-600">{stats?.latest?.injuryAktual}</h3>
-                <div className="text-[10px] text-red-600 font-bold uppercase tracking-tighter">Injury / Property Damage</div>
+                <div className="text-[10px] text-red-600 font-bold uppercase tracking-tighter italic">Laporan Terakhir ({stats?.latest?.bulan})</div>
               </div>
               <div className="bg-red-50 p-3 rounded-2xl">
                 <AlertTriangle className="h-5 w-5 text-red-600" />
@@ -253,9 +259,9 @@ export default function EmployeeProfilePage() {
               <div>
                 <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center">
                   <TrendingUp className="h-5 w-5 mr-2 text-primary" />
-                  Tren Performa Safety & Kesehatan
+                  Tren Performa Safety & Kesehatan (Kumulatif)
                 </CardTitle>
-                <CardDescription className="font-medium">Visualisasi grafik bulanan indikator K3 Anda.</CardDescription>
+                <CardDescription className="font-medium">Visualisasi grafik bulanan indikator K3 Anda sepanjang tahun.</CardDescription>
               </div>
               <Badge variant="outline" className="border-primary/20 text-primary font-bold">TAHUN {stats?.latest?.tahun}</Badge>
             </div>
@@ -324,7 +330,7 @@ export default function EmployeeProfilePage() {
               <Target className="h-5 w-5 mr-2 text-primary" />
               Leading Indicators
             </CardTitle>
-            <CardDescription className="font-medium">Total aktivitas periode ini.</CardDescription>
+            <CardDescription className="font-medium">Total aktivitas per bulan.</CardDescription>
           </CardHeader>
           <CardContent className="pt-8">
             <div className="h-[350px] w-full">
@@ -353,66 +359,37 @@ export default function EmployeeProfilePage() {
         </Card>
       </div>
 
-      {/* Detail Breakdown Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="border-none shadow-sm rounded-3xl bg-primary/5 border border-primary/10">
-          <CardContent className="p-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="bg-white p-2 rounded-xl shadow-sm"><Award className="h-5 w-5 text-primary" /></div>
-              <h4 className="font-black text-sm uppercase text-primary">Strengths (Kekuatan)</h4>
-            </div>
-            <ul className="space-y-3">
-              <li className="flex gap-3 text-xs font-semibold text-gray-700">
-                <ShieldCheck className="h-4 w-4 text-green-500 shrink-0" />
-                Index Safety stabil di angka {stats?.avgSafety}% dalam {stats?.totalReports} bulan terakhir.
+      {/* Summary Analysis Section */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="border-none shadow-sm rounded-3xl bg-green-50/30 border border-green-100/50">
+          <CardContent className="p-8">
+            <h4 className="font-black text-sm uppercase text-green-800 mb-4 flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5" /> Analisis Kekuatan
+            </h4>
+            <ul className="space-y-4">
+              <li className="text-sm font-medium text-gray-700 leading-relaxed">
+                Rata-rata Safety Index Anda mencapai <span className="font-bold text-green-700">{stats?.avgSafety}%</span>, menunjukkan kepatuhan yang konsisten terhadap prosedur K3.
               </li>
-              <li className="flex gap-3 text-xs font-semibold text-gray-700">
-                <ShieldCheck className="h-4 w-4 text-green-500 shrink-0" />
-                Partisipasi aktif sebagai narasumber P5M.
+              <li className="text-sm font-medium text-gray-700 leading-relaxed">
+                Total kontribusi P5M sebanyak <span className="font-bold text-green-700">{stats?.totalP5m} sesi</span> merupakan pencapaian positif dalam budaya berbagi keamanan.
               </li>
             </ul>
           </CardContent>
         </Card>
-
-        <Card className="border-none shadow-sm rounded-3xl bg-accent/5 border border-accent/10">
-          <CardContent className="p-6 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="bg-white p-2 rounded-xl shadow-sm"><Activity className="h-5 w-5 text-accent" /></div>
-              <h4 className="font-black text-sm uppercase text-accent">Area Pengembangan</h4>
-            </div>
-            <ul className="space-y-3">
-              <li className="flex gap-3 text-xs font-semibold text-gray-700">
-                <TrendingUp className="h-4 w-4 text-accent shrink-0" />
-                Perlu meningkatkan kualitas observasi SAP (Safety Awareness Program).
+        
+        <Card className="border-none shadow-sm rounded-3xl bg-blue-50/30 border border-blue-100/50">
+          <CardContent className="p-8">
+            <h4 className="font-black text-sm uppercase text-blue-800 mb-4 flex items-center gap-2">
+              <Zap className="w-5 h-5" /> Fokus Pengembangan
+            </h4>
+            <ul className="space-y-4">
+              <li className="text-sm font-medium text-gray-700 leading-relaxed">
+                Pertahankan konsistensi observasi SAP setiap bulan untuk mencapai target optimal perusahaan.
               </li>
-              <li className="flex gap-3 text-xs font-semibold text-gray-700">
-                <TrendingUp className="h-4 w-4 text-accent shrink-0" />
-                Optimalkan konsistensi kehadiran dalam program coaching.
+              <li className="text-sm font-medium text-gray-700 leading-relaxed">
+                Tingkatkan partisipasi dalam program Coaching untuk pengembangan kompetensi kepemimpinan keselamatan.
               </li>
             </ul>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-sm rounded-3xl bg-gray-900 text-white">
-          <CardContent className="p-6 flex flex-col h-full justify-between">
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="bg-white/10 p-2 rounded-xl shadow-sm"><ShieldCheck className="h-5 w-5 text-primary" /></div>
-                <h4 className="font-black text-sm uppercase">Komitmen Safety</h4>
-              </div>
-              <p className="text-xs text-white/70 leading-relaxed italic">
-                "Keselamatan bukan hanya tentang mengikuti aturan, tapi tentang saling menjaga agar semua bisa pulang dengan sehat setiap hari."
-              </p>
-            </div>
-            <div className="pt-6">
-              <Button 
-                variant="outline" 
-                className="w-full rounded-2xl border-white/20 hover:bg-white/10 text-white font-bold"
-                onClick={() => router.push('/dashboard/my-report')}
-              >
-                LIHAT DETAIL RAPOR
-              </Button>
-            </div>
           </CardContent>
         </Card>
       </div>

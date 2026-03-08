@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useRef } from 'react';
-import { doc, collection, query, where, getDocs } from 'firebase/firestore';
+import { useState, useRef, useMemo } from 'react';
+import { doc, collection, query, where } from 'firebase/firestore';
 import { 
   ShieldCheck, 
   User, 
@@ -14,13 +14,26 @@ import {
   Download,
   Loader2,
   FileSearch,
-  AlertCircle
+  AlertCircle,
+  Calendar
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useUser, useDoc, useMemoFirebase, useCollection } from '@/firebase';
+
+const MONTH_MAP: Record<string, number> = {
+  'Januari': 1, 'Februari': 2, 'Maret': 3, 'April': 4, 'Mei': 5, 'Juni': 6,
+  'Juli': 7, 'Agustus': 8, 'September': 9, 'Oktober': 10, 'November': 11, 'Desember': 12
+};
 
 export default function MyReportPage() {
   const db = useFirestore();
@@ -28,6 +41,7 @@ export default function MyReportPage() {
   const { toast } = useToast();
   const reportRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [selectedPeriod, setSelectedPeriod] = useState<string>('');
 
   // 1. Ambil data User untuk dapet NIK
   const userRef = useMemoFirebase(() => {
@@ -36,14 +50,29 @@ export default function MyReportPage() {
   }, [db, user]);
   const { data: userData, isLoading: isUserLoading } = useDoc(userRef);
 
-  // 2. Cari data Employee berdasarkan NIK
-  const employeesQuery = useMemoFirebase(() => {
+  // 2. Cari semua data Employee (Rapor) berdasarkan NIK
+  const reportsQuery = useMemoFirebase(() => {
     if (!userData?.nik) return null;
     return query(collection(db, 'employees'), where('nik', '==', userData.nik));
   }, [db, userData]);
-  const { data: employeeData, isLoading: isEmployeeLoading } = useCollection(employeesQuery);
+  const { data: allReports, isLoading: isEmployeeLoading } = useCollection(reportsQuery);
 
-  const selectedReport = employeeData?.[0]; // Ambil laporan terbaru atau pertama
+  // 3. Urutkan laporan berdasarkan waktu (Terbaru di atas)
+  const sortedReports = useMemo(() => {
+    if (!allReports) return [];
+    return [...allReports].sort((a, b) => {
+      const yearDiff = (parseInt(b.tahun) || 0) - (parseInt(a.tahun) || 0);
+      if (yearDiff !== 0) return yearDiff;
+      return (MONTH_MAP[b.bulan] || 0) - (MONTH_MAP[a.bulan] || 0);
+    });
+  }, [allReports]);
+
+  // 4. Tentukan laporan yang sedang dipilih
+  const selectedReport = useMemo(() => {
+    if (sortedReports.length === 0) return null;
+    if (!selectedPeriod) return sortedReports[0];
+    return sortedReports.find(r => `${r.bulan}-${r.tahun}` === selectedPeriod) || sortedReports[0];
+  }, [sortedReports, selectedPeriod]);
 
   const settingsRef = useMemoFirebase(() => doc(db, 'company_profile', 'profile'), [db]);
   const { data: settingsData } = useDoc(settingsRef);
@@ -61,7 +90,7 @@ export default function MyReportPage() {
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`Rapor_Safety_${selectedReport.nik}.pdf`);
+      pdf.save(`Rapor_Safety_${selectedReport.nik}_${selectedReport.bulan}_${selectedReport.tahun}.pdf`);
       toast({ title: "Berhasil", description: "Rapor berhasil diunduh." });
     } catch (error) {
       toast({ title: "Gagal", description: "Terjadi kesalahan saat mengunduh PDF.", variant: "destructive" });
@@ -92,7 +121,7 @@ export default function MyReportPage() {
         <CardContent className="p-8 text-center space-y-4">
           <FileSearch className="h-12 w-12 text-blue-500 mx-auto" />
           <h2 className="text-xl font-black text-blue-900 uppercase">Data Belum Tersedia</h2>
-          <p className="text-sm text-blue-700">Rapor Anda (NIK: {userData.nik}) belum dimasukkan oleh Admin ke dalam sistem untuk periode ini.</p>
+          <p className="text-sm text-blue-700">Rapor Anda (NIK: {userData.nik}) belum dimasukkan oleh Admin ke dalam sistem.</p>
         </CardContent>
       </Card>
     );
@@ -100,21 +129,52 @@ export default function MyReportPage() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-20">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border">
         <div>
           <h1 className="text-2xl font-black uppercase tracking-tight font-headline">Rapor Performa K3 Saya</h1>
-          <p className="text-muted-foreground italic">Lihat pencapaian keselamatan kerja Anda secara transparan.</p>
+          <p className="text-muted-foreground italic text-sm">Pilih periode laporan untuk melihat detail pencapaian Anda.</p>
         </div>
-        <Button size="lg" className="rounded-xl font-black shadow-lg shadow-primary/20" onClick={handleDownloadPDF} disabled={isDownloading}>
-          {isDownloading ? <Loader2 className="animate-spin mr-2" /> : <Download className="mr-2" />}
-          Unduh PDF
-        </Button>
+        
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-primary" />
+            <Select 
+              value={`${selectedReport.bulan}-${selectedReport.tahun}`} 
+              onValueChange={setSelectedPeriod}
+            >
+              <SelectTrigger className="w-[200px] rounded-xl font-bold">
+                <SelectValue placeholder="Pilih Periode" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl">
+                {sortedReports.map((report) => (
+                  <SelectItem 
+                    key={`${report.bulan}-${report.tahun}`} 
+                    value={`${report.bulan}-${report.tahun}`}
+                    className="font-medium"
+                  >
+                    {report.bulan} {report.tahun}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Button 
+            size="lg" 
+            className="rounded-xl font-black shadow-lg shadow-primary/20 px-6" 
+            onClick={handleDownloadPDF} 
+            disabled={isDownloading}
+          >
+            {isDownloading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <Download className="mr-2 h-4 w-4" />}
+            Unduh PDF
+          </Button>
+        </div>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex justify-center overflow-auto pb-10">
         <div 
           ref={reportRef} 
-          className="bg-white p-5 w-[210mm] min-h-[297mm] shadow-2xl border-[4px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col"
+          className="bg-white p-5 w-[210mm] min-h-[297mm] shadow-2xl border-[4px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col shrink-0"
           style={{ boxSizing: 'border-box' }}
         >
           {/* Header Rapor */}
@@ -228,6 +288,12 @@ export default function MyReportPage() {
                         <TableCell className="py-0 h-7">{selectedReport.p5mTarget}</TableCell>
                         <TableCell className="py-0 h-7">{selectedReport.p5mAktual}</TableCell>
                         <TableCell className="bg-green-50 text-green-700 py-0 h-7">{selectedReport.p5mAchieve}</TableCell>
+                      </TableRow>
+                      <TableRow className="h-7">
+                        <TableCell className="text-left font-black py-0 h-7">Coaching Anak Asuh</TableCell>
+                        <TableCell className="py-0 h-7">{selectedReport.coachingTarget}</TableCell>
+                        <TableCell className="py-0 h-7">{selectedReport.coachingAktual}</TableCell>
+                        <TableCell className="bg-green-50 text-green-700 py-0 h-7">{selectedReport.coachingAchieve}</TableCell>
                       </TableRow>
                     </TableBody>
                   </Table>
