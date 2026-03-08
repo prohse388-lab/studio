@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { auth } from '@/lib/firebase';
 import { confirmPasswordReset, verifyPasswordResetCode } from 'firebase/auth';
 import { ShieldCheck, Lock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/firebase';
 import Link from 'next/link';
 
 export default function ResetPasswordPage() {
@@ -23,6 +23,7 @@ export default function ResetPasswordPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
+  const auth = useAuth();
   
   const oobCode = searchParams.get('oobCode');
 
@@ -44,7 +45,7 @@ export default function ResetPasswordPage() {
         setIsValidCode(false);
         setVerifying(false);
       });
-  }, [oobCode]);
+  }, [oobCode, auth]);
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();

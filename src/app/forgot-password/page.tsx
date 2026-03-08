@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { auth } from '@/lib/firebase';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import { ShieldCheck, Mail, ArrowLeft, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/firebase';
 import Link from 'next/link';
 
 export default function ForgotPasswordPage() {
@@ -16,6 +16,7 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const { toast } = useToast();
+  const auth = useAuth();
 
   const handleResetRequest = async (e: React.FormEvent) => {
     e.preventDefault();

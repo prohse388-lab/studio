@@ -1,15 +1,15 @@
-
 'use client';
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/firebase';
 
 export default function Home() {
   const router = useRouter();
+  const auth = useAuth();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -18,7 +18,7 @@ export default function Home() {
       }
     });
     return () => unsubscribe();
-  }, [router]);
+  }, [router, auth]);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
