@@ -174,14 +174,13 @@ export default function MasterDataPage() {
 
       const element = reportRef.current;
       
-      // Menggunakan scale yang cukup tinggi untuk kualitas cetak tanpa merusak layout
       const canvas = await html2canvas(element, {
         scale: 3,
         useCORS: true,
         logging: false,
         backgroundColor: '#ffffff',
-        windowWidth: 794, // 210mm approx in px at 96dpi
-        windowHeight: 1123, // 297mm approx in px at 96dpi
+        windowWidth: 794, 
+        windowHeight: 1123,
       });
       
       const imgData = canvas.toDataURL('image/png');
@@ -194,7 +193,6 @@ export default function MasterDataPage() {
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
       
-      // Memaksa gambar mengisi tepat satu halaman A4
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       pdf.save(`Rapor_Safety_${selectedReport.nik}_${selectedReport.bulan}_${selectedReport.tahun}.pdf`);
       
@@ -263,7 +261,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Lagging Section Header */}
                 <div className="md:col-span-12">
                    <h3 className="font-bold text-accent flex items-center gap-2 text-base">
                     <span className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-xs font-bold">2</span>
@@ -291,7 +288,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Leading Safety Section Header */}
                 <div className="md:col-span-12 pt-4">
                    <h3 className="font-bold text-green-700 flex items-center gap-2 text-base">
                     <span className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-xs font-bold">3</span>
@@ -299,7 +295,6 @@ export default function MasterDataPage() {
                   </h3>
                 </div>
 
-                {/* Leading Grid */}
                 <div className="md:col-span-12 grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div className="space-y-4 border rounded-xl p-4 bg-green-50/30">
                     <h4 className="font-semibold text-xs text-green-800 border-b pb-2">SAP</h4>
@@ -335,7 +330,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Safety Concern Section */}
                 <div className="md:col-span-6 pt-4">
                    <h3 className="font-bold text-red-700 flex items-center gap-2 text-base">
                     <span className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-xs font-bold">4</span>
@@ -351,7 +345,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Recommendation Section */}
                 <div className="md:col-span-6 pt-4">
                    <h3 className="font-bold text-blue-700 flex items-center gap-2 text-base">
                     <span className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold">5</span>
@@ -369,7 +362,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Time Section */}
                 <div className="space-y-4 md:col-span-12 pt-4 border-t mt-4">
                   <h3 className="font-bold text-gray-700 flex items-center gap-2 text-base">
                     <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold">6</span>
@@ -396,7 +388,6 @@ export default function MasterDataPage() {
         </div>
       </div>
 
-      {/* Main Table Container */}
       <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div className="overflow-x-auto">
           <Table className="min-w-[3200px]">
@@ -487,7 +478,6 @@ export default function MasterDataPage() {
         </div>
       </div>
 
-      {/* Report Preview Dialog */}
       <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
         <DialogContent className="max-w-[850px] max-h-[95vh] overflow-auto p-0 border-none bg-transparent shadow-none">
           <DialogHeader className="sr-only">
@@ -495,14 +485,12 @@ export default function MasterDataPage() {
             <DialogDescription>Halaman pratinjau untuk laporan kinerja kesehatan dan keselamatan kerja karyawan.</DialogDescription>
           </DialogHeader>
           
-          {/* Container wrapper for A4 scaling */}
           <div className="flex flex-col items-center bg-transparent">
             <div 
               ref={reportRef} 
               className="bg-white p-6 mx-auto w-[210mm] h-[297mm] shadow-2xl border-[6px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col"
               style={{ boxSizing: 'border-box' }}
             >
-              {/* Header Rapor - Thinner padding for A4 */}
               <div className="flex items-start justify-between border-b-2 border-primary pb-3 mb-4">
                 <div className="flex items-center gap-3">
                   <div className="w-14 h-14 bg-primary rounded-lg flex items-center justify-center text-white shadow-md overflow-hidden shrink-0">
@@ -525,7 +513,6 @@ export default function MasterDataPage() {
                 </div>
               </div>
 
-              {/* I. DATA PERSONAL - Smaller text */}
               <section className="mb-4">
                 <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">I. DATA PERSONAL KARYAWAN</h2>
                 <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 px-3">
@@ -548,12 +535,10 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* II. INDIKATOR KINERJA - Compact Tables */}
               <section className="mb-4">
                 <h2 className="bg-accent/5 text-accent border-l-4 border-accent px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">II. INDIKATOR KINERJA (KPI) SAFETY</h2>
                 
                 <div className="space-y-4">
-                  {/* Lagging Table */}
                   <div>
                     <h3 className="text-[9px] font-black uppercase text-accent/80 mb-1 ml-2 tracking-widest">A. Lagging Indicator</h3>
                     <div className="border rounded-md overflow-hidden">
@@ -584,7 +569,6 @@ export default function MasterDataPage() {
                     </div>
                   </div>
 
-                  {/* Leading Table */}
                   <div>
                     <h3 className="text-[9px] font-black uppercase text-green-700 mb-1 ml-2 tracking-widest">B. Leading Safety Indicator</h3>
                     <div className="border rounded-md overflow-hidden">
@@ -629,7 +613,6 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* III. SAFETY CONCERN - Compact Grid */}
               <section className="mb-4">
                 <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">III. SAFETY CONCERN & CATATAN KEJADIAN</h2>
                 <div className="grid grid-cols-12 gap-3 bg-red-50/20 p-3 rounded-lg border border-red-100">
@@ -648,7 +631,6 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* IV. REKOMENDASI - Smaller cards */}
               <section className="mb-4 flex-grow">
                 <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">IV. REKOMENDASI PENGEMBANGAN</h2>
                 <div className="grid grid-cols-2 gap-4">
@@ -663,27 +645,30 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Footer Signatures - Compacted for A4 */}
-              <div className="mt-auto pt-6 border-t border-gray-100 flex justify-between items-end">
-                <div className="text-center w-40">
-                  <p className="text-[8px] font-bold uppercase text-muted-foreground mb-12 underline">Atasan Langsung / Supervisor</p>
-                  <div className="h-0.5 w-full bg-gray-200 mb-1"></div>
-                  <p className="text-[9px] font-black uppercase">(......................................)</p>
+              <div className="mt-auto pt-4 border-t border-gray-100 grid grid-cols-3 gap-4 items-end">
+                <div className="text-center">
+                  <p className="text-[8px] font-bold uppercase text-muted-foreground mb-10">Dibuat Oleh:</p>
+                  <p className="text-[9px] font-black uppercase underline decoration-1 underline-offset-2">Alya Sekar</p>
+                  <p className="text-[7px] font-bold text-muted-foreground uppercase">HSE Officer</p>
                 </div>
-                <div className="text-center px-4">
-                  <div className="w-16 h-16 border-2 border-primary/20 rounded-full flex items-center justify-center opacity-10 mx-auto mb-2 scale-125">
-                     <ShieldCheck className="w-10 h-10 text-primary" />
-                  </div>
-                  <p className="text-[8px] font-bold text-muted-foreground italic">Dicetak secara sistem pada: {new Date().toLocaleDateString('id-ID')}</p>
+                
+                <div className="text-center">
+                  <p className="text-[8px] font-bold uppercase text-muted-foreground mb-10">Diketahui:</p>
+                  <p className="text-[9px] font-black uppercase underline decoration-1 underline-offset-2">Prasetya Arif W</p>
+                  <p className="text-[7px] font-bold text-muted-foreground uppercase">HSE Superintendent</p>
                 </div>
-                <div className="text-center w-40">
-                  <p className="text-[8px] font-bold uppercase text-muted-foreground mb-12 underline">HSE Officer / Department</p>
-                  <div className="h-0.5 w-full bg-gray-200 mb-1"></div>
-                  <p className="text-[9px] font-black uppercase">(......................................)</p>
+
+                <div className="text-center">
+                  <p className="text-[8px] font-bold uppercase text-muted-foreground mb-10">Disetujui Oleh:</p>
+                  <p className="text-[9px] font-black uppercase underline decoration-1 underline-offset-2">Syaiful Anwar</p>
+                  <p className="text-[7px] font-bold text-muted-foreground uppercase">PJO</p>
                 </div>
               </div>
+              
+              <div className="text-center mt-2 border-t pt-2 opacity-30">
+                 <p className="text-[7px] font-bold text-muted-foreground italic">Dicetak secara sistem pada: {new Date().toLocaleDateString('id-ID')}</p>
+              </div>
 
-              {/* Background Decoration */}
               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -z-10 pointer-events-none"></div>
             </div>
           </div>
