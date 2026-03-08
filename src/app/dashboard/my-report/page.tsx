@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useMemo } from 'react';
@@ -15,7 +16,11 @@ import {
   Loader2,
   FileSearch,
   AlertCircle,
-  Calendar
+  Calendar,
+  HeartPulse,
+  Scale,
+  Dumbbell,
+  Cigarette
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -43,21 +48,18 @@ export default function MyReportPage() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState<string>('');
 
-  // 1. Ambil data User untuk dapet NIK
   const userRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(db, 'users', user.uid);
   }, [db, user]);
   const { data: userData, isLoading: isUserLoading } = useDoc(userRef);
 
-  // 2. Cari semua data Employee (Rapor) berdasarkan NIK
   const reportsQuery = useMemoFirebase(() => {
     if (!userData?.nik) return null;
     return query(collection(db, 'employees'), where('nik', '==', userData.nik));
   }, [db, userData]);
   const { data: allReports, isLoading: isEmployeeLoading } = useCollection(reportsQuery);
 
-  // 3. Urutkan laporan berdasarkan waktu (Terbaru di atas)
   const sortedReports = useMemo(() => {
     if (!allReports) return [];
     return [...allReports].sort((a, b) => {
@@ -67,7 +69,6 @@ export default function MyReportPage() {
     });
   }, [allReports]);
 
-  // 4. Tentukan laporan yang sedang dipilih
   const selectedReport = useMemo(() => {
     if (sortedReports.length === 0) return null;
     if (!selectedPeriod) return sortedReports[0];
@@ -90,7 +91,7 @@ export default function MyReportPage() {
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`Rapor_Safety_${selectedReport.nik}_${selectedReport.bulan}_${selectedReport.tahun}.pdf`);
+      pdf.save(`Rapor_HSE_${selectedReport.nik}_${selectedReport.bulan}_${selectedReport.tahun}.pdf`);
       toast({ title: "Berhasil", description: "Rapor berhasil diunduh." });
     } catch (error) {
       toast({ title: "Gagal", description: "Terjadi kesalahan saat mengunduh PDF.", variant: "destructive" });
@@ -105,11 +106,11 @@ export default function MyReportPage() {
 
   if (!userData?.nik) {
     return (
-      <Card className="max-w-md mx-auto mt-20 border-red-100 bg-red-50">
-        <CardContent className="p-8 text-center space-y-4">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto" />
-          <h2 className="text-xl font-black text-red-900 uppercase">Akses Dibatasi</h2>
-          <p className="text-sm text-red-700">Akun Anda belum ditautkan ke NIK Karyawan. Silakan hubungi Admin HSE untuk menautkan akun Anda.</p>
+      <Card className="max-w-md mx-auto mt-20 border-red-100 bg-red-50 rounded-3xl overflow-hidden shadow-xl">
+        <CardContent className="p-10 text-center space-y-4">
+          <AlertCircle className="h-16 w-16 text-red-500 mx-auto" />
+          <h2 className="text-2xl font-black text-red-900 uppercase tracking-tight">NIK Belum Tertaut</h2>
+          <p className="text-sm text-red-700 italic font-medium">Akun Anda belum ditautkan ke NIK Karyawan. Silakan hubungi Admin HSE untuk sinkronisasi data.</p>
         </CardContent>
       </Card>
     );
@@ -117,11 +118,11 @@ export default function MyReportPage() {
 
   if (!selectedReport) {
     return (
-      <Card className="max-w-md mx-auto mt-20 border-blue-100 bg-blue-50">
-        <CardContent className="p-8 text-center space-y-4">
-          <FileSearch className="h-12 w-12 text-blue-500 mx-auto" />
-          <h2 className="text-xl font-black text-blue-900 uppercase">Data Belum Tersedia</h2>
-          <p className="text-sm text-blue-700">Rapor Anda (NIK: {userData.nik}) belum dimasukkan oleh Admin ke dalam sistem.</p>
+      <Card className="max-w-md mx-auto mt-20 border-blue-100 bg-blue-50 rounded-3xl shadow-xl">
+        <CardContent className="p-10 text-center space-y-4">
+          <FileSearch className="h-16 w-16 text-blue-500 mx-auto" />
+          <h2 className="text-2xl font-black text-blue-900 uppercase tracking-tight">Rapor Kosong</h2>
+          <p className="text-sm text-blue-700 italic font-medium">Sistem belum menemukan data rapor untuk NIK {userData.nik} pada database.</p>
         </CardContent>
       </Card>
     );
@@ -129,20 +130,20 @@ export default function MyReportPage() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-20">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border">
-        <div>
-          <h1 className="text-2xl font-black uppercase tracking-tight font-headline">Rapor Performa K3 Saya</h1>
-          <p className="text-muted-foreground italic text-sm">Pilih periode laporan untuk melihat detail pencapaian Anda.</p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-sm border relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full pointer-events-none"></div>
+        <div className="relative z-10">
+          <h1 className="text-2xl font-black uppercase tracking-tight font-headline text-primary">Portal Rapor HSE Saya</h1>
+          <p className="text-muted-foreground italic text-sm font-medium">Transparansi performa K3L Anda setiap periode.</p>
         </div>
         
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-primary" />
+        <div className="flex flex-wrap items-center gap-4 relative z-10">
+          <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-xl border shadow-inner">
             <Select 
               value={`${selectedReport.bulan}-${selectedReport.tahun}`} 
               onValueChange={setSelectedPeriod}
             >
-              <SelectTrigger className="w-[200px] rounded-xl font-bold">
+              <SelectTrigger className="w-[180px] rounded-lg font-black border-none bg-transparent shadow-none">
                 <SelectValue placeholder="Pilih Periode" />
               </SelectTrigger>
               <SelectContent className="rounded-xl">
@@ -150,7 +151,7 @@ export default function MyReportPage() {
                   <SelectItem 
                     key={`${report.bulan}-${report.tahun}`} 
                     value={`${report.bulan}-${report.tahun}`}
-                    className="font-medium"
+                    className="font-bold"
                   >
                     {report.bulan} {report.tahun}
                   </SelectItem>
@@ -161,11 +162,11 @@ export default function MyReportPage() {
 
           <Button 
             size="lg" 
-            className="rounded-xl font-black shadow-lg shadow-primary/20 px-6" 
+            className="rounded-xl font-black shadow-lg shadow-primary/20 px-8 uppercase tracking-widest" 
             onClick={handleDownloadPDF} 
             disabled={isDownloading}
           >
-            {isDownloading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <Download className="mr-2 h-4 w-4" />}
+            {isDownloading ? <Loader2 className="animate-spin mr-3 h-4 w-4" /> : <Download className="mr-3 h-4 w-4" />}
             Unduh PDF
           </Button>
         </div>
@@ -174,126 +175,115 @@ export default function MyReportPage() {
       <div className="flex justify-center overflow-auto pb-10">
         <div 
           ref={reportRef} 
-          className="bg-white p-5 w-[210mm] min-h-[297mm] shadow-2xl border-[4px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col shrink-0"
+          className="bg-white p-6 w-[210mm] min-h-[297mm] shadow-2xl border-[4px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col shrink-0"
           style={{ boxSizing: 'border-box' }}
         >
           {/* Header Rapor */}
-          <div className="flex items-start justify-between border-b-2 border-primary pb-2 mb-3">
-            <div className="flex items-center gap-3">
-              <div className="w-14 h-14 bg-primary rounded-lg flex items-center justify-center text-white shadow-md overflow-hidden shrink-0">
+          <div className="flex items-start justify-between border-b-4 border-primary pb-3 mb-4">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg overflow-hidden shrink-0">
                 {settingsData?.companyLogoUrl ? (
                   <img src={settingsData.companyLogoUrl} alt="Logo" className="w-full h-full object-cover" />
                 ) : (
-                  <ShieldCheck className="w-8 h-8" />
+                  <ShieldCheck className="w-10 h-10" />
                 )}
               </div>
               <div>
-                <h1 className="text-lg font-black uppercase tracking-tight text-primary leading-tight">{settingsData?.companyName || 'HSE GUARDIAN'}</h1>
-                <p className="text-[9px] font-bold text-muted-foreground tracking-widest uppercase">Safety Performance Report System</p>
+                <h1 className="text-xl font-black uppercase tracking-tight text-primary leading-tight">{settingsData?.companyName || 'HSE GUARDIAN'}</h1>
+                <p className="text-[10px] font-black text-muted-foreground tracking-widest uppercase italic">Professional HSE Performance Reporting</p>
               </div>
             </div>
             <div className="text-right">
-              <div className="bg-primary text-white px-3 py-1 rounded flex items-center justify-center font-black text-[11px] uppercase tracking-wider mb-1 shadow-sm">
-                RAPOR KINERJA K3
+              <div className="bg-primary text-white px-4 py-1.5 rounded-lg flex items-center justify-center font-black text-xs uppercase tracking-widest mb-1 shadow-md">
+                RAPOR KINERJA HSE
               </div>
-              <p className="text-[10px] font-bold uppercase text-muted-foreground italic">Periode: {selectedReport.bulan} {selectedReport.tahun}</p>
+              <p className="text-[11px] font-black uppercase text-muted-foreground italic">Periode: {selectedReport.bulan} {selectedReport.tahun}</p>
             </div>
           </div>
 
-          {/* Bagian: Data Personal */}
-          <section className="mb-3">
-            <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-3 py-0.5 font-black text-[10px] uppercase tracking-wider mb-1.5 flex items-center gap-2">
-              <User className="w-3.5 h-3.5" /> DATA PERSONAL KARYAWAN
+          {/* Personal */}
+          <section className="mb-4">
+            <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-3 py-1 font-black text-[11px] uppercase tracking-wider mb-2 flex items-center gap-2">
+              <User className="w-4 h-4" /> DATA PERSONAL KARYAWAN
             </h2>
-            <div className="grid grid-cols-2 gap-x-8 gap-y-1 px-4">
-              <div className="flex justify-between border-b border-dashed border-gray-200 py-0.5">
-                <span className="text-[9px] font-bold uppercase text-muted-foreground">NIK</span>
-                <span className="text-[10px] font-black">{selectedReport.nik}</span>
-              </div>
-              <div className="flex justify-between border-b border-dashed border-gray-200 py-0.5">
-                <span className="text-[9px] font-bold uppercase text-muted-foreground">Departemen</span>
-                <span className="text-[10px] font-black">{selectedReport.dept}</span>
-              </div>
-              <div className="flex justify-between border-b border-dashed border-gray-200 py-0.5">
-                <span className="text-[9px] font-bold uppercase text-muted-foreground">Nama Lengkap</span>
-                <span className="text-[10px] font-black">{selectedReport.nama}</span>
-              </div>
-              <div className="flex justify-between border-b border-dashed border-gray-200 py-0.5">
-                <span className="text-[9px] font-bold uppercase text-muted-foreground">Jabatan</span>
-                <span className="text-[10px] font-black">{selectedReport.jabatan}</span>
-              </div>
+            <div className="grid grid-cols-2 gap-x-12 gap-y-1.5 px-6">
+              {[
+                { label: 'NIK', value: selectedReport.nik },
+                { label: 'Departemen', value: selectedReport.dept },
+                { label: 'Nama Lengkap', value: selectedReport.nama },
+                { label: 'Jabatan', value: selectedReport.jabatan }
+              ].map((d, i) => (
+                <div key={i} className="flex justify-between border-b border-dashed border-gray-200 py-1">
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">{d.label}</span>
+                  <span className="text-[11px] font-black">{d.value}</span>
+                </div>
+              ))}
             </div>
           </section>
 
-          {/* Bagian: KPI */}
-          <section className="mb-3">
-            <h2 className="bg-accent/5 text-accent border-l-4 border-accent px-3 py-0.5 font-black text-[10px] uppercase tracking-wider mb-1.5 flex items-center gap-2">
-              <Activity className="w-3.5 h-3.5" /> INDIKATOR KINERJA (KPI) SAFETY
+          {/* KPI */}
+          <section className="mb-4">
+            <h2 className="bg-accent/5 text-accent border-l-4 border-accent px-3 py-1 font-black text-[11px] uppercase tracking-wider mb-2 flex items-center gap-2">
+              <Activity className="w-4 h-4" /> INDIKATOR KINERJA HSE
             </h2>
-            <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <h3 className="text-[9px] font-black uppercase text-accent/80 mb-0.5 ml-2 tracking-widest flex items-center gap-1.5">
-                  <Target className="w-2.5 h-2.5" /> Lagging Indicator
+                <h3 className="text-[10px] font-black uppercase text-accent/80 mb-1 ml-2 tracking-widest flex items-center gap-1.5">
+                  <Target className="w-3 h-3" /> Lagging Indicator
                 </h3>
-                <div className="border rounded-md overflow-hidden">
+                <div className="border rounded-xl overflow-hidden shadow-sm">
                   <Table className="text-center">
                     <TableHeader className="bg-accent/5">
-                      <TableRow className="text-[9px] font-black uppercase tracking-wider h-7">
-                        <TableHead className="text-center h-7 py-0">Kategori Indikator</TableHead>
-                        <TableHead className="text-center h-7 py-0">Target</TableHead>
-                        <TableHead className="text-center h-7 py-0">Aktual</TableHead>
-                        <TableHead className="text-center bg-accent/10 h-7 py-0">Achieve</TableHead>
+                      <TableRow className="text-[9px] font-black uppercase tracking-wider h-8">
+                        <TableHead className="text-left h-8 py-0">Kategori</TableHead>
+                        <TableHead className="text-center h-8 py-0">Tgt</TableHead>
+                        <TableHead className="text-center h-8 py-0">Akt</TableHead>
+                        <TableHead className="text-center bg-accent/10 h-8 py-0">Ach</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody className="text-[10px] font-bold">
-                      <TableRow className="h-7">
-                        <TableCell className="text-left font-black py-0 h-7">Absensi Sakit (Hari)</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.absenTarget}</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.absenAktual}</TableCell>
-                        <TableCell className="bg-accent/5 text-blue-600 py-0 h-7">{selectedReport.absenAchieve}</TableCell>
+                      <TableRow className="h-8">
+                        <TableCell className="text-left py-0 h-8">Absensi Sakit</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.absenTarget}</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.absenAktual}</TableCell>
+                        <TableCell className="bg-accent/5 text-blue-600 py-0 h-8">{selectedReport.absenAchieve}</TableCell>
                       </TableRow>
-                      <TableRow className="h-7">
-                        <TableCell className="text-left font-black py-0 h-7">Injury / Property Damage</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.injuryTarget}</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.injuryAktual}</TableCell>
-                        <TableCell className="bg-accent/5 text-red-600 py-0 h-7">{selectedReport.injuryAchieve}</TableCell>
+                      <TableRow className="h-8">
+                        <TableCell className="text-left py-0 h-8">Injury/Damage</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.injuryTarget}</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.injuryAktual}</TableCell>
+                        <TableCell className="bg-accent/5 text-red-600 py-0 h-8">{selectedReport.injuryAchieve}</TableCell>
                       </TableRow>
                     </TableBody>
                   </Table>
                 </div>
               </div>
               <div>
-                <h3 className="text-[9px] font-black uppercase text-green-700 mb-0.5 ml-2 tracking-widest flex items-center gap-1.5">
-                  <TrendingUp className="w-2.5 h-2.5" /> Leading Safety Indicator
+                <h3 className="text-[10px] font-black uppercase text-green-700 mb-1 ml-2 tracking-widest flex items-center gap-1.5">
+                  <TrendingUp className="w-3 h-3" /> Leading Safety
                 </h3>
-                <div className="border rounded-md overflow-hidden">
+                <div className="border rounded-xl overflow-hidden shadow-sm">
                   <Table className="text-center">
                     <TableHeader className="bg-green-50">
-                      <TableRow className="text-[9px] font-black uppercase tracking-wider h-7">
-                        <TableHead className="text-center h-7 py-0">Aktivitas Keselamatan</TableHead>
-                        <TableHead className="text-center h-7 py-0">Target</TableHead>
-                        <TableHead className="text-center h-7 py-0">Aktual</TableHead>
-                        <TableHead className="text-center bg-green-100/50 h-7 py-0">Achieve</TableHead>
+                      <TableRow className="text-[9px] font-black uppercase tracking-wider h-8">
+                        <TableHead className="text-left h-8 py-0">Aktivitas</TableHead>
+                        <TableHead className="text-center h-8 py-0">Tgt</TableHead>
+                        <TableHead className="text-center h-8 py-0">Akt</TableHead>
+                        <TableHead className="text-center bg-green-100/50 h-8 py-0">Ach</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody className="text-[10px] font-bold">
-                      <TableRow className="h-7">
-                        <TableCell className="text-left font-black py-0 h-7">SAP</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.sapTarget}</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.sapAktual}</TableCell>
-                        <TableCell className="bg-green-50 text-green-700 py-0 h-7">{selectedReport.sapAchieve}</TableCell>
+                      <TableRow className="h-8">
+                        <TableCell className="text-left py-0 h-8">SAP</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.sapTarget}</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.sapAktual}</TableCell>
+                        <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport.sapAchieve}</TableCell>
                       </TableRow>
-                      <TableRow className="h-7">
-                        <TableCell className="text-left font-black py-0 h-7">Narasumber P5M</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.p5mTarget}</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.p5mAktual}</TableCell>
-                        <TableCell className="bg-green-50 text-green-700 py-0 h-7">{selectedReport.p5mAchieve}</TableCell>
-                      </TableRow>
-                      <TableRow className="h-7">
-                        <TableCell className="text-left font-black py-0 h-7">Coaching Anak Asuh</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.coachingTarget}</TableCell>
-                        <TableCell className="py-0 h-7">{selectedReport.coachingAktual}</TableCell>
-                        <TableCell className="bg-green-50 text-green-700 py-0 h-7">{selectedReport.coachingAchieve}</TableCell>
+                      <TableRow className="h-8">
+                        <TableCell className="text-left py-0 h-8">P5M</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.p5mTarget}</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.p5mAktual}</TableCell>
+                        <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport.p5mAchieve}</TableCell>
                       </TableRow>
                     </TableBody>
                   </Table>
@@ -302,84 +292,106 @@ export default function MyReportPage() {
             </div>
           </section>
 
-          {/* Bagian: Safety Concern */}
-          <section className="mb-3">
-            <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-3 py-0.5 font-black text-[10px] uppercase tracking-wider mb-1.5 flex items-center gap-2">
-              <AlertTriangle className="w-3.5 h-3.5" /> SAFETY CONCERN & CATATAN KEJADIAN
+          {/* Leading Health (NEW SECTION) */}
+          <section className="mb-4">
+            <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-1 font-black text-[11px] uppercase tracking-wider mb-2 flex items-center gap-2">
+              <HeartPulse className="w-4 h-4" /> LEADING HEALTH INDICATOR
             </h2>
-            <div className="grid grid-cols-12 gap-3 bg-red-50/20 p-3 rounded-lg border border-red-100">
+            <div className="border rounded-xl overflow-hidden shadow-sm">
+              <Table className="text-center">
+                <TableHeader className="bg-blue-100/30">
+                  <TableRow className="text-[9px] font-black uppercase tracking-wider h-8">
+                    <TableHead className="text-left h-8 py-0">Kategori Kesehatan</TableHead>
+                    <TableHead className="text-center h-8 py-0">Target</TableHead>
+                    <TableHead className="text-center h-8 py-0">Aktual</TableHead>
+                    <TableHead className="text-center bg-blue-100/50 h-8 py-0">Achievement</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="text-[10px] font-bold">
+                  <TableRow className="h-8">
+                    <TableCell className="text-left py-0 h-8 flex items-center gap-2">
+                      <Scale className="w-3 h-3 text-blue-500" /> Body Mass Index (BMI)
+                    </TableCell>
+                    <TableCell className="py-0 h-8">{selectedReport.bmiTarget}</TableCell>
+                    <TableCell className="py-0 h-8">{selectedReport.bmiAktual}</TableCell>
+                    <TableCell className="bg-blue-50/50 text-blue-700 py-0 h-8 font-black">{selectedReport.bmiAchieve}</TableCell>
+                  </TableRow>
+                  <TableRow className="h-8">
+                    <TableCell className="text-left py-0 h-8 flex items-center gap-2">
+                      <Dumbbell className="w-3 h-3 text-blue-500" /> Olah Raga (Sesi)
+                    </TableCell>
+                    <TableCell className="py-0 h-8">{selectedReport.sportTarget}</TableCell>
+                    <TableCell className="py-0 h-8">{selectedReport.sportAktual}</TableCell>
+                    <TableCell className="bg-blue-50/50 text-blue-700 py-0 h-8 font-black">{selectedReport.sportAchieve}</TableCell>
+                  </TableRow>
+                  <TableRow className="h-8">
+                    <TableCell className="text-left py-0 h-8 flex items-center gap-2">
+                      <Cigarette className="w-3 h-3 text-blue-500" /> Bebas Rokok
+                    </TableCell>
+                    <TableCell className="py-0 h-8">{selectedReport.smokeTarget}</TableCell>
+                    <TableCell className="py-0 h-8">{selectedReport.smokeAktual}</TableCell>
+                    <TableCell className="bg-blue-50/50 text-blue-700 py-0 h-8 font-black">{selectedReport.smokeAchieve}</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+          </section>
+
+          {/* Safety Concern */}
+          <section className="mb-4">
+            <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-3 py-1 font-black text-[11px] uppercase tracking-wider mb-2 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4" /> SAFETY CONCERN & OBSERVASI
+            </h2>
+            <div className="grid grid-cols-12 gap-4 bg-red-50/10 p-4 rounded-xl border border-red-100 shadow-inner">
               <div className="col-span-8">
-                <p className="text-[9px] font-black uppercase text-red-900 mb-0.5">Kejadian / Observasi Khusus</p>
-                <div className="min-h-[40px] text-[10px] italic font-semibold leading-normal">{selectedReport.catatanKejadian || 'Tidak ada kejadian menonjol.'}</div>
+                <p className="text-[10px] font-black uppercase text-red-900 mb-1">Catatan Kejadian Utama</p>
+                <div className="min-h-[45px] text-[11px] italic font-bold leading-relaxed text-red-800/80">{selectedReport.catatanKejadian || 'Periode ini nihil kejadian menonjol.'}</div>
               </div>
-              <div className="col-span-4 text-right border-l pl-3 border-red-200">
-                <p className="text-[9px] font-black uppercase text-red-900 mb-0.5">Safety Achieve</p>
-                <div className="text-lg font-black text-red-700 leading-none">{selectedReport.catatanAchieve || '-'}</div>
+              <div className="col-span-4 text-right border-l pl-4 border-red-200">
+                <p className="text-[10px] font-black uppercase text-red-900 mb-1">Status Performa</p>
+                <div className="text-2xl font-black text-red-700 leading-none">{selectedReport.catatanAchieve || '-'}</div>
               </div>
             </div>
           </section>
 
-          {/* Bagian: Rekomendasi */}
-          <section className="mb-3">
-            <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-0.5 font-black text-[10px] uppercase tracking-wider mb-1.5 flex items-center gap-2">
-              <Lightbulb className="w-3.5 h-3.5" /> REKOMENDASI PENGEMBANGAN
+          {/* Rekomendasi */}
+          <section className="mb-4">
+            <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-1 font-black text-[11px] uppercase tracking-wider mb-2 flex items-center gap-2">
+              <Lightbulb className="w-4 h-4" /> PROGRAM PENGEMBANGAN
             </h2>
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-3 border border-blue-100 bg-blue-50/10 rounded-lg relative overflow-hidden">
-                <p className="text-[9px] font-black uppercase text-blue-900 mb-0.5">Program Pelatihan</p>
-                <p className="text-[10px] font-bold leading-normal">{selectedReport.devPelatihan || '-'}</p>
+              <div className="p-4 border border-blue-100 bg-blue-50/5 rounded-xl shadow-sm">
+                <p className="text-[10px] font-black uppercase text-blue-900 mb-1">Focus Pelatihan</p>
+                <p className="text-[11px] font-bold text-blue-800">{selectedReport.devPelatihan || '-'}</p>
               </div>
-              <div className="p-3 border border-blue-100 bg-blue-50/10 rounded-lg relative overflow-hidden">
-                <p className="text-[9px] font-black uppercase text-blue-900 mb-0.5">Program Coaching</p>
-                <p className="text-[10px] font-bold leading-normal">{selectedReport.devCoaching || '-'}</p>
-              </div>
-            </div>
-          </section>
-
-          {/* Bagian: Summary Performa */}
-          <section className="mb-3 flex-grow">
-            <h2 className="bg-gray-100 text-gray-800 border-l-4 border-gray-800 px-3 py-0.5 font-black text-[10px] uppercase tracking-wider mb-1.5 flex items-center gap-2">
-              <ClipboardList className="w-3.5 h-3.5" /> RINGKASAN PERFORMA & ANALISIS
-            </h2>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="p-3 border border-green-100 bg-green-50/30 rounded-lg">
-                <p className="text-[9px] font-black uppercase text-green-900 mb-1.5">Strengths (Kekuatan)</p>
-                <ul className="text-[9px] space-y-1 list-disc pl-4 font-medium leading-tight">
-                  <li>Pencapaian {selectedReport.sapAchieve} pada program SAP.</li>
-                  <li>Zero accident record untuk periode berjalan.</li>
-                </ul>
-              </div>
-              <div className="p-3 border border-red-100 bg-red-50/30 rounded-lg">
-                <p className="text-[9px] font-black uppercase text-red-900 mb-1.5">Areas for Improvement (Area Perbaikan)</p>
-                <ul className="text-[9px] space-y-1 list-disc pl-4 font-medium leading-tight">
-                  <li>Fokus pada {selectedReport.devPelatihan || 'pengembangan kompetensi teknik'}.</li>
-                  <li>Konsistensi dalam pelaporan observasi lapangan.</li>
-                </ul>
+              <div className="p-4 border border-blue-100 bg-blue-50/5 rounded-xl shadow-sm">
+                <p className="text-[10px] font-black uppercase text-blue-900 mb-1">Sesi Coaching</p>
+                <p className="text-[11px] font-bold text-blue-800">{selectedReport.devCoaching || '-'}</p>
               </div>
             </div>
           </section>
 
-          {/* Footer Tanda Tangan */}
-          <div className="mt-auto pt-3 border-t border-gray-100 grid grid-cols-3 gap-4 items-end">
+          {/* Tanda Tangan */}
+          <div className="mt-auto pt-6 border-t-2 border-gray-100 grid grid-cols-3 gap-6 items-end pb-4">
             <div className="text-center">
-              <p className="text-[9px] font-bold uppercase text-muted-foreground mb-10">Dibuat Oleh:</p>
-              <p className="text-[10px] font-black uppercase underline decoration-1 underline-offset-2">Alya Sekar</p>
-              <p className="text-[8px] font-bold text-muted-foreground uppercase">HSE Officer</p>
+              <p className="text-[10px] font-black uppercase text-muted-foreground mb-12 italic">Disusun Oleh:</p>
+              <p className="text-[11px] font-black uppercase underline underline-offset-4 decoration-primary/50">Alya Sekar</p>
+              <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1">HSE Officer</p>
             </div>
             <div className="text-center">
-              <p className="text-[9px] font-bold uppercase text-muted-foreground mb-10">Diketahui:</p>
-              <p className="text-[10px] font-black uppercase underline decoration-1 underline-offset-2">Prasetya Arif W</p>
-              <p className="text-[8px] font-bold text-muted-foreground uppercase">HSE Superintendent</p>
+              <p className="text-[10px] font-black uppercase text-muted-foreground mb-12 italic">Diketahui:</p>
+              <p className="text-[11px] font-black uppercase underline underline-offset-4 decoration-primary/50">Prasetya Arif W</p>
+              <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1">HSE Superintendent</p>
             </div>
             <div className="text-center">
-              <p className="text-[9px] font-bold uppercase text-muted-foreground mb-10">Disetujui Oleh:</p>
-              <p className="text-[10px] font-black uppercase underline decoration-1 underline-offset-2">Syaiful Anwar</p>
-              <p className="text-[8px] font-bold text-muted-foreground uppercase">PJO</p>
+              <p className="text-[10px] font-black uppercase text-muted-foreground mb-12 italic">Disetujui:</p>
+              <p className="text-[11px] font-black uppercase underline underline-offset-4 decoration-primary/50">Syaiful Anwar</p>
+              <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1">PJO / PM</p>
             </div>
           </div>
           
-          <div className="text-center mt-2 border-t pt-1.5 opacity-30">
-             <p className="text-[8px] font-bold text-muted-foreground italic">Dicetak secara sistem pada: {new Date().toLocaleDateString('id-ID')}</p>
+          <div className="text-center mt-2 border-t pt-2 opacity-40">
+             <p className="text-[9px] font-black text-muted-foreground italic tracking-tight">E-Report generated automatically by HSE Guardian System | Print Date: {new Date().toLocaleDateString('id-ID')}</p>
           </div>
         </div>
       </div>

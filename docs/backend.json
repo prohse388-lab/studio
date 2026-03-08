@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Company": {
@@ -104,36 +105,32 @@
         },
         "laggingIndicatorScore": {
           "type": "number",
-          "description": "A numerical score representing lagging safety indicators (e.g., number of lost-time incidents, accidents). A value of 0 typically indicates a zero-accident record."
+          "description": "A numerical score representing lagging safety indicators."
         },
         "leadingSafetyScore": {
           "type": "number",
-          "description": "A percentage score (0-100) representing leading safety indicators, such as compliance rates or successful inspections. Higher values indicate better performance."
+          "description": "A percentage score (0-100) representing leading safety indicators."
         },
         "leadingHealthScore": {
           "type": "number",
-          "description": "A percentage score (0-100) representing leading health indicators, such as health check participation or ergonomics adherence. Higher values indicate better performance."
+          "description": "A percentage score (0-100) representing leading health indicators."
         },
-        "safetyConcern": {
-          "type": "string",
-          "description": "A description of any specific safety concerns identified for the employee during the reporting period."
-        },
-        "recommendation": {
-          "type": "string",
-          "description": "Recommended actions or interventions based on the reported safety concerns or performance."
-        }
+        "bmiTarget": { "type": "string" },
+        "bmiAktual": { "type": "string" },
+        "bmiAchieve": { "type": "string" },
+        "sportTarget": { "type": "string" },
+        "sportAktual": { "type": "string" },
+        "sportAchieve": { "type": "string" },
+        "smokeTarget": { "type": "string" },
+        "smokeAktual": { "type": "string" },
+        "smokeAchieve": { "type": "string" }
       },
       "required": [
         "id",
         "employeeId",
         "reportDate",
         "periodMonth",
-        "periodYear",
-        "laggingIndicatorScore",
-        "leadingSafetyScore",
-        "leadingHealthScore",
-        "safetyConcern",
-        "recommendation"
+        "periodYear"
       ]
     }
   },
@@ -152,7 +149,7 @@
           "schema": {
             "$ref": "#/backend/entities/Company"
           },
-          "description": "A singleton document storing global company settings such as name and logo. Accessible only by authenticated users with an 'admin' role. The document ID 'profile' is fixed."
+          "description": "A singleton document storing global company settings."
         }
       },
       {
@@ -162,13 +159,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores basic profile information for each authenticated Firebase user (e.g., name, email). Users can read and write their own profile; administrators can read all profiles. The `userId` parameter corresponds to `request.auth.uid`.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The Firebase Authentication User ID (UID) of the user."
-            }
-          ]
+          "description": "Stores basic profile information for each user."
         }
       },
       {
@@ -178,29 +169,7 @@
           "schema": {
             "$ref": "#/backend/entities/AdminRole"
           },
-          "description": "A collection where the existence of a document with `userId` as its ID signifies that the corresponding user is an administrator. This is crucial for Database Access Control (DBAC) and Authorization Independence. Only existing administrators can add or remove other administrators.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The Firebase Authentication User ID (UID) of the user designated as an administrator."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/departments/{departmentId}",
-        "definition": {
-          "entityName": "Department",
-          "schema": {
-            "$ref": "#/backend/entities/Department"
-          },
-          "description": "Stores a list of all departments within the company. CRUD operations are restricted to 'admin' users.",
-          "params": [
-            {
-              "name": "departmentId",
-              "description": "Unique identifier for the department."
-            }
-          ]
+          "description": "Signifies that the user is an administrator."
         }
       },
       {
@@ -210,36 +179,9 @@
           "schema": {
             "$ref": "#/backend/entities/Employee"
           },
-          "description": "Stores details for each employee, linked to a specific department. CRUD operations are restricted to 'admin' users. The `departmentId` field inside the document explicitly links to the `/departments` collection.",
-          "params": [
-            {
-              "name": "employeeId",
-              "description": "Unique identifier for the employee (e.g., NIK)."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/employees/{employeeId}/safety_reports/{reportId}",
-        "definition": {
-          "entityName": "SafetyReport",
-          "schema": {
-            "$ref": "#/backend/entities/SafetyReport"
-          },
-          "description": "A subcollection containing individual safety performance reports for each employee. CRUD operations are restricted to 'admin' users. The `employeeId` in the path provides explicit linking to the parent employee, ensuring Authorization Independence.",
-          "params": [
-            {
-              "name": "employeeId",
-              "description": "The unique identifier of the employee to whom this report belongs."
-            },
-            {
-              "name": "reportId",
-              "description": "Unique identifier for the safety report."
-            }
-          ]
+          "description": "Stores details for each employee."
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to be secure, scalable, and debuggable, adhering strictly to the CORE DESIGN PRINCIPLES and DESIGN STRATEGY MANDATES. The primary goal is to address the 'permission-denied' error by implementing robust, authorization-independent security rules.\n\n**Authorization Independence (CRITICAL):** This structure explicitly avoids hierarchical authorization dependencies (i.e., `get()` calls in security rules) to ensure atomic operations and simplify debugging. For example, to determine if a user can access any company-related data (Company profile, Departments, Employees, Safety Reports), the system relies on a dedicated top-level `roles_admin` collection. A simple `exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))` check in the rules determines if the authenticated user is an administrator. This check is independent of any specific document's data or its parent, fulfilling the mandate. Even for nested collections like `safety_reports` under `employees`, authorization is managed by the global `isAdmin()` function, not by reading the parent `employee` document. This means creating or deleting an employee record, or a safety report, does not require a prior read of a parent document for authorization, preventing breaking atomic operations.\n\n**Clarity of Intent (Debuggability):** Collection names like `/company_profile`, `/departments`, `/employees`, and `/employees/{employeeId}/safety_reports` clearly indicate the data's purpose. The use of a `roles_admin` collection makes the authorization intent for administrative access explicit.\n\n**DBAC (No Custom Claims):** User roles are stored directly in the database within the `/roles_admin` collection, enabling authorization based solely on `request.auth.uid` checks against this collection.\n\n**QAPs (Rules are not Filters):** The structure, combined with the `isAdmin()` rule concept, inherently supports secure `list` operations. For instance, an admin querying `/employees` or `/employees/{employeeId}/safety_reports` will receive all documents within that collection or subcollection, because the `isAdmin()` check is a boolean validation on the requesting user's identity, not a filter on the data itself. This prevents unexpected empty query results or partial data leaks due to rule-based filtering.\n\n**Structural Segregation:** All collections defined (Company, Department, Employee, SafetyReport) maintain a homogeneous security posture: they are primarily accessible by authenticated administrators. There is no mixing of public and private data within the same collection.\n\n**Access Modeling:**\n*   **Private Data:** The `/users/{userId}` collection is provided for user-specific profiles, allowing users to manage their own data (`request.auth.uid == userId`).\n*   **Hierarchical Paths for User-Owned Data:** The `/employees/{employeeId}/safety_reports/{reportId}` path effectively models the 1:N relationship between an `Employee` and their `SafetyReport`s. This provides inherent data locality and clear ownership.\n*   **Global Roles (DBAC):** The `/roles_admin/{userId}` collection is used for defining administrators based on their `uid`, ensuring a robust Database Access Control mechanism.\n\nThis design directly addresses the 'permission-denied' error by providing a clear and enforceable security model where administrative actions are explicitly allowed for designated users, and unauthorized access is explicitly denied."
+    ]
   }
 }
