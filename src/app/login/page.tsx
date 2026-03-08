@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -11,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -60,8 +60,8 @@ export default function LoginPage() {
             </div>
           </div>
           <div className="space-y-1">
-            <CardTitle className="text-2xl font-bold font-headline">Welcome Back</CardTitle>
-            <CardDescription>Enter your credentials to access the safety portal</CardDescription>
+            <CardTitle className="text-2xl font-bold font-headline">Selamat Datang</CardTitle>
+            <CardDescription>Masukkan kredensial Anda untuk mengakses portal safety</CardDescription>
           </div>
         </CardHeader>
         <form onSubmit={handleLogin}>
@@ -82,7 +82,12 @@ export default function LoginPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password">Password</Label>
+                <Link href="/forgot-password" size="sm" className="text-xs text-primary hover:underline">
+                  Lupa password?
+                </Link>
+              </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input 
@@ -111,6 +116,12 @@ export default function LoginPage() {
             <Button variant="outline" className="w-full" onClick={handleGoogleLogin} type="button">
               <Chrome className="mr-2 h-4 w-4" /> Google Workspace
             </Button>
+            <p className="text-sm text-center text-muted-foreground pt-2">
+              Belum punya akun?{' '}
+              <Link href="/signup" className="text-primary font-semibold hover:underline">
+                Daftar sekarang
+              </Link>
+            </p>
           </CardFooter>
         </form>
       </Card>
