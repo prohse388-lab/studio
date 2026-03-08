@@ -42,8 +42,11 @@ service cloud.firestore {
     match /roles_admin/{userId} {
       // Setiap user yang login boleh mengecek apakah dirinya admin (get)
       allow get: if isSignedIn();
-      // Hanya admin yang boleh melihat daftar admin lain (list) atau mengedit
-      allow list, write: if isAdmin();
+      // Izinkan user menulis dokumen admin miliknya sendiri (untuk bootstrap admin pertama)
+      // ATAU izinkan jika user tersebut sudah menjadi admin (untuk manajemen admin lain)
+      allow write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      // Hanya admin yang boleh melihat daftar admin lain secara keseluruhan
+      allow list: if isAdmin();
     }
 
     // === DEFAULT DENY ===
