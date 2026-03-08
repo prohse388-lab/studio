@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { doc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL, getStorage } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,13 +15,13 @@ import {
   useDoc, 
   useMemoFirebase, 
   setDocumentNonBlocking,
-  getFirebaseApp 
+  useFirebaseApp 
 } from '@/firebase';
-import { getStorage } from 'firebase/storage';
 
 export default function SettingsPage() {
   const db = useFirestore();
-  const storage = getStorage(getFirebaseApp());
+  const app = useFirebaseApp();
+  const storage = useMemo(() => getStorage(app), [app]);
   const { toast } = useToast();
   
   const settingsRef = useMemoFirebase(() => doc(db, 'company_profile', 'profile'), [db]);
@@ -86,11 +86,11 @@ export default function SettingsPage() {
         <CardContent className="p-8 space-y-8">
           <div className="space-y-4">
             <Label htmlFor="compName" className="text-base font-semibold">Nama Perusahaan</Label>
-            <Input 
+            <input 
               id="compName" 
               value={companyName} 
               onChange={e => setLocalCompanyName(e.target.value)} 
-              className="h-12 text-lg px-4 bg-muted/30 focus:bg-white transition-all"
+              className="flex h-12 w-full rounded-md border border-input px-4 text-lg bg-muted/30 focus:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all"
             />
           </div>
 
