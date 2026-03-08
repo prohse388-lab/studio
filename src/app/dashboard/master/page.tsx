@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { 
   collection, 
   query,
@@ -26,17 +26,29 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Search, Edit2, Trash2, Loader2 } from 'lucide-react';
+import { 
+  Plus, 
+  Search, 
+  Edit2, 
+  Trash2, 
+  Loader2, 
+  FileText, 
+  Printer, 
+  ShieldCheck,
+  Download
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
   useFirestore, 
   useCollection, 
   useMemoFirebase,
   useUser,
+  useDoc,
   addDocumentNonBlocking,
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking
 } from '@/firebase';
+import { cn } from '@/lib/utils';
 
 interface EmployeeSafety {
   id?: string;
@@ -89,6 +101,9 @@ export default function MasterDataPage() {
   
   const [search, setSearch] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [selectedReport, setSelectedReport] = useState<EmployeeSafety | null>(null);
+  
   const [formData, setFormData] = useState<EmployeeSafety>({
     nik: '', nama: '', dept: '', jabatan: '', 
     absenTarget: '0', absenAktual: '0', absenAchieve: '100%',
@@ -99,7 +114,7 @@ export default function MasterDataPage() {
     pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
     catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
     devPelatihan: '', devCoaching: '',
-    bulan: 'Januari', tahun: '2024'
+    bulan: '', tahun: ''
   });
 
   const employeesQuery = useMemoFirebase(() => {
@@ -108,6 +123,13 @@ export default function MasterDataPage() {
   }, [db, user]);
 
   const { data: employeesData, isLoading: isDataLoading } = useCollection<EmployeeSafety>(employeesQuery);
+
+  // Ambil settings untuk logo di rapor
+  const settingsRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(db, 'company_profile', 'profile');
+  }, [db, user]);
+  const { data: settingsData } = useDoc(settingsRef);
 
   const handleSave = () => {
     if (formData.id) {
@@ -138,8 +160,12 @@ export default function MasterDataPage() {
       pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
       catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
       devPelatihan: '', devCoaching: '',
-      bulan: 'Januari', tahun: '2024'
+      bulan: '', tahun: ''
     });
+  };
+
+  const handlePrint = () => {
+    window.print();
   };
 
   const filteredData = (employeesData || []).filter(item => 
@@ -149,10 +175,11 @@ export default function MasterDataPage() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl shadow-sm border p-4 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Search and Action Bar */}
+      <div className="bg-white rounded-2xl shadow-sm border p-4 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
         <div className="space-y-1">
-          <h1 className="text-xl font-bold font-headline">Daftar Rapor Safety Karyawan</h1>
-          <p className="text-sm text-muted-foreground">Kelola kinerja keselamatan dan kesehatan kerja individu</p>
+          <h1 className="text-xl font-bold font-headline">Manajemen Data Safety</h1>
+          <p className="text-sm text-muted-foreground">Kelola profil dan indikator keselamatan kerja individu</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative">
@@ -178,7 +205,7 @@ export default function MasterDataPage() {
                 {/* Personal Section */}
                 <div className="space-y-4 md:col-span-12 border-b pb-4">
                   <h3 className="font-bold text-primary flex items-center gap-2 text-base">
-                    <span className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs">1</span>
+                    <span className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold">1</span>
                     Personal Data
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -192,7 +219,7 @@ export default function MasterDataPage() {
                 {/* Lagging Section Header */}
                 <div className="md:col-span-12">
                    <h3 className="font-bold text-accent flex items-center gap-2 text-base">
-                    <span className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-xs">2</span>
+                    <span className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-xs font-bold">2</span>
                     Lagging Indicator
                   </h3>
                 </div>
@@ -220,12 +247,12 @@ export default function MasterDataPage() {
                 {/* Leading Safety Section Header */}
                 <div className="md:col-span-12 pt-4">
                    <h3 className="font-bold text-green-700 flex items-center gap-2 text-base">
-                    <span className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-xs">3</span>
+                    <span className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-xs font-bold">3</span>
                     Leading Safety
                   </h3>
                 </div>
 
-                {/* SAP, P5M, Coaching, Pelanggaran Grid */}
+                {/* Leading Grid */}
                 <div className="md:col-span-12 grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div className="space-y-4 border rounded-xl p-4 bg-green-50/30">
                     <h4 className="font-semibold text-xs text-green-800 border-b pb-2">SAP</h4>
@@ -261,15 +288,15 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Safety Concern Section Header */}
+                {/* Safety Concern Section */}
                 <div className="md:col-span-6 pt-4">
                    <h3 className="font-bold text-red-700 flex items-center gap-2 text-base">
-                    <span className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-xs">4</span>
+                    <span className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-xs font-bold">4</span>
                     Safety Concern
                   </h3>
                   <div className="space-y-4 border rounded-xl p-4 bg-red-50/30 mt-4">
                     <h4 className="font-semibold text-xs text-red-800 border-b pb-2">Catatan Kejadian</h4>
-                    <div className="grid grid-cols-3 gap-3 pt-2">
+                    <div className="grid grid-cols-1 gap-3 pt-2">
                       <div className="space-y-1"><Label className="text-[10px] uppercase">Kejadian</Label><Input value={formData.catatanKejadian} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
                       <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
                       <div className="space-y-1"><Label className="text-[10px] uppercase">Keterangan</Label><Input value={formData.catatanKeterangan} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
@@ -277,13 +304,13 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Rekomendasi Pengembangan Section Header */}
+                {/* Recommendation Section */}
                 <div className="md:col-span-6 pt-4">
                    <h3 className="font-bold text-blue-700 flex items-center gap-2 text-base">
-                    <span className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs">5</span>
+                    <span className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold">5</span>
                     Rekomendasi Pengembangan
                   </h3>
-                  <div className="grid grid-cols-2 gap-4 mt-4">
+                  <div className="grid grid-cols-1 gap-4 mt-4">
                     <div className="space-y-2">
                       <Label>Pelatihan</Label>
                       <Input value={formData.devPelatihan} onChange={e => setFormData({...formData, devPelatihan: e.target.value})} placeholder="e.g. Training K3" />
@@ -295,10 +322,10 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Waktu Laporan Section Header */}
+                {/* Time Section */}
                 <div className="space-y-4 md:col-span-12 pt-4 border-t mt-4">
                   <h3 className="font-bold text-gray-700 flex items-center gap-2 text-base">
-                    <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs">6</span>
+                    <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold">6</span>
                     Waktu Laporan
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -322,11 +349,11 @@ export default function MasterDataPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
+      {/* Main Table Container */}
+      <div className="bg-white rounded-2xl shadow-sm border overflow-hidden print:hidden">
         <div className="overflow-x-auto">
           <Table className="min-w-[3200px]">
             <TableHeader className="bg-muted/30">
-              {/* Level 1: Kolom Utama */}
               <TableRow className="hover:bg-transparent border-b">
                 <TableHead colSpan={4} className="text-center font-bold text-primary border-r bg-primary/5 h-10">Personal Data</TableHead>
                 <TableHead colSpan={6} className="text-center font-bold text-accent border-r bg-accent/5 h-10">Lagging Indicator</TableHead>
@@ -334,83 +361,47 @@ export default function MasterDataPage() {
                 <TableHead colSpan={3} className="text-center font-bold text-red-700 border-r bg-red-50 h-10">Safety Concern</TableHead>
                 <TableHead colSpan={2} className="text-center font-bold text-blue-700 border-r bg-blue-50 h-10">Rekomendasi Pengembangan</TableHead>
                 <TableHead colSpan={2} className="text-center font-bold text-gray-600 border-r bg-gray-100 h-10">Waktu Laporan</TableHead>
-                <TableHead className="bg-muted/30 w-[100px]"></TableHead>
+                <TableHead className="bg-muted/30 w-[120px]"></TableHead>
               </TableRow>
               
-              {/* Level 2: Sub-Groups */}
-              <TableRow className="hover:bg-transparent border-b">
+              <TableRow className="hover:bg-transparent border-b text-[10px] uppercase font-semibold">
                 <TableHead colSpan={4} className="border-r"></TableHead>
-                {/* Lagging Sub */}
-                <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-accent/80">Absen Sakit</TableHead>
-                <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-accent/80">Injury / Property Damage</TableHead>
-                {/* Leading Safety Sub */}
-                <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-green-700">SAP</TableHead>
-                <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-green-700">Narasumber P5M</TableHead>
-                <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-green-700">Coaching Anak Asuh</TableHead>
-                <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-green-700">Pelanggaran</TableHead>
-                {/* Safety Concern Sub */}
-                <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-red-700">Catatan Kejadian</TableHead>
-                {/* Rekomendasi Sub */}
-                <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-blue-700">Pelatihan</TableHead>
-                <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-blue-700">Coaching</TableHead>
-                {/* Waktu Sub */}
-                <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-gray-600">Bulan</TableHead>
-                <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-gray-600">Tahun</TableHead>
+                <TableHead colSpan={3} className="text-center border-r text-accent/80">Absen Sakit</TableHead>
+                <TableHead colSpan={3} className="text-center border-r text-accent/80">Injury / Property Damage</TableHead>
+                <TableHead colSpan={3} className="text-center border-r text-green-700">SAP</TableHead>
+                <TableHead colSpan={3} className="text-center border-r text-green-700">Narasumber P5M</TableHead>
+                <TableHead colSpan={3} className="text-center border-r text-green-700">Coaching Anak Asuh</TableHead>
+                <TableHead colSpan={3} className="text-center border-r text-green-700">Pelanggaran</TableHead>
+                <TableHead colSpan={3} className="text-center border-r text-red-700">Catatan Kejadian</TableHead>
+                <TableHead className="text-center border-r text-blue-700">Pelatihan</TableHead>
+                <TableHead className="text-center border-r text-blue-700">Coaching</TableHead>
+                <TableHead className="text-center border-r text-gray-600">Bulan</TableHead>
+                <TableHead className="text-center border-r text-gray-600">Tahun</TableHead>
                 <TableHead></TableHead>
               </TableRow>
 
-              {/* Level 3: Detail Labels */}
-              <TableRow className="text-[10px] uppercase tracking-wider font-bold">
+              <TableRow className="text-[9px] uppercase tracking-wider font-bold">
                 <TableHead className="w-[80px]">NIK</TableHead>
                 <TableHead className="w-[150px]">Nama</TableHead>
                 <TableHead className="w-[100px]">Dept</TableHead>
                 <TableHead className="w-[120px] border-r">Jabatan</TableHead>
-                
-                {/* Detail Lagging - Absen */}
-                <TableHead className="w-[50px] text-center">Tgt</TableHead>
-                <TableHead className="w-[50px] text-center">Akt</TableHead>
-                <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
-                
-                {/* Detail Lagging - Injury */}
-                <TableHead className="w-[50px] text-center">Tgt</TableHead>
-                <TableHead className="w-[50px] text-center">Akt</TableHead>
-                <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
-                
-                {/* Detail Leading Safety */}
-                <TableHead className="w-[50px] text-center">Tgt</TableHead>
-                <TableHead className="w-[50px] text-center">Akt</TableHead>
-                <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
-                <TableHead className="w-[50px] text-center">Tgt</TableHead>
-                <TableHead className="w-[50px] text-center">Akt</TableHead>
-                <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
-                <TableHead className="w-[50px] text-center">Tgt</TableHead>
-                <TableHead className="w-[50px] text-center">Akt</TableHead>
-                <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
-                <TableHead className="w-[50px] text-center">Tgt</TableHead>
-                <TableHead className="w-[50px] text-center">Akt</TableHead>
-                <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
-
-                {/* Detail Safety Concern */}
-                <TableHead className="w-[80px] text-center">Kejadian</TableHead>
-                <TableHead className="w-[80px] text-center">Achieve</TableHead>
-                <TableHead className="w-[150px] text-center border-r">Keterangan</TableHead>
-
-                {/* Rekomendasi */}
-                <TableHead className="w-[150px] border-r">Pelatihan</TableHead>
-                <TableHead className="w-[150px] border-r">Coaching</TableHead>
-
-                {/* Waktu */}
-                <TableHead className="w-[100px] border-r text-center">Bulan</TableHead>
-                <TableHead className="w-[80px] border-r text-center">Tahun</TableHead>
-
-                <TableHead className="text-right">Aksi</TableHead>
+                <TableHead className="w-[50px] text-center">Tgt</TableHead><TableHead className="w-[50px] text-center">Akt</TableHead><TableHead className="w-[50px] text-center border-r">Ach</TableHead>
+                <TableHead className="w-[50px] text-center">Tgt</TableHead><TableHead className="w-[50px] text-center">Akt</TableHead><TableHead className="w-[50px] text-center border-r">Ach</TableHead>
+                <TableHead className="w-[50px] text-center">Tgt</TableHead><TableHead className="w-[50px] text-center">Akt</TableHead><TableHead className="w-[50px] text-center border-r">Ach</TableHead>
+                <TableHead className="w-[50px] text-center">Tgt</TableHead><TableHead className="w-[50px] text-center">Akt</TableHead><TableHead className="w-[50px] text-center border-r">Ach</TableHead>
+                <TableHead className="w-[50px] text-center">Tgt</TableHead><TableHead className="w-[50px] text-center">Akt</TableHead><TableHead className="w-[50px] text-center border-r">Ach</TableHead>
+                <TableHead className="w-[50px] text-center">Tgt</TableHead><TableHead className="w-[50px] text-center">Akt</TableHead><TableHead className="w-[50px] text-center border-r">Ach</TableHead>
+                <TableHead className="w-[100px] text-center">Kejadian</TableHead><TableHead className="w-[80px] text-center">Achieve</TableHead><TableHead className="w-[150px] text-center border-r">Keterangan</TableHead>
+                <TableHead className="w-[150px] border-r">Detail</TableHead><TableHead className="w-[150px] border-r">Detail</TableHead>
+                <TableHead className="w-[100px] border-r text-center">Bulan</TableHead><TableHead className="w-[80px] border-r text-center">Tahun</TableHead>
+                <TableHead className="text-right pr-6">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isDataLoading ? (
-                <TableRow><TableCell colSpan={31} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={33} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
               ) : filteredData.length === 0 ? (
-                <TableRow><TableCell colSpan={31} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={33} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
               ) : (
                 filteredData.map((item) => (
                   <TableRow key={item.id} className="group hover:bg-muted/20 text-[11px]">
@@ -418,52 +409,25 @@ export default function MasterDataPage() {
                     <TableCell className="font-semibold">{item.nama}</TableCell>
                     <TableCell className="text-gray-600">{item.dept}</TableCell>
                     <TableCell className="text-muted-foreground border-r">{item.jabatan}</TableCell>
-                    
-                    {/* Lagging - Absen */}
-                    <TableCell className="text-center">{item.absenTarget}</TableCell>
-                    <TableCell className="text-center">{item.absenAktual}</TableCell>
-                    <TableCell className="text-center border-r font-bold text-blue-600">{item.absenAchieve}</TableCell>
-                    
-                    {/* Lagging - Injury */}
-                    <TableCell className="text-center">{item.injuryTarget}</TableCell>
-                    <TableCell className="text-center">{item.injuryAktual}</TableCell>
-                    <TableCell className="text-center border-r font-bold text-accent">{item.injuryAchieve}</TableCell>
-                    
-                    {/* Leading Safety - SAP */}
-                    <TableCell className="text-center">{item.sapTarget}</TableCell>
-                    <TableCell className="text-center">{item.sapAktual}</TableCell>
-                    <TableCell className="text-center border-r font-bold text-green-700">{item.sapAchieve}</TableCell>
-
-                    {/* Leading Safety - P5M */}
-                    <TableCell className="text-center">{item.p5mTarget}</TableCell>
-                    <TableCell className="text-center">{item.p5mAktual}</TableCell>
-                    <TableCell className="text-center border-r font-bold text-green-700">{item.p5mAchieve}</TableCell>
-
-                    {/* Leading Safety - Coaching */}
-                    <TableCell className="text-center">{item.coachingTarget}</TableCell>
-                    <TableCell className="text-center">{item.coachingAktual}</TableCell>
-                    <TableCell className="text-center border-r font-bold text-green-700">{item.coachingAchieve}</TableCell>
-
-                    {/* Leading Safety - Pelanggaran */}
-                    <TableCell className="text-center">{item.pelanggaranTarget}</TableCell>
-                    <TableCell className="text-center">{item.pelanggaranAktual}</TableCell>
-                    <TableCell className="text-center border-r font-bold text-green-700">{item.pelanggaranAchieve}</TableCell>
-
-                    {/* Safety Concern - Catatan Kejadian */}
-                    <TableCell className="text-center">{item.catatanKejadian || '-'}</TableCell>
-                    <TableCell className="text-center">{item.catatanAchieve || '-'}</TableCell>
-                    <TableCell className="text-center border-r">{item.catatanKeterangan || '-'}</TableCell>
-                    
-                    {/* Rekomendasi Pengembangan */}
-                    <TableCell className="border-r italic">{item.devPelatihan || '-'}</TableCell>
-                    <TableCell className="border-r italic">{item.devCoaching || '-'}</TableCell>
-
-                    {/* Waktu */}
-                    <TableCell className="border-r text-center">{item.bulan || '-'}</TableCell>
-                    <TableCell className="border-r text-center font-medium">{item.tahun || '-'}</TableCell>
-
-                    <TableCell className="text-right">
+                    <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center border-r font-bold text-blue-600">{item.absenAchieve}</TableCell>
+                    <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center border-r font-bold text-accent">{item.injuryAchieve}</TableCell>
+                    <TableCell className="text-center">{item.sapTarget}</TableCell><TableCell className="text-center">{item.sapAktual}</TableCell><TableCell className="text-center border-r font-bold text-green-700">{item.sapAchieve}</TableCell>
+                    <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className="text-center border-r font-bold text-green-700">{item.p5mAchieve}</TableCell>
+                    <TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center border-r font-bold text-green-700">{item.coachingAchieve}</TableCell>
+                    <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center border-r font-bold text-green-700">{item.pelanggaranAchieve}</TableCell>
+                    <TableCell className="text-center">{item.catatanKejadian || '-'}</TableCell><TableCell className="text-center">{item.catatanAchieve || '-'}</TableCell><TableCell className="text-center border-r">{item.catatanKeterangan || '-'}</TableCell>
+                    <TableCell className="border-r italic">{item.devPelatihan || '-'}</TableCell><TableCell className="border-r italic">{item.devCoaching || '-'}</TableCell>
+                    <TableCell className="border-r text-center">{item.bulan || '-'}</TableCell><TableCell className="border-r text-center font-medium">{item.tahun || '-'}</TableCell>
+                    <TableCell className="text-right pr-4">
                       <div className="flex justify-end space-x-1">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-7 w-7 text-primary hover:bg-primary/10" 
+                          onClick={() => { setSelectedReport(item); setIsReportOpen(true); }}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                        </Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600" onClick={() => { setFormData(item); setIsAddOpen(true); }}><Edit2 className="h-3.5 w-3.5" /></Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-red-600" onClick={() => handleDelete(item.id!)}><Trash2 className="h-3.5 w-3.5" /></Button>
                       </div>
@@ -475,6 +439,240 @@ export default function MasterDataPage() {
           </Table>
         </div>
       </div>
+
+      {/* Report Preview Dialog */}
+      <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto p-0 border-none bg-transparent shadow-none">
+          <div className="bg-white p-8 mx-auto w-full max-w-[210mm] min-h-[297mm] shadow-2xl border-[12px] border-double border-primary/20 relative font-body text-gray-800">
+            {/* Header Rapor */}
+            <div className="flex items-start justify-between border-b-4 border-primary pb-6 mb-8">
+              <div className="flex items-center gap-4">
+                <div className="w-20 h-20 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg overflow-hidden shrink-0">
+                  {settingsData?.companyLogoUrl ? (
+                    <img src={settingsData.companyLogoUrl} alt="Logo" className="w-full h-full object-cover" />
+                  ) : (
+                    <ShieldCheck className="w-12 h-12" />
+                  )}
+                </div>
+                <div>
+                  <h1 className="text-2xl font-black uppercase tracking-tighter text-primary">{settingsData?.companyName || 'HSE GUARDIAN'}</h1>
+                  <p className="text-xs font-bold text-muted-foreground tracking-widest uppercase">Safety Performance Report System</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="bg-primary text-white px-4 py-2 rounded-lg inline-block font-black text-sm uppercase tracking-widest mb-2 shadow-sm">
+                  RAPOR KINERJA K3
+                </div>
+                <p className="text-[10px] font-bold uppercase text-muted-foreground italic">Periode: {selectedReport?.bulan} {selectedReport?.tahun}</p>
+              </div>
+            </div>
+
+            {/* Content Section: Personal Data */}
+            <section className="mb-8">
+              <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-3 py-1 font-black text-sm uppercase tracking-wider mb-4">I. DATA PERSONAL KARYAWAN</h2>
+              <div className="grid grid-cols-2 gap-x-12 gap-y-4 px-4">
+                <div className="flex justify-between border-b border-dashed py-1">
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">Nomor Induk (NIK)</span>
+                  <span className="text-xs font-black">{selectedReport?.nik}</span>
+                </div>
+                <div className="flex justify-between border-b border-dashed py-1">
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">Departemen</span>
+                  <span className="text-xs font-black">{selectedReport?.dept}</span>
+                </div>
+                <div className="flex justify-between border-b border-dashed py-1">
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">Nama Lengkap</span>
+                  <span className="text-xs font-black">{selectedReport?.nama}</span>
+                </div>
+                <div className="flex justify-between border-b border-dashed py-1">
+                  <span className="text-[10px] font-bold uppercase text-muted-foreground">Jabatan</span>
+                  <span className="text-xs font-black">{selectedReport?.jabatan}</span>
+                </div>
+              </div>
+            </section>
+
+            {/* Content Section: Performance Metrics */}
+            <section className="mb-8">
+              <h2 className="bg-accent/5 text-accent border-l-4 border-accent px-3 py-1 font-black text-sm uppercase tracking-wider mb-4">II. INDIKATOR KINERJA (KPI) SAFETY</h2>
+              
+              <div className="space-y-6">
+                {/* Lagging Table */}
+                <div>
+                  <h3 className="text-[10px] font-black uppercase text-accent/80 mb-2 ml-4 tracking-widest">A. Lagging Indicator</h3>
+                  <div className="border rounded-xl overflow-hidden">
+                    <Table className="text-center">
+                      <TableHeader className="bg-accent/5">
+                        <TableRow className="text-[9px] font-black uppercase tracking-wider">
+                          <TableHead className="text-center">Kategori Indikator</TableHead>
+                          <TableHead className="text-center">Target</TableHead>
+                          <TableHead className="text-center">Aktual</TableHead>
+                          <TableHead className="text-center bg-accent/10">Achievement</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody className="text-xs font-bold">
+                        <TableRow>
+                          <TableCell className="text-left font-black">Absensi Sakit (Hari)</TableCell>
+                          <TableCell>{selectedReport?.absenTarget}</TableCell>
+                          <TableCell>{selectedReport?.absenAktual}</TableCell>
+                          <TableCell className="bg-accent/5 text-blue-600">{selectedReport?.absenAchieve}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-left font-black">Injury / Property Damage</TableCell>
+                          <TableCell>{selectedReport?.injuryTarget}</TableCell>
+                          <TableCell>{selectedReport?.injuryAktual}</TableCell>
+                          <TableCell className="bg-accent/5 text-red-600">{selectedReport?.injuryAchieve}</TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+
+                {/* Leading Table */}
+                <div>
+                  <h3 className="text-[10px] font-black uppercase text-green-700 mb-2 ml-4 tracking-widest">B. Leading Safety Indicator</h3>
+                  <div className="border rounded-xl overflow-hidden">
+                    <Table className="text-center">
+                      <TableHeader className="bg-green-50">
+                        <TableRow className="text-[9px] font-black uppercase tracking-wider">
+                          <TableHead className="text-center">Aktivitas Keselamatan</TableHead>
+                          <TableHead className="text-center">Target</TableHead>
+                          <TableHead className="text-center">Aktual</TableHead>
+                          <TableHead className="text-center bg-green-100/50">Achievement</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody className="text-xs font-bold">
+                        <TableRow>
+                          <TableCell className="text-left font-black">Safety Accountability Program (SAP)</TableCell>
+                          <TableCell>{selectedReport?.sapTarget}</TableCell>
+                          <TableCell>{selectedReport?.sapAktual}</TableCell>
+                          <TableCell className="bg-green-50 text-green-700">{selectedReport?.sapAchieve}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-left font-black">Narasumber P5M</TableCell>
+                          <TableCell>{selectedReport?.p5mTarget}</TableCell>
+                          <TableCell>{selectedReport?.p5mAktual}</TableCell>
+                          <TableCell className="bg-green-50 text-green-700">{selectedReport?.p5mAchieve}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-left font-black">Coaching Anak Asuh</TableCell>
+                          <TableCell>{selectedReport?.coachingTarget}</TableCell>
+                          <TableCell>{selectedReport?.coachingAktual}</TableCell>
+                          <TableCell className="bg-green-50 text-green-700">{selectedReport?.coachingAchieve}</TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-left font-black">Kepatuhan (Zero Pelanggaran)</TableCell>
+                          <TableCell>{selectedReport?.pelanggaranTarget}</TableCell>
+                          <TableCell>{selectedReport?.pelanggaranAktual}</TableCell>
+                          <TableCell className="bg-green-50 text-green-700">{selectedReport?.pelanggaranAchieve}</TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Safety Concern & Catatan */}
+            <section className="mb-8">
+              <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-3 py-1 font-black text-sm uppercase tracking-wider mb-4">III. SAFETY CONCERN & CATATAN KEJADIAN</h2>
+              <div className="grid grid-cols-12 gap-4 bg-red-50/20 p-4 rounded-xl border border-red-100">
+                <div className="col-span-8">
+                  <p className="text-[10px] font-black uppercase text-red-900 mb-1">Kejadian / Observasi Khusus</p>
+                  <div className="min-h-[60px] text-xs italic font-semibold">{selectedReport?.catatanKejadian || 'Tidak ada kejadian menonjol.'}</div>
+                </div>
+                <div className="col-span-4 text-right border-l pl-4 border-red-200">
+                  <p className="text-[10px] font-black uppercase text-red-900 mb-1">Safety Achieve</p>
+                  <div className="text-xl font-black text-red-700">{selectedReport?.catatanAchieve || '-'}</div>
+                  <div className="mt-2">
+                    <p className="text-[9px] font-bold text-red-900/50 uppercase">Keterangan</p>
+                    <p className="text-[10px] font-bold truncate">{selectedReport?.catatanKeterangan || '-'}</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Rekomendasi */}
+            <section className="mb-12">
+              <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-1 font-black text-sm uppercase tracking-wider mb-4">IV. REKOMENDASI PENGEMBANGAN</h2>
+              <div className="grid grid-cols-2 gap-6">
+                <div className="p-4 border border-blue-100 bg-blue-50/10 rounded-xl relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-2 opacity-5"><Download className="w-8 h-8" /></div>
+                  <p className="text-[10px] font-black uppercase text-blue-900 mb-2">Program Pelatihan</p>
+                  <p className="text-xs font-bold leading-relaxed">{selectedReport?.devPelatihan || '-'}</p>
+                </div>
+                <div className="p-4 border border-blue-100 bg-blue-50/10 rounded-xl relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-2 opacity-5"><FileText className="w-8 h-8" /></div>
+                  <p className="text-[10px] font-black uppercase text-blue-900 mb-2">Program Coaching</p>
+                  <p className="text-xs font-bold leading-relaxed">{selectedReport?.devCoaching || '-'}</p>
+                </div>
+              </div>
+            </section>
+
+            {/* Footer Signatures */}
+            <div className="mt-auto pt-12 border-t border-gray-100 flex justify-between items-end">
+              <div className="text-center w-48">
+                <p className="text-[9px] font-bold uppercase text-muted-foreground mb-16 underline">Atasan Langsung / Supervisor</p>
+                <div className="h-0.5 w-full bg-gray-200 mb-1"></div>
+                <p className="text-[10px] font-black uppercase">(......................................)</p>
+              </div>
+              <div className="text-center">
+                <div className="w-24 h-24 border-2 border-primary/20 rounded-full flex items-center justify-center opacity-10 mx-auto mb-4 scale-150 rotate-12">
+                   <ShieldCheck className="w-16 h-16 text-primary" />
+                </div>
+                <p className="text-[9px] font-bold text-muted-foreground italic italic">Dicetak secara sistem pada: {new Date().toLocaleDateString('id-ID')}</p>
+              </div>
+              <div className="text-center w-48">
+                <p className="text-[9px] font-bold uppercase text-muted-foreground mb-16 underline">HSE Officer / Department</p>
+                <div className="h-0.5 w-full bg-gray-200 mb-1"></div>
+                <p className="text-[10px] font-black uppercase">(......................................)</p>
+              </div>
+            </div>
+
+            {/* Decorative element */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -z-10"></div>
+          </div>
+          
+          <div className="mt-6 flex justify-center gap-4 print:hidden pb-10">
+            <Button variant="outline" size="lg" className="bg-white rounded-xl shadow-md hover:bg-gray-50 px-8" onClick={() => setIsReportOpen(false)}>
+              Tutup Pratinjau
+            </Button>
+            <Button size="lg" className="rounded-xl shadow-xl shadow-primary/30 px-8 font-bold" onClick={handlePrint}>
+              <Printer className="w-4 h-4 mr-2" /> Cetak Rapor (A4)
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Styles for Printing */}
+      <style jsx global>{`
+        @media print {
+          body * {
+            visibility: hidden;
+          }
+          .DialogContent, .DialogContent * {
+            visibility: visible;
+          }
+          .DialogContent {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 210mm;
+            height: 297mm;
+            padding: 0;
+            margin: 0;
+            background: white !important;
+            box-shadow: none !important;
+            border: none !important;
+          }
+          .print\:hidden {
+            display: none !important;
+          }
+          /* Ensure colors are printed */
+          * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
