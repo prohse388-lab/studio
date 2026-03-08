@@ -2,15 +2,42 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // === IZINKAN COMPANY PROFILE DIBACA SEMUA USER YANG LOGIN ===
-    match /company_profile/profile {
-      allow read: if request.auth != null;     // semua user login boleh baca
-      allow write: if false;                   // tidak boleh diedit sembarangan
+    // Fungsi pembantu untuk mengecek status login
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // === RULES LAIN TETAP KETAT (contoh default) ===
+    // === IZINKAN COMPANY PROFILE DIBACA SEMUA USER YANG LOGIN ===
+    match /company_profile/profile {
+      allow read: if isSignedIn();
+      // Mengizinkan tulis agar halaman Settings bisa menyimpan data
+      allow write: if isSignedIn();
+    }
+
+    // === IZINKAN AKSES KOLEKSI EMPLOYEES ===
+    // Diperlukan untuk halaman Master Data
+    match /employees/{employeeId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // === IZINKAN AKSES SUB-KOLEKSI SAFETY REPORTS ===
+    match /employees/{employeeId}/safety_reports/{reportId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // === IZINKAN AKSES DEPARTMENTS ===
+    match /departments/{departmentId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // === IZINKAN AKSES USER PROFILE (Milik Sendiri) ===
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // === RULES LAIN TETAP KETAT ===
     match /{document=**} {
-      allow read, write: if false;   // blok semua kecuali yang di atas
+      allow read, write: if false;
     }
   }
 }
