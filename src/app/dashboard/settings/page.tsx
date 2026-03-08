@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { doc } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL, getStorage } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,14 +15,13 @@ import {
   useMemoFirebase, 
   useUser,
   setDocumentNonBlocking,
-  useFirebaseApp 
+  useStorage 
 } from '@/firebase';
 
 export default function SettingsPage() {
   const db = useFirestore();
   const { user } = useUser();
-  const app = useFirebaseApp();
-  const storage = useMemo(() => getStorage(app), [app]);
+  const storage = useStorage();
   const { toast } = useToast();
   
   const settingsRef = useMemoFirebase(() => {
@@ -42,17 +41,38 @@ export default function SettingsPage() {
 
   const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !user) return;
+
+    // Validasi ukuran file (misal maks 2MB)
+    if (file.size > 2 * 1024 * 1024) {
+      toast({ 
+        title: "File Terlalu Besar", 
+        description: "Ukuran logo maksimal adalah 2MB.", 
+        variant: "destructive" 
+      });
+      return;
+    }
 
     setUploading(true);
     try {
-      const storageRef = ref(storage, `logos/${Date.now()}_${file.name}`);
-      await uploadBytes(storageRef, file);
-      const url = await getDownloadURL(storageRef);
+      const fileName = `${user.uid}_${Date.now()}_${file.name}`;
+      const storageRef = ref(storage, `logos/${fileName}`);
+      
+      const snapshot = await uploadBytes(storageRef, file);
+      const url = await getDownloadURL(snapshot.ref);
+      
       setLocalLogoUrl(url);
-      toast({ title: "Logo Terunggah", description: "Klik simpan untuk menerapkan perubahan." });
-    } catch (err) {
-      toast({ title: "Gagal Mengunggah", variant: "destructive" });
+      toast({ 
+        title: "Logo Terunggah", 
+        description: "Logo berhasil diunggah. Klik 'Simpan Perubahan' untuk menerapkan." 
+      });
+    } catch (err: any) {
+      console.error("Upload error:", err);
+      toast({ 
+        title: "Gagal Mengunggah", 
+        description: err.message || "Terjadi kesalahan saat mengunggah. Pastikan Firebase Storage sudah aktif di konsol.", 
+        variant: "destructive" 
+      });
     } finally {
       setUploading(false);
     }
