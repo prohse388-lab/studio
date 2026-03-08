@@ -217,11 +217,22 @@ export default function MasterDataPage() {
         <div className="overflow-x-auto">
           <Table>
             <TableHeader className="bg-muted/50">
+              {/* Header Grup Utama */}
+              <TableRow className="hover:bg-transparent border-b-0">
+                <TableHead colSpan={4} className="text-center font-bold text-primary border-r h-10 bg-primary/5">
+                  Personal Data
+                </TableHead>
+                <TableHead colSpan={5} className="text-center font-bold text-muted-foreground h-10 bg-muted/20">
+                  Safety Performance
+                </TableHead>
+                <TableHead className="bg-muted/30"></TableHead>
+              </TableRow>
+              {/* Header Kolom Individu */}
               <TableRow>
                 <TableHead className="w-[100px]">NIK</TableHead>
                 <TableHead>Nama</TableHead>
                 <TableHead>Departemen</TableHead>
-                <TableHead>Jabatan</TableHead>
+                <TableHead className="border-r">Jabatan</TableHead>
                 <TableHead>Lagging</TableHead>
                 <TableHead>Safety %</TableHead>
                 <TableHead>Health %</TableHead>
@@ -248,7 +259,7 @@ export default function MasterDataPage() {
                     <TableCell className="font-medium text-primary">{item.nik}</TableCell>
                     <TableCell className="font-semibold">{item.nama}</TableCell>
                     <TableCell className="text-xs font-bold text-gray-700">{item.dept}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{item.jabatan}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground border-r">{item.jabatan}</TableCell>
                     <TableCell>
                       <Badge variant={item.lagging === '0' ? 'outline' : 'destructive'} className={item.lagging === '0' ? 'border-green-200 bg-green-50 text-green-700' : ''}>
                         {item.lagging}
