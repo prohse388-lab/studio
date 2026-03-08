@@ -7,35 +7,40 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // === IZINKAN COMPANY PROFILE DIBACA SEMUA USER YANG LOGIN ===
+    // Fungsi pembantu untuk mengecek status admin (berdasarkan koleksi roles_admin)
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    // === ATURAN KOLEKSI EMPLOYEES & SAFETY REPORTS ===
+    // Menggunakan wildcard rekursif {allPaths=**} untuk memastikan akses list dan sub-koleksi terbuka
+    match /employees/{allPaths=**} {
+      allow read, write: if isSignedIn();
+    }
+
+    // === ATURAN COMPANY PROFILE ===
     match /company_profile/profile {
-      allow read: if isSignedIn();
-      // Mengizinkan tulis agar halaman Settings bisa menyimpan data
-      allow write: if isSignedIn();
-    }
-
-    // === IZINKAN AKSES KOLEKSI EMPLOYEES ===
-    // Diperlukan untuk halaman Master Data
-    match /employees/{employeeId} {
       allow read, write: if isSignedIn();
     }
 
-    // === IZINKAN AKSES SUB-KOLEKSI SAFETY REPORTS ===
-    match /employees/{employeeId}/safety_reports/{reportId} {
-      allow read, write: if isSignedIn();
-    }
-
-    // === IZINKAN AKSES DEPARTMENTS ===
+    // === ATURAN DEPARTMENTS ===
     match /departments/{departmentId} {
       allow read, write: if isSignedIn();
     }
 
-    // === IZINKAN AKSES USER PROFILE (Milik Sendiri) ===
+    // === ATURAN USER PROFILE ===
     match /users/{userId} {
       allow read, write: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // === RULES LAIN TETAP KETAT ===
+    // === ATURAN ROLES ADMIN ===
+    match /roles_admin/{userId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // === DEFAULT DENY ===
+    // Memastikan dokumen lain tetap aman secara default
     match /{document=**} {
       allow read, write: if false;
     }
