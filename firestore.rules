@@ -41,10 +41,12 @@ service cloud.firestore {
       // Izinkan pengecekan status diri sendiri
       allow get: if isSignedIn() && request.auth.uid == userId;
       
-      // Izin tulis untuk bootstrap (admin pertama)
-      // Menggunakan exists() secara terbalik untuk memastikan bootstrap hanya diizinkan jika admin belum ada,
-      // tapi aturan yang paling aman adalah mengizinkan create jika UID cocok.
-      allow create: if isSignedIn() && request.auth.uid == userId;
+      // Izin bootstrap hanya untuk email spesifik yang ditentukan
+      allow create: if isSignedIn() && (
+        request.auth.token.email == "abxcreator@gmail.com" || 
+        request.auth.token.email == "prohse388@gmail.com" ||
+        isAdmin()
+      );
       
       // Operasi administratif lainnya
       allow update, delete, list: if isAdmin();

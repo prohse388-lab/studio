@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useState } from 'react';
-import { doc, collection } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 import { 
   Users, 
   Activity, 
@@ -12,7 +11,9 @@ import {
   ArrowUpRight,
   ShieldAlert,
   Loader2,
-  CheckCircle
+  CheckCircle,
+  FileUser,
+  ExternalLink
 } from 'lucide-react';
 import { 
   LineChart, 
@@ -27,10 +28,11 @@ import {
   Legend,
   Cell
 } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useUser, useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 const leadingData = [
   { name: 'Jan', safety: 85, health: 80 },
@@ -49,11 +51,17 @@ const deptData = [
   { name: 'Admin', value: 2 },
 ];
 
+// Daftar email yang diizinkan menjadi admin pertama
+const ALLOWED_ADMINS = ['abxcreator@gmail.com', 'prohse388@gmail.com'];
+
 export default function DashboardPage() {
   const { user } = useUser();
   const db = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
   const [isActivating, setIsActivating] = useState(false);
+
+  const isBootstrapEligible = user?.email && ALLOWED_ADMINS.includes(user.email);
 
   // Cek apakah user adalah Admin
   const adminRef = useMemoFirebase(() => {
@@ -64,11 +72,17 @@ export default function DashboardPage() {
   const { data: adminData, isLoading: isAdminLoading } = useDoc(adminRef);
   const isAdmin = !!adminData;
 
+  // Data User untuk Karyawan (cek NIK)
+  const userRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user]);
+  const { data: userData } = useDoc(userRef);
+
   const handleBecomeAdmin = () => {
-    if (!user) return;
+    if (!user || !isBootstrapEligible) return;
     setIsActivating(true);
     
-    // Mendaftarkan user sebagai admin pertama
     setDocumentNonBlocking(doc(db, 'roles_admin', user.uid), {
       email: user.email,
       displayName: user.displayName,
@@ -77,11 +91,9 @@ export default function DashboardPage() {
     }, { merge: true });
 
     toast({
-      title: "Akses Admin Diaktifkan",
-      description: "Selamat! Anda sekarang memiliki akses Administrator penuh.",
+      title: "Akses Admin Aktif",
+      description: "Selamat! Anda sekarang memiliki akses Administrator.",
     });
-    
-    // UI akan otomatis terupdate karena real-time listener di layout
     setIsActivating(false);
   };
 
@@ -94,30 +106,84 @@ export default function DashboardPage() {
     );
   }
 
-  // Jika bukan admin, tampilkan layar selamat datang dan tombol aktivasi
+  // Jika bukan admin, tampilkan tampilan selamat datang karyawan atau tombol aktivasi bagi email khusus
   if (!isAdmin) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[70vh] text-center p-6 bg-white rounded-3xl shadow-xl border-2 border-dashed border-primary/20 max-w-2xl mx-auto">
-        <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
-          <ShieldAlert className="h-10 w-10 text-primary" />
+    if (isBootstrapEligible) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-[70vh] text-center p-6 bg-white rounded-3xl shadow-xl border-2 border-dashed border-primary/20 max-w-2xl mx-auto">
+          <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mb-6">
+            <ShieldAlert className="h-10 w-10 text-primary" />
+          </div>
+          <h1 className="text-3xl font-black font-headline text-gray-900 mb-2 uppercase tracking-tight">Setup Admin Master</h1>
+          <p className="text-muted-foreground mb-8 leading-relaxed">
+            Halo <span className="font-bold text-primary">{user?.displayName || 'User'}</span>. Akun Anda terdeteksi sebagai Master Administrator. Silakan aktifkan akses Anda untuk mulai mengelola sistem.
+          </p>
+          <Button 
+            size="lg" 
+            className="rounded-2xl h-14 px-10 text-lg font-black shadow-xl shadow-primary/30 animate-bounce hover:animate-none"
+            onClick={handleBecomeAdmin}
+            disabled={isActivating}
+          >
+            {isActivating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <ShieldCheck className="mr-2 h-5 w-5" />}
+            {isActivating ? "MENGAKTIFKAN..." : "AKTIFKAN AKSES ADMINISTRATOR"}
+          </Button>
         </div>
-        <h1 className="text-3xl font-black font-headline text-gray-900 mb-2 uppercase tracking-tight">Setup Admin HSE Guardian</h1>
-        <p className="text-muted-foreground mb-8 leading-relaxed">
-          Halo <span className="font-bold text-primary">{user?.displayName || 'User'}</span>, saat ini Anda masuk sebagai profil Karyawan. 
-          Jika Anda adalah petugas HSE, silakan aktifkan akses Administrator untuk mengelola data perusahaan.
-        </p>
-        <Button 
-          size="lg" 
-          className="rounded-2xl h-14 px-10 text-lg font-black shadow-xl shadow-primary/30 animate-pulse hover:animate-none"
-          onClick={handleBecomeAdmin}
-          disabled={isActivating}
-        >
-          {isActivating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <ShieldCheck className="mr-2 h-5 w-5" />}
-          {isActivating ? "MENGAKTIFKAN..." : "AKTIFKAN AKSES ADMINISTRATOR"}
-        </Button>
-        <p className="mt-6 text-[10px] text-muted-foreground uppercase font-bold tracking-widest">
-          Setelah aktif, menu Data Master dan Pengaturan akan muncul di sidebar.
-        </p>
+      );
+    }
+
+    return (
+      <div className="space-y-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-black font-headline text-gray-900 uppercase tracking-tight">Selamat Datang, {user?.displayName || 'Karyawan'}</h1>
+            <p className="text-muted-foreground italic">Pusat informasi kesehatan dan keselamatan kerja mandiri.</p>
+          </div>
+          <Button variant="outline" className="rounded-xl font-bold" onClick={() => router.push('/dashboard/my-report')}>
+            <FileUser className="w-4 h-4 mr-2" /> Lihat Rapor Saya
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
+            <CardHeader className="bg-primary/5 border-b">
+              <CardTitle className="text-lg font-black uppercase tracking-tight">Status Tautan Akun</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6 space-y-4">
+              <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border">
+                <div className="flex items-center gap-3">
+                  <div className={userData?.nik ? "bg-green-100 p-2 rounded-lg" : "bg-red-100 p-2 rounded-lg"}>
+                    {userData?.nik ? <CheckCircle className="w-5 h-5 text-green-600" /> : <ShieldAlert className="w-5 h-5 text-red-600" />}
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold uppercase text-muted-foreground">NIK Terdaftar</p>
+                    <p className="font-black text-primary">{userData?.nik || 'Belum Ditautkan'}</p>
+                  </div>
+                </div>
+                {!userData?.nik && <span className="text-[10px] bg-red-50 text-red-600 px-2 py-1 rounded-full font-bold">Butuh Admin</span>}
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Jika NIK belum muncul, silakan hubungi tim HSE di departemen Anda untuk menautkan email Anda ke data master karyawan agar rapor dapat ditampilkan.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-gradient-to-br from-primary to-primary/80 text-white">
+            <CardContent className="p-8 flex flex-col h-full justify-between">
+              <div className="space-y-2">
+                <ShieldCheck className="w-10 h-10 mb-4" />
+                <h3 className="text-xl font-black uppercase">Budaya K3 Dimulai Dari Anda</h3>
+                <p className="text-white/80 text-sm leading-relaxed font-medium">
+                  Selalu patuhi prosedur kerja aman (SOP) dan gunakan APD lengkap di area kerja. Keselamatan Anda adalah prioritas utama kami.
+                </p>
+              </div>
+              <div className="mt-6">
+                <Button variant="secondary" className="w-full font-bold rounded-xl" onClick={() => router.push('/dashboard/my-report')}>
+                  Buka Portal Rapor <ExternalLink className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
@@ -278,4 +344,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
