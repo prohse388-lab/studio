@@ -13,34 +13,40 @@ service cloud.firestore {
     }
 
     // === ATURAN KOLEKSI EMPLOYEES & SAFETY REPORTS ===
-    // Menggunakan wildcard rekursif {allPaths=**} untuk memastikan akses list dan sub-koleksi terbuka
     match /employees/{allPaths=**} {
-      allow read, write: if isSignedIn();
-    }
-
-    // === ATURAN COMPANY PROFILE ===
-    match /company_profile/profile {
-      allow read, write: if isSignedIn();
-    }
-
-    // === ATURAN DEPARTMENTS ===
-    match /departments/{departmentId} {
-      allow read, write: if isSignedIn();
-    }
-
-    // === ATURAN USER PROFILE ===
-    match /users/{userId} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
-    }
-
-    // === ATURAN ROLES ADMIN ===
-    match /roles_admin/{userId} {
+      // Admin bisa melakukan apa saja, karyawan hanya bisa baca
       allow read: if isSignedIn();
       allow write: if isAdmin();
     }
 
+    // === ATURAN COMPANY PROFILE ===
+    match /company_profile/profile {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // === ATURAN DEPARTMENTS ===
+    match /departments/{departmentId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // === ATURAN USER PROFILE ===
+    match /users/{userId} {
+      // Izinkan baca untuk semua user agar admin bisa melihat daftar user untuk penautan NIK
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // === ATURAN ROLES ADMIN ===
+    match /roles_admin/{userId} {
+      // Setiap user yang login boleh mengecek apakah dirinya admin (get)
+      allow get: if isSignedIn();
+      // Hanya admin yang boleh melihat daftar admin lain (list) atau mengedit
+      allow list, write: if isAdmin();
+    }
+
     // === DEFAULT DENY ===
-    // Memastikan dokumen lain tetap aman secara default
     match /{document=**} {
       allow read, write: if false;
     }
