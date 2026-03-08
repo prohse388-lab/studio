@@ -2,82 +2,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * HSE GUARDIAN SECURITY RULES
-     * 
-     * Core Philosophy: 
-     * Menjalankan Role-Based Access Control (RBAC).
-     * Data organisasi sensitif dibatasi untuk admin.
-     * Informasi dasar perusahaan (nama/logo) dapat dibaca oleh semua pengguna terautentikasi
-     * untuk konsistensi UI pada sidebar/layout.
-     */
-
-    // --- Helper Functions ---
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /** 
-     * Mengecek apakah UID pengguna ada di koleksi roles_admin.
-     */
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
-    }
-
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    function isExistingAdmin() {
-      return isAdmin() && resource != null;
-    }
-
-    // --- Collection Rules ---
-
+    // === IZINKAN COMPANY PROFILE DIBACA SEMUA USER YANG LOGIN ===
     match /company_profile/profile {
-      // Izinkan semua pengguna yang login melihat nama dan logo perusahaan.
-      allow get: if isSignedIn();
-      // Hanya admin yang bisa mengelola pengaturan global.
-      allow list, create: if isAdmin();
-      allow update, delete: if isExistingAdmin();
+      allow read: if request.auth != null;     // semua user login boleh baca
+      allow write: if false;                   // tidak boleh diedit sembarangan
     }
 
-    match /roles_admin/{userId} {
-      // Pengguna bisa mengecek status admin mereka sendiri, atau admin melihat semua.
-      allow get: if isSignedIn() && (isAdmin() || request.auth.uid == userId);
-      allow list: if isAdmin();
-      allow create: if isAdmin();
-      allow update, delete: if isExistingAdmin();
+    // === RULES LAIN TETAP KETAT (contoh default) ===
+    match /{document=**} {
+      allow read, write: if false;   // blok semua kecuali yang di atas
     }
-
-    match /users/{userId} {
-      allow get: if isOwner(userId) || isAdmin();
-      allow list: if isAdmin();
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId) && resource != null;
-      allow delete: if (isOwner(userId) && resource != null) || isExistingAdmin();
-    }
-
-    match /departments/{departmentId} {
-      allow get, list: if isAdmin();
-      allow create: if isAdmin();
-      allow update, delete: if isExistingAdmin();
-    }
-
-    match /employees/{employeeId} {
-      allow get, list: if isAdmin();
-      allow create: if isAdmin();
-      allow update: if isExistingAdmin();
-      allow delete: if isExistingAdmin();
-    }
-
-    match /employees/{employeeId}/safety_reports/{reportId} {
-      allow get, list: if isAdmin();
-      allow create: if isAdmin();
-      allow update: if isExistingAdmin();
-      allow delete: if isExistingAdmin();
-    }
-
   }
 }
