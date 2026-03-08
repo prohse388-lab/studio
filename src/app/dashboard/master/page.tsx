@@ -26,9 +26,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Search, Edit2, Trash2, Sparkles, Loader2 } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { aiSafetyRecommendationGenerator } from '@/ai/flows/ai-safety-recommendation-generator';
 import { 
   useFirestore, 
   useCollection, 
@@ -79,9 +78,6 @@ interface EmployeeSafety {
   devPelatihan: string;
   devCoaching: string;
 
-  concern: string;
-  rekomendasi: string;
-  periode: string;
   bulan: string;
   tahun: string;
 }
@@ -93,7 +89,6 @@ export default function MasterDataPage() {
   
   const [search, setSearch] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [isAiLoading, setIsAiLoading] = useState(false);
   const [formData, setFormData] = useState<EmployeeSafety>({
     nik: '', nama: '', dept: '', jabatan: '', 
     absenTarget: '0', absenAktual: '0', absenAchieve: '100%',
@@ -104,7 +99,6 @@ export default function MasterDataPage() {
     pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
     catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
     devPelatihan: '', devCoaching: '',
-    concern: '', rekomendasi: '', periode: 'Januari 2024',
     bulan: 'Januari', tahun: '2024'
   });
 
@@ -144,26 +138,8 @@ export default function MasterDataPage() {
       pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
       catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
       devPelatihan: '', devCoaching: '',
-      concern: '', rekomendasi: '', periode: 'Januari 2024',
       bulan: 'Januari', tahun: '2024'
     });
-  };
-
-  const generateAiRecommendation = async () => {
-    if (!formData.concern) {
-      toast({ title: "Input Diperlukan", description: "Silakan masukkan concern safety terlebih dahulu.", variant: "destructive" });
-      return;
-    }
-    setIsAiLoading(true);
-    try {
-      const result = await aiSafetyRecommendationGenerator({ safetyConcern: formData.concern });
-      setFormData(prev => ({ ...prev, rekomendasi: result.recommendations.join('. ') }));
-      toast({ title: "AI Selesai", description: "Rekomendasi cerdas telah diterapkan." });
-    } catch (err) {
-      toast({ title: "Kesalahan AI", description: "Gagal menghasilkan rekomendasi.", variant: "destructive" });
-    } finally {
-      setIsAiLoading(false);
-    }
   };
 
   const filteredData = (employeesData || []).filter(item => 
@@ -319,13 +295,13 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Meta Section */}
+                {/* Waktu Laporan Section Header */}
                 <div className="space-y-4 md:col-span-12 pt-4 border-t mt-4">
                   <h3 className="font-bold text-gray-700 flex items-center gap-2 text-base">
                     <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs">6</span>
-                    Informasi Laporan
+                    Waktu Laporan
                   </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Bulan</Label>
                       <Input value={formData.bulan} onChange={e => setFormData({...formData, bulan: e.target.value})} placeholder="e.g. Januari" />
@@ -334,27 +310,6 @@ export default function MasterDataPage() {
                       <Label>Tahun</Label>
                       <Input value={formData.tahun} onChange={e => setFormData({...formData, tahun: e.target.value})} placeholder="2024" />
                     </div>
-                    <div className="space-y-2 md:col-span-2">
-                      <Label>Safety Concern (Narasi)</Label>
-                      <Input value={formData.concern} onChange={e => setFormData({...formData, concern: e.target.value})} placeholder="e.g. Kurang disiplin APD" />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label>Rekomendasi Tindakan (AI)</Label>
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm" 
-                        className="text-primary border-primary/20 bg-primary/5 hover:bg-primary/10 h-7"
-                        onClick={generateAiRecommendation}
-                        disabled={isAiLoading}
-                      >
-                        {isAiLoading ? <Loader2 className="h-3 w-3 mr-2 animate-spin" /> : <Sparkles className="h-3 w-3 mr-2" />}
-                        Bantuan AI
-                      </Button>
-                    </div>
-                    <Input value={formData.rekomendasi} onChange={e => setFormData({...formData, rekomendasi: e.target.value})} className="italic text-muted-foreground" />
                   </div>
                 </div>
               </div>
@@ -379,7 +334,6 @@ export default function MasterDataPage() {
                 <TableHead colSpan={3} className="text-center font-bold text-red-700 border-r bg-red-50 h-10">Safety Concern</TableHead>
                 <TableHead colSpan={2} className="text-center font-bold text-blue-700 border-r bg-blue-50 h-10">Rekomendasi Pengembangan</TableHead>
                 <TableHead colSpan={2} className="text-center font-bold text-gray-600 border-r bg-gray-100 h-10">Waktu Laporan</TableHead>
-                <TableHead colSpan={2} className="text-center font-bold text-muted-foreground bg-muted/20 h-10">Lainnya</TableHead>
                 <TableHead className="bg-muted/30 w-[100px]"></TableHead>
               </TableRow>
               
@@ -402,8 +356,6 @@ export default function MasterDataPage() {
                 {/* Waktu Sub */}
                 <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-gray-600">Bulan</TableHead>
                 <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-gray-600">Tahun</TableHead>
-                {/* Meta */}
-                <TableHead colSpan={2}></TableHead>
                 <TableHead></TableHead>
               </TableRow>
 
@@ -451,17 +403,14 @@ export default function MasterDataPage() {
                 <TableHead className="w-[100px] border-r text-center">Bulan</TableHead>
                 <TableHead className="w-[80px] border-r text-center">Tahun</TableHead>
 
-                {/* Others */}
-                <TableHead className="min-w-[150px]">Concern</TableHead>
-                <TableHead className="w-[150px]">Rekomendasi AI</TableHead>
                 <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isDataLoading ? (
-                <TableRow><TableCell colSpan={33} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={31} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
               ) : filteredData.length === 0 ? (
-                <TableRow><TableCell colSpan={33} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={31} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
               ) : (
                 filteredData.map((item) => (
                   <TableRow key={item.id} className="group hover:bg-muted/20 text-[11px]">
@@ -513,10 +462,6 @@ export default function MasterDataPage() {
                     <TableCell className="border-r text-center">{item.bulan || '-'}</TableCell>
                     <TableCell className="border-r text-center font-medium">{item.tahun || '-'}</TableCell>
 
-                    {/* Meta Data */}
-                    <TableCell><div className="truncate max-w-[150px] font-medium text-red-600" title={item.concern}>{item.concern || '-'}</div></TableCell>
-                    <TableCell><div className="truncate max-w-[150px] italic text-muted-foreground" title={item.rekomendasi}>{item.rekomendasi || '-'}</div></TableCell>
-                    
                     <TableCell className="text-right">
                       <div className="flex justify-end space-x-1">
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600" onClick={() => { setFormData(item); setIsAddOpen(true); }}><Edit2 className="h-3.5 w-3.5" /></Button>
