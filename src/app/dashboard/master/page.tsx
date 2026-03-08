@@ -26,7 +26,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Search, Edit2, Trash2, Sparkles, Loader2, GraduationCap } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Sparkles, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { aiSafetyRecommendationGenerator } from '@/ai/flows/ai-safety-recommendation-generator';
 import { 
@@ -69,10 +69,11 @@ interface EmployeeSafety {
   pelanggaranTarget: string;
   pelanggaranAktual: string;
   pelanggaranAchieve: string;
+  
   // Safety Concern - Catatan Kejadian
-  catatanTarget: string;
-  catatanAktual: string;
-  catatanAchieve: string;
+  catatanKejadian: string; // Sebelumnya catatanTarget
+  catatanAchieve: string;  // Sebelumnya catatanAktual
+  catatanKeterangan: string; // Sebelumnya catatanAchieve
   
   // Rekomendasi Pengembangan
   devPelatihan: string;
@@ -99,7 +100,7 @@ export default function MasterDataPage() {
     p5mTarget: '0', p5mAktual: '0', p5mAchieve: '100%',
     coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
     pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
-    catatanTarget: '0', catatanAktual: '0', catatanAchieve: '100%',
+    catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
     devPelatihan: '', devCoaching: '',
     concern: '', rekomendasi: '', periode: 'Januari 2024'
   });
@@ -138,7 +139,7 @@ export default function MasterDataPage() {
       p5mTarget: '0', p5mAktual: '0', p5mAchieve: '100%',
       coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
       pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
-      catatanTarget: '0', catatanAktual: '0', catatanAchieve: '100%',
+      catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
       devPelatihan: '', devCoaching: '',
       concern: '', rekomendasi: '', periode: 'Januari 2024'
     });
@@ -255,7 +256,7 @@ export default function MasterDataPage() {
                     </div>
                   </div>
                   <div className="space-y-4 border rounded-xl p-4 bg-green-50/30">
-                    <h4 className="font-semibold text-xs text-green-800 border-b pb-2">P5M</h4>
+                    <h4 className="font-semibold text-xs text-green-800 border-b pb-2">Narasumber P5M</h4>
                     <div className="space-y-3 pt-2">
                       <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.p5mTarget} onChange={e => setFormData({...formData, p5mTarget: e.target.value})} /></div>
                       <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.p5mAktual} onChange={e => setFormData({...formData, p5mAktual: e.target.value})} /></div>
@@ -263,7 +264,7 @@ export default function MasterDataPage() {
                     </div>
                   </div>
                   <div className="space-y-4 border rounded-xl p-4 bg-green-50/30">
-                    <h4 className="font-semibold text-xs text-green-800 border-b pb-2">Coaching</h4>
+                    <h4 className="font-semibold text-xs text-green-800 border-b pb-2">Coaching Anak Asuh</h4>
                     <div className="space-y-3 pt-2">
                       <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.coachingTarget} onChange={e => setFormData({...formData, coachingTarget: e.target.value})} /></div>
                       <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.coachingAktual} onChange={e => setFormData({...formData, coachingAktual: e.target.value})} /></div>
@@ -289,9 +290,9 @@ export default function MasterDataPage() {
                   <div className="space-y-4 border rounded-xl p-4 bg-red-50/30 mt-4">
                     <h4 className="font-semibold text-xs text-red-800 border-b pb-2">Catatan Kejadian</h4>
                     <div className="grid grid-cols-3 gap-3 pt-2">
-                      <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.catatanTarget} onChange={e => setFormData({...formData, catatanTarget: e.target.value})} /></div>
-                      <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.catatanAktual} onChange={e => setFormData({...formData, catatanAktual: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Kejadian</Label><Input value={formData.catatanKejadian} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
                       <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Keterangan</Label><Input value={formData.catatanKeterangan} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
                     </div>
                   </div>
                 </div>
@@ -422,13 +423,13 @@ export default function MasterDataPage() {
                 <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
 
                 {/* Detail Safety Concern */}
-                <TableHead className="w-[50px] text-center">Tgt</TableHead>
-                <TableHead className="w-[50px] text-center">Akt</TableHead>
-                <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
+                <TableHead className="w-[80px] text-center">Kejadian</TableHead>
+                <TableHead className="w-[80px] text-center">Achieve</TableHead>
+                <TableHead className="w-[150px] text-center border-r">Keterangan</TableHead>
 
                 {/* Rekomendasi */}
-                <TableHead className="w-[150px] border-r">-</TableHead>
-                <TableHead className="w-[150px] border-r">-</TableHead>
+                <TableHead className="w-[150px] border-r">Pelatihan</TableHead>
+                <TableHead className="w-[150px] border-r">Coaching</TableHead>
 
                 {/* Others */}
                 <TableHead className="min-w-[150px]">Concern</TableHead>
@@ -480,9 +481,9 @@ export default function MasterDataPage() {
                     <TableCell className="text-center border-r font-bold text-green-700">{item.pelanggaranAchieve}</TableCell>
 
                     {/* Safety Concern - Catatan Kejadian */}
-                    <TableCell className="text-center">{item.catatanTarget}</TableCell>
-                    <TableCell className="text-center">{item.catatanAktual}</TableCell>
-                    <TableCell className="text-center border-r font-bold text-red-700">{item.catatanAchieve}</TableCell>
+                    <TableCell className="text-center">{item.catatanKejadian || '-'}</TableCell>
+                    <TableCell className="text-center">{item.catatanAchieve || '-'}</TableCell>
+                    <TableCell className="text-center border-r">{item.catatanKeterangan || '-'}</TableCell>
                     
                     {/* Rekomendasi Pengembangan */}
                     <TableCell className="border-r italic">{item.devPelatihan || '-'}</TableCell>
