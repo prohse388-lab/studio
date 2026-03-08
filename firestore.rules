@@ -1,0 +1,146 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * HSE GUARDIAN SECURITY RULES
+     * 
+     * Core Philosophy: 
+     * This ruleset implements a strict Role-Based Access Control (RBAC) model combined with 
+     * User Ownership. Access to sensitive company data (Departments, Employees, Reports) 
+     * is restricted exclusively to authorized administrators.
+     * 
+     * Data Structure:
+     * - /company_profile: Global settings (Singleton).
+     * - /roles_admin: A registry of administrative users (DBAC).
+     * - /users: Individual user profiles.
+     * - /departments & /employees: Organizational structure.
+     * - /employees/{id}/safety_reports: Individual performance records.
+     * 
+     * Key Security Decisions:
+     * 1. Authorization Independence: We use a dedicated '/roles_admin' collection to verify 
+     *    admin status. This avoids complex permission chaining and improves performance.
+     * 2. DBAC over Custom Claims: Roles are managed directly in Firestore, allowing for 
+     *    real-time permission updates without requiring user re-authentication.
+     * 3. Structural Segregation: Administrative data and user-specific data are kept in 
+     *    distinct top-level collections to prevent accidental data leaks during list operations.
+     * 4. Relational Integrity: In this prototyping phase, we enforce that document IDs 
+     *    match internal data fields (e.g., employeeId) to ensure path-to-data consistency.
+     */
+
+    // --- Helper Functions ---
+
+    /** Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** 
+     * Checks if the authenticated user has an entry in the roles_admin collection. 
+     * This is the primary gatekeeper for all organizational data.
+     */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /** Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Combines ownership check with a check that the document currently exists. */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /** Verifies that a document exists before allowing an update or delete by an admin. */
+    function isExistingAdmin() {
+      return isAdmin() && resource != null;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Global company settings. Only admins can view or modify.
+     * @path /company_profile/profile
+     * @allow (get) Authenticated Admin
+     * @deny (get) Non-admin user
+     * @principle Role-based access control for global configuration.
+     */
+    match /company_profile/profile {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Registry of administrative users. Only existing admins can manage this list.
+     * @path /roles_admin/{userId}
+     * @allow (create) Existing Admin adds a new admin UID
+     * @deny (create) User trying to make themselves an admin
+     * @principle Database Access Control (DBAC) via identity registry.
+     */
+    match /roles_admin/{userId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description User profiles. Users manage their own; admins can view all.
+     * @path /users/{userId}
+     * @allow (update) User modifying their own profile
+     * @deny (get) User trying to read another user's profile
+     * @principle User ownership for private data with administrative oversight.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId) || isExistingAdmin();
+    }
+
+    /**
+     * @description List of company departments. Admin-only management.
+     * @path /departments/{departmentId}
+     * @allow (list) Admin viewing organizational structure
+     * @deny (update) Non-admin attempting to rename a department
+     * @principle Restricted administrative write access.
+     */
+    match /departments/{departmentId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Employee records. Admin-only access. Enforces ID consistency.
+     * @path /employees/{employeeId}
+     * @allow (create) Admin adding a new employee with matching ID field
+     * @deny (create) Admin adding employee where document ID != internal ID field
+     * @principle Relational integrity and role-based access.
+     */
+    match /employees/{employeeId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == employeeId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+    /**
+     * @description Safety reports nested under employees. Admin-only access.
+     * @path /employees/{employeeId}/safety_reports/{reportId}
+     * @allow (list) Admin viewing all reports for a specific employee
+     * @deny (get) Non-admin trying to access a health performance report
+     * @principle Hierarchical pathing for data locality with global admin authorization.
+     */
+    match /employees/{employeeId}/safety_reports/{reportId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.id == reportId;
+      allow update: if isExistingAdmin() && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingAdmin();
+    }
+
+  }
+}
