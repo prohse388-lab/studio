@@ -20,6 +20,7 @@ import {
   DialogContent, 
   DialogHeader, 
   DialogTitle, 
+  DialogDescription,
   DialogTrigger,
   DialogFooter
 } from '@/components/ui/dialog';
@@ -200,6 +201,7 @@ export default function MasterDataPage() {
             <DialogContent className="max-w-5xl max-h-[90vh] overflow-auto">
               <DialogHeader>
                 <DialogTitle className="text-xl font-bold">{formData.id ? 'Edit Data Rapor' : 'Tambah Rapor Safety'}</DialogTitle>
+                <DialogDescription>Masukkan data performa K3 karyawan untuk periode pelaporan tertentu.</DialogDescription>
               </DialogHeader>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 py-4">
                 {/* Personal Section */}
@@ -443,6 +445,10 @@ export default function MasterDataPage() {
       {/* Report Preview Dialog */}
       <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto p-0 border-none bg-transparent shadow-none">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Pratinjau Rapor Kinerja K3</DialogTitle>
+            <DialogDescription>Halaman pratinjau cetak untuk laporan kinerja kesehatan dan keselamatan kerja karyawan.</DialogDescription>
+          </DialogHeader>
           <div className="bg-white p-8 mx-auto w-full max-w-[210mm] min-h-[297mm] shadow-2xl border-[12px] border-double border-primary/20 relative font-body text-gray-800">
             {/* Header Rapor */}
             <div className="flex items-start justify-between border-b-4 border-primary pb-6 mb-8">
