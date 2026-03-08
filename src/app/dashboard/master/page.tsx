@@ -35,6 +35,7 @@ import {
   useFirestore, 
   useCollection, 
   useMemoFirebase,
+  useUser,
   addDocumentNonBlocking,
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking
@@ -56,6 +57,7 @@ interface EmployeeSafety {
 
 export default function MasterDataPage() {
   const db = useFirestore();
+  const { user } = useUser();
   const { toast } = useToast();
   
   const [search, setSearch] = useState('');
@@ -66,7 +68,12 @@ export default function MasterDataPage() {
     leadingSafety: '0%', leadingHealth: '0%', concern: '', rekomendasi: '', periode: 'Januari 2024'
   });
 
-  const employeesQuery = useMemoFirebase(() => query(collection(db, 'employees'), orderBy('nik', 'asc')), [db]);
+  // Menunda query hingga user tersedia
+  const employeesQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(collection(db, 'employees'), orderBy('nik', 'asc'));
+  }, [db, user]);
+
   const { data: employeesData, isLoading: isDataLoading } = useCollection<EmployeeSafety>(employeesQuery);
 
   const handleSave = () => {

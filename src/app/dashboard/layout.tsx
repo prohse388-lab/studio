@@ -17,17 +17,22 @@ import {
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth } from '@/firebase';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
   const db = useFirestore();
+  const auth = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Menggunakan jalur yang sesuai dengan backend.json dan firestore.rules
-  const settingsRef = useMemoFirebase(() => doc(db, 'company_profile', 'profile'), [db]);
+  // Menunda pembuatan referensi hingga user tersedia untuk mencegah error "auth: null"
+  const settingsRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(db, 'company_profile', 'profile');
+  }, [db, user]);
+  
   const { data: settingsData } = useDoc(settingsRef);
   
   const settings = settingsData || { companyName: 'HSE Guardian', companyLogoUrl: '' };
@@ -39,6 +44,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   ];
 
   if (isUserLoading) return null;
+  
   if (!user) {
     router.push('/login');
     return null;
@@ -84,10 +90,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <Button 
             variant="ghost" 
             className="w-full justify-start text-sidebar-foreground/70 hover:text-red-400 hover:bg-red-400/10"
-            onClick={() => {
-              const { getAuth } = require('firebase/auth');
-              signOut(getAuth());
-            }}
+            onClick={() => signOut(auth)}
           >
             <LogOut className="w-5 h-5 mr-3" />
             Keluar
@@ -158,10 +161,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               ))}
             </nav>
             <div className="p-4 mt-auto">
-              <Button variant="ghost" className="w-full justify-start text-white/70" onClick={() => {
-                const { getAuth } = require('firebase/auth');
-                signOut(getAuth());
-              }}>
+              <Button variant="ghost" className="w-full justify-start text-white/70" onClick={() => signOut(auth)}>
                 <LogOut className="w-5 h-5 mr-3" />
                 Keluar
               </Button>

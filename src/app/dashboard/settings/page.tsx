@@ -14,17 +14,23 @@ import {
   useFirestore, 
   useDoc, 
   useMemoFirebase, 
+  useUser,
   setDocumentNonBlocking,
   useFirebaseApp 
 } from '@/firebase';
 
 export default function SettingsPage() {
   const db = useFirestore();
+  const { user } = useUser();
   const app = useFirebaseApp();
   const storage = useMemo(() => getStorage(app), [app]);
   const { toast } = useToast();
   
-  const settingsRef = useMemoFirebase(() => doc(db, 'company_profile', 'profile'), [db]);
+  const settingsRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(db, 'company_profile', 'profile');
+  }, [db, user]);
+  
   const { data: settingsData, isLoading } = useDoc(settingsRef);
 
   const [uploading, setUploading] = useState(false);
@@ -54,6 +60,8 @@ export default function SettingsPage() {
   };
 
   const handleSave = () => {
+    if (!settingsRef) return;
+    
     setDocumentNonBlocking(settingsRef, {
       companyName,
       companyLogoUrl: logoUrl,
