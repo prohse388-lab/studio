@@ -35,7 +35,13 @@ import {
   Loader2, 
   FileText, 
   ShieldCheck,
-  Download
+  Download,
+  User,
+  Activity,
+  AlertTriangle,
+  Lightbulb,
+  ClipboardList,
+  Target
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -179,7 +185,7 @@ export default function MasterDataPage() {
         useCORS: true,
         logging: false,
         backgroundColor: '#ffffff',
-        windowWidth: 794, // Standard A4 at 96 DPI
+        windowWidth: 794, 
         windowHeight: 1123,
       });
       
@@ -514,9 +520,11 @@ export default function MasterDataPage() {
                 </div>
               </div>
 
-              {/* Bagian I: Data Personal */}
+              {/* Bagian: Data Personal */}
               <section className="mb-4">
-                <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">I. DATA PERSONAL KARYAWAN</h2>
+                <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <User className="w-3 h-3" /> DATA PERSONAL KARYAWAN
+                </h2>
                 <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 px-3">
                   <div className="flex justify-between border-b border-dashed border-gray-200 py-0.5">
                     <span className="text-[8px] font-bold uppercase text-muted-foreground">NIK</span>
@@ -537,14 +545,18 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Bagian II: KPI */}
+              {/* Bagian: KPI */}
               <section className="mb-4">
-                <h2 className="bg-accent/5 text-accent border-l-4 border-accent px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">II. INDIKATOR KINERJA (KPI) SAFETY</h2>
+                <h2 className="bg-accent/5 text-accent border-l-4 border-accent px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <Activity className="w-3 h-3" /> INDIKATOR KINERJA (KPI) SAFETY
+                </h2>
                 
                 <div className="space-y-4">
                   {/* Lagging */}
                   <div>
-                    <h3 className="text-[9px] font-black uppercase text-accent/80 mb-1 ml-2 tracking-widest">A. Lagging Indicator</h3>
+                    <h3 className="text-[9px] font-black uppercase text-accent/80 mb-1 ml-2 tracking-widest flex items-center gap-2">
+                      <Target className="w-2.5 h-2.5" /> Lagging Indicator
+                    </h3>
                     <div className="border rounded-md overflow-hidden">
                       <Table className="text-center">
                         <TableHeader className="bg-accent/5">
@@ -575,7 +587,9 @@ export default function MasterDataPage() {
 
                   {/* Leading */}
                   <div>
-                    <h3 className="text-[9px] font-black uppercase text-green-700 mb-1 ml-2 tracking-widest">B. Leading Safety Indicator</h3>
+                    <h3 className="text-[9px] font-black uppercase text-green-700 mb-1 ml-2 tracking-widest flex items-center gap-2">
+                      <TrendingUp className="w-2.5 h-2.5" /> Leading Safety Indicator
+                    </h3>
                     <div className="border rounded-md overflow-hidden">
                       <Table className="text-center">
                         <TableHeader className="bg-green-50">
@@ -588,7 +602,7 @@ export default function MasterDataPage() {
                         </TableHeader>
                         <TableBody className="text-[10px] font-bold">
                           <TableRow className="h-6">
-                            <TableCell className="text-left font-black py-0 h-6">Safety Accountability Program (SAP)</TableCell>
+                            <TableCell className="text-left font-black py-0 h-6">SAP</TableCell>
                             <TableCell className="py-0 h-6">{selectedReport?.sapTarget}</TableCell>
                             <TableCell className="py-0 h-6">{selectedReport?.sapAktual}</TableCell>
                             <TableCell className="bg-green-50 text-green-700 py-0 h-6">{selectedReport?.sapAchieve}</TableCell>
@@ -606,7 +620,7 @@ export default function MasterDataPage() {
                             <TableCell className="bg-green-50 text-green-700 py-0 h-6">{selectedReport?.coachingAchieve}</TableCell>
                           </TableRow>
                           <TableRow className="h-6">
-                            <TableCell className="text-left font-black py-0 h-6">Kepatuhan (Zero Pelanggaran)</TableCell>
+                            <TableCell className="text-left font-black py-0 h-6">Zero Pelanggaran</TableCell>
                             <TableCell className="py-0 h-6">{selectedReport?.pelanggaranTarget}</TableCell>
                             <TableCell className="py-0 h-6">{selectedReport?.pelanggaranAktual}</TableCell>
                             <TableCell className="bg-green-50 text-green-700 py-0 h-6">{selectedReport?.pelanggaranAchieve}</TableCell>
@@ -618,9 +632,11 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Bagian III: Safety Concern */}
+              {/* Bagian: Safety Concern */}
               <section className="mb-4">
-                <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">III. SAFETY CONCERN & CATATAN KEJADIAN</h2>
+                <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <AlertTriangle className="w-3 h-3" /> SAFETY CONCERN & CATATAN KEJADIAN
+                </h2>
                 <div className="grid grid-cols-12 gap-3 bg-red-50/20 p-3 rounded-lg border border-red-100">
                   <div className="col-span-8">
                     <p className="text-[8px] font-black uppercase text-red-900 mb-0.5">Kejadian / Observasi Khusus</p>
@@ -637,9 +653,11 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Bagian IV: Rekomendasi */}
+              {/* Bagian: Rekomendasi */}
               <section className="mb-4">
-                <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">IV. REKOMENDASI PENGEMBANGAN</h2>
+                <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <Lightbulb className="w-3 h-3" /> REKOMENDASI PENGEMBANGAN
+                </h2>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-3 border border-blue-100 bg-blue-50/10 rounded-lg relative overflow-hidden">
                     <p className="text-[8px] font-black uppercase text-blue-900 mb-1">Program Pelatihan</p>
@@ -652,16 +670,30 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Bagian V: Summary Performa & Analisis */}
+              {/* Bagian: Summary Performa (Modern 2 Columns) */}
               <section className="mb-4 flex-grow">
-                <h2 className="bg-gray-100 text-gray-800 border-l-4 border-gray-800 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2">V. RINGKASAN PERFORMA & POIN KRITIKAL</h2>
-                <div className="p-3 border border-gray-200 bg-gray-50/50 rounded-lg">
-                  <p className="text-[9px] leading-relaxed font-medium text-justify">
-                    Laporan ini merangkum pencapaian K3 individu selama periode {selectedReport?.bulan} {selectedReport?.tahun}. 
-                    Meskipun beberapa parameter telah mencapai target, terdapat poin kritikal pada bagian {selectedReport?.catatanKejadian ? 'Safety Concern' : 'Indikator Utama'} 
-                    yang memerlukan perhatian segera. Disarankan untuk memprioritaskan {selectedReport?.devPelatihan || 'pelatihan berkelanjutan'} 
-                    serta pengawasan intensif pada aspek {selectedReport?.catatanKeterangan || 'kepatuhan prosedur'} guna meminimalisir risiko insiden di masa mendatang.
-                  </p>
+                <h2 className="bg-gray-100 text-gray-800 border-l-4 border-gray-800 px-2 py-0.5 font-black text-[10px] uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <ClipboardList className="w-3 h-3" /> RINGKASAN PERFORMA & ANALISIS
+                </h2>
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Strengths */}
+                  <div className="p-3 border border-green-100 bg-green-50/30 rounded-lg">
+                    <p className="text-[8px] font-black uppercase text-green-900 mb-1">Strengths (Kekuatan)</p>
+                    <ul className="text-[8px] space-y-1 list-disc pl-3 font-medium">
+                      <li>Pencapaian {selectedReport?.sapAchieve} pada program SAP.</li>
+                      <li>Zero accident record untuk periode berjalan.</li>
+                      <li>Partisipasi aktif dalam kegiatan P5M & Coaching.</li>
+                    </ul>
+                  </div>
+                  {/* Areas for Improvement */}
+                  <div className="p-3 border border-red-100 bg-red-50/30 rounded-lg">
+                    <p className="text-[8px] font-black uppercase text-red-900 mb-1">Areas for Improvement (Area Perbaikan)</p>
+                    <ul className="text-[8px] space-y-1 list-disc pl-3 font-medium">
+                      <li>Peningkatan kedisiplinan pada {selectedReport?.catatanKeterangan || 'prosedur kerja'}.</li>
+                      <li>Fokus pada {selectedReport?.devPelatihan || 'pengembangan kompetensi teknik'}.</li>
+                      <li>Konsistensi dalam pelaporan observasi lapangan (SAP).</li>
+                    </ul>
+                  </div>
                 </div>
               </section>
 
