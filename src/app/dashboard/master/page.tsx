@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -221,7 +220,8 @@ export default function MasterDataPage() {
               <TableRow>
                 <TableHead className="w-[100px]">NIK</TableHead>
                 <TableHead>Nama</TableHead>
-                <TableHead>Dept/Jabatan</TableHead>
+                <TableHead>Departemen</TableHead>
+                <TableHead>Jabatan</TableHead>
                 <TableHead>Lagging</TableHead>
                 <TableHead>Safety %</TableHead>
                 <TableHead>Health %</TableHead>
@@ -233,24 +233,22 @@ export default function MasterDataPage() {
             <TableBody>
               {isDataLoading ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="h-32 text-center">
+                  <TableCell colSpan={10} className="h-32 text-center">
                     <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
                     <span className="text-sm text-muted-foreground mt-2 block">Memuat data...</span>
                   </TableCell>
                 </TableRow>
               ) : filteredData.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell>
+                  <TableCell colSpan={10} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell>
                 </TableRow>
               ) : (
                 filteredData.map((item) => (
                   <TableRow key={item.id} className="group hover:bg-muted/30 transition-colors">
                     <TableCell className="font-medium text-primary">{item.nik}</TableCell>
                     <TableCell className="font-semibold">{item.nama}</TableCell>
-                    <TableCell>
-                      <div className="text-xs font-bold text-gray-700">{item.dept}</div>
-                      <div className="text-[10px] text-muted-foreground">{item.jabatan}</div>
-                    </TableCell>
+                    <TableCell className="text-xs font-bold text-gray-700">{item.dept}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{item.jabatan}</TableCell>
                     <TableCell>
                       <Badge variant={item.lagging === '0' ? 'outline' : 'destructive'} className={item.lagging === '0' ? 'border-green-200 bg-green-50 text-green-700' : ''}>
                         {item.lagging}
