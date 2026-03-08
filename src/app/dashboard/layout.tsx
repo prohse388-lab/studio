@@ -11,7 +11,9 @@ import {
   Settings, 
   LogOut, 
   Menu,
-  X
+  X,
+  FileUser,
+  UserCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -26,6 +28,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const auth = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Cek status Admin
+  const adminRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(db, 'roles_admin', user.uid);
+  }, [db, user]);
+  const { data: adminData, isLoading: isAdminLoading } = useDoc(adminRef);
+  const isAdmin = !!adminData;
+
   // Efek untuk menangani pengalihan jika pengguna tidak terautentikasi
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -33,29 +43,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [user, isUserLoading, router]);
 
-  // Menunda pembuatan referensi hingga user tersedia untuk mencegah error "auth: null"
   const settingsRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(db, 'company_profile', 'profile');
   }, [db, user]);
-  
   const { data: settingsData } = useDoc(settingsRef);
   
   const settings = settingsData || { companyName: 'HSE Guardian', companyLogoUrl: '' };
 
-  const navItems = [
+  // Menu berdasarkan peran
+  const adminNavItems = [
     { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { label: 'Data Master', href: '/dashboard/master', icon: Database },
     { label: 'Pengaturan', href: '/dashboard/settings', icon: Settings },
   ];
 
-  // Tampilkan loading atau null selama status user sedang dicek
-  if (isUserLoading || !user) {
+  const employeeNavItems = [
+    { label: 'Rapor Saya', href: '/dashboard/my-report', icon: FileUser },
+    { label: 'Profil', href: '/dashboard/profile', icon: UserCircle },
+  ];
+
+  const navItems = isAdmin ? adminNavItems : employeeNavItems;
+
+  if (isUserLoading || isAdminLoading || !user) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background">
         <div className="animate-pulse flex flex-col items-center gap-4">
           <ShieldCheck className="h-12 w-12 text-primary" />
-          <p className="text-sm text-muted-foreground">Memuat...</p>
+          <p className="text-sm text-muted-foreground">Memverifikasi Akses...</p>
         </div>
       </div>
     );
@@ -98,6 +113,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </nav>
 
         <div className="p-4 border-t border-sidebar-border mt-auto">
+          <div className="mb-4 px-2">
+            <div className="bg-primary/10 rounded-lg p-3 border border-primary/20">
+              <p className="text-[10px] uppercase font-bold text-primary/70 tracking-wider">Akses Sebagai</p>
+              <p className="text-sm font-black text-primary">{isAdmin ? 'ADMINISTRATOR' : 'KARYAWAN'}</p>
+            </div>
+          </div>
           <Button 
             variant="ghost" 
             className="w-full justify-start text-sidebar-foreground/70 hover:text-red-400 hover:bg-red-400/10"
@@ -106,7 +127,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <LogOut className="w-5 h-5 mr-3" />
             Keluar
           </Button>
-          <p className="text-[10px] text-sidebar-foreground/40 text-center mt-4">v1.0 HSE Guardian</p>
+          <p className="text-[10px] text-sidebar-foreground/40 text-center mt-4">v1.1 HSE Guardian</p>
         </div>
       </aside>
 
@@ -123,11 +144,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </h2>
           </div>
           <div className="flex items-center space-x-4">
-            <span className="text-sm text-muted-foreground hidden lg:block">
-              {new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-            </span>
             <div className="flex items-center space-x-3 bg-muted/50 px-3 py-1.5 rounded-full border">
-              <span className="text-sm font-medium text-gray-700 max-w-[100px] truncate">{user?.displayName || user?.email?.split('@')[0]}</span>
+              <div className="text-right hidden sm:block">
+                <p className="text-xs font-black text-gray-700 leading-none">{user?.displayName || 'User'}</p>
+                <p className="text-[10px] font-medium text-muted-foreground">{isAdmin ? 'Admin' : 'Employee'}</p>
+              </div>
               <Avatar className="h-8 w-8 border-2 border-primary/20">
                 <AvatarImage src={user?.photoURL || ''} />
                 <AvatarFallback className="bg-primary text-white text-xs font-bold uppercase">
@@ -139,7 +160,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
 
         <main className="flex-1 overflow-auto p-4 md:p-8">
-          <div className="max-w-7xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="max-w-7xl mx-auto">
             {children}
           </div>
         </main>
