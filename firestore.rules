@@ -8,6 +8,7 @@ service cloud.firestore {
     }
 
     // Fungsi pembantu untuk mengecek status admin (berdasarkan koleksi roles_admin)
+    // Menggunakan exists() untuk verifikasi Database Access Control (DBAC)
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
@@ -42,9 +43,13 @@ service cloud.firestore {
     match /roles_admin/{userId} {
       // Setiap user yang login boleh mengecek apakah dirinya admin (get)
       allow get: if isSignedIn();
-      // Izinkan user menulis dokumen admin miliknya sendiri (untuk bootstrap admin pertama)
-      // ATAU izinkan jika user tersebut sudah menjadi admin (untuk manajemen admin lain)
-      allow write: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      
+      // Izin tulis untuk bootstrap: 
+      // 1. Izinkan 'create' jika user login dan dokumen yang dibuat adalah milik dirinya sendiri
+      // 2. Izinkan 'update' atau 'delete' hanya jika user tersebut sudah menjadi admin
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update, delete: if isAdmin();
+      
       // Hanya admin yang boleh melihat daftar admin lain secara keseluruhan
       allow list: if isAdmin();
     }
