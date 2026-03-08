@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -34,7 +35,6 @@ import {
   Trash2, 
   Loader2, 
   FileText, 
-  Printer, 
   ShieldCheck,
   Download
 } from 'lucide-react';
@@ -49,7 +49,8 @@ import {
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking
 } from '@/firebase';
-import { cn } from '@/lib/utils';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 
 interface EmployeeSafety {
   id?: string;
@@ -99,10 +100,12 @@ export default function MasterDataPage() {
   const db = useFirestore();
   const { user } = useUser();
   const { toast } = useToast();
+  const reportRef = useRef<HTMLDivElement>(null);
   
   const [search, setSearch] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [selectedReport, setSelectedReport] = useState<EmployeeSafety | null>(null);
   
   const [formData, setFormData] = useState<EmployeeSafety>({
@@ -125,7 +128,6 @@ export default function MasterDataPage() {
 
   const { data: employeesData, isLoading: isDataLoading } = useCollection<EmployeeSafety>(employeesQuery);
 
-  // Ambil settings untuk logo di rapor
   const settingsRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(db, 'company_profile', 'profile');
@@ -165,8 +167,46 @@ export default function MasterDataPage() {
     });
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handleDownloadPDF = async () => {
+    if (!reportRef.current || !selectedReport) return;
+    
+    setIsDownloading(true);
+    try {
+      const element = reportRef.current;
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff'
+      });
+      
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+      
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`Rapor_Safety_${selectedReport.nik}_${selectedReport.bulan}_${selectedReport.tahun}.pdf`);
+      
+      toast({
+        title: "Berhasil",
+        description: "Rapor berhasil diunduh sebagai PDF.",
+      });
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Gagal",
+        description: "Gagal membuat file PDF.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   const filteredData = (employeesData || []).filter(item => 
@@ -177,7 +217,7 @@ export default function MasterDataPage() {
   return (
     <div className="space-y-6">
       {/* Search and Action Bar */}
-      <div className="bg-white rounded-2xl shadow-sm border p-4 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
+      <div className="bg-white rounded-2xl shadow-sm border p-4 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-xl font-bold font-headline">Manajemen Data Safety</h1>
           <p className="text-sm text-muted-foreground">Kelola profil dan indikator keselamatan kerja individu</p>
@@ -352,7 +392,7 @@ export default function MasterDataPage() {
       </div>
 
       {/* Main Table Container */}
-      <div className="bg-white rounded-2xl shadow-sm border overflow-hidden print:hidden">
+      <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div className="overflow-x-auto">
           <Table className="min-w-[3200px]">
             <TableHeader className="bg-muted/30">
@@ -447,9 +487,9 @@ export default function MasterDataPage() {
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto p-0 border-none bg-transparent shadow-none">
           <DialogHeader className="sr-only">
             <DialogTitle>Pratinjau Rapor Kinerja K3</DialogTitle>
-            <DialogDescription>Halaman pratinjau cetak untuk laporan kinerja kesehatan dan keselamatan kerja karyawan.</DialogDescription>
+            <DialogDescription>Halaman pratinjau untuk laporan kinerja kesehatan dan keselamatan kerja karyawan.</DialogDescription>
           </DialogHeader>
-          <div className="bg-white p-8 mx-auto w-full max-w-[210mm] min-h-[297mm] shadow-2xl border-[12px] border-double border-primary/20 relative font-body text-gray-800">
+          <div ref={reportRef} className="bg-white p-8 mx-auto w-full max-w-[210mm] min-h-[297mm] shadow-2xl border-[12px] border-double border-primary/20 relative font-body text-gray-800">
             {/* Header Rapor */}
             <div className="flex items-start justify-between border-b-4 border-primary pb-6 mb-8">
               <div className="flex items-center gap-4">
@@ -624,7 +664,7 @@ export default function MasterDataPage() {
                 <div className="w-24 h-24 border-2 border-primary/20 rounded-full flex items-center justify-center opacity-10 mx-auto mb-4 scale-150 rotate-12">
                    <ShieldCheck className="w-16 h-16 text-primary" />
                 </div>
-                <p className="text-[9px] font-bold text-muted-foreground italic italic">Dicetak secara sistem pada: {new Date().toLocaleDateString('id-ID')}</p>
+                <p className="text-[9px] font-bold text-muted-foreground italic">Dicetak secara sistem pada: {new Date().toLocaleDateString('id-ID')}</p>
               </div>
               <div className="text-center w-48">
                 <p className="text-[9px] font-bold uppercase text-muted-foreground mb-16 underline">HSE Officer / Department</p>
@@ -637,48 +677,26 @@ export default function MasterDataPage() {
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -z-10"></div>
           </div>
           
-          <div className="mt-6 flex justify-center gap-4 print:hidden pb-10">
+          <div className="mt-6 flex justify-center gap-4 pb-10">
             <Button variant="outline" size="lg" className="bg-white rounded-xl shadow-md hover:bg-gray-50 px-8" onClick={() => setIsReportOpen(false)}>
               Tutup Pratinjau
             </Button>
-            <Button size="lg" className="rounded-xl shadow-xl shadow-primary/30 px-8 font-bold" onClick={handlePrint}>
-              <Printer className="w-4 h-4 mr-2" /> Cetak Rapor (A4)
+            <Button 
+              size="lg" 
+              className="rounded-xl shadow-xl shadow-primary/30 px-8 font-bold" 
+              onClick={handleDownloadPDF}
+              disabled={isDownloading}
+            >
+              {isDownloading ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4 mr-2" />
+              )}
+              {isDownloading ? "Menyiapkan PDF..." : "Unduh Rapor (PDF)"}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
-
-      {/* Styles for Printing */}
-      <style jsx global>{`
-        @media print {
-          body * {
-            visibility: hidden;
-          }
-          .DialogContent, .DialogContent * {
-            visibility: visible;
-          }
-          .DialogContent {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 210mm;
-            height: 297mm;
-            padding: 0;
-            margin: 0;
-            background: white !important;
-            box-shadow: none !important;
-            border: none !important;
-          }
-          .print\:hidden {
-            display: none !important;
-          }
-          /* Ensure colors are printed */
-          * {
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }
