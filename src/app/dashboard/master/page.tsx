@@ -26,8 +26,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Plus, Search, Edit2, Trash2, Sparkles, Loader2 } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Sparkles, Loader2, GraduationCap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { aiSafetyRecommendationGenerator } from '@/ai/flows/ai-safety-recommendation-generator';
 import { 
@@ -75,6 +74,10 @@ interface EmployeeSafety {
   catatanAktual: string;
   catatanAchieve: string;
   
+  // Rekomendasi Pengembangan
+  devPelatihan: string;
+  devCoaching: string;
+
   concern: string;
   rekomendasi: string;
   periode: string;
@@ -97,6 +100,7 @@ export default function MasterDataPage() {
     coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
     pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
     catatanTarget: '0', catatanAktual: '0', catatanAchieve: '100%',
+    devPelatihan: '', devCoaching: '',
     concern: '', rekomendasi: '', periode: 'Januari 2024'
   });
 
@@ -135,6 +139,7 @@ export default function MasterDataPage() {
       coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
       pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
       catatanTarget: '0', catatanAktual: '0', catatanAchieve: '100%',
+      devPelatihan: '', devCoaching: '',
       concern: '', rekomendasi: '', periode: 'Januari 2024'
     });
   };
@@ -239,66 +244,78 @@ export default function MasterDataPage() {
                   </h3>
                 </div>
 
-                {/* SAP */}
-                <div className="space-y-4 md:col-span-3 border rounded-xl p-4 bg-green-50/30">
-                  <h4 className="font-semibold text-xs text-green-800 border-b pb-2">SAP</h4>
-                  <div className="space-y-3 pt-2">
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.sapTarget} onChange={e => setFormData({...formData, sapTarget: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.sapAktual} onChange={e => setFormData({...formData, sapAktual: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.sapAchieve} onChange={e => setFormData({...formData, sapAchieve: e.target.value})} /></div>
+                {/* SAP, P5M, Coaching, Pelanggaran Grid */}
+                <div className="md:col-span-12 grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="space-y-4 border rounded-xl p-4 bg-green-50/30">
+                    <h4 className="font-semibold text-xs text-green-800 border-b pb-2">SAP</h4>
+                    <div className="space-y-3 pt-2">
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.sapTarget} onChange={e => setFormData({...formData, sapTarget: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.sapAktual} onChange={e => setFormData({...formData, sapAktual: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.sapAchieve} onChange={e => setFormData({...formData, sapAchieve: e.target.value})} /></div>
+                    </div>
                   </div>
-                </div>
-
-                {/* P5M */}
-                <div className="space-y-4 md:col-span-3 border rounded-xl p-4 bg-green-50/30">
-                  <h4 className="font-semibold text-xs text-green-800 border-b pb-2">Narasumber P5M</h4>
-                  <div className="space-y-3 pt-2">
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.p5mTarget} onChange={e => setFormData({...formData, p5mTarget: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.p5mAktual} onChange={e => setFormData({...formData, p5mAktual: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.p5mAchieve} onChange={e => setFormData({...formData, p5mAchieve: e.target.value})} /></div>
+                  <div className="space-y-4 border rounded-xl p-4 bg-green-50/30">
+                    <h4 className="font-semibold text-xs text-green-800 border-b pb-2">P5M</h4>
+                    <div className="space-y-3 pt-2">
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.p5mTarget} onChange={e => setFormData({...formData, p5mTarget: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.p5mAktual} onChange={e => setFormData({...formData, p5mAktual: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.p5mAchieve} onChange={e => setFormData({...formData, p5mAchieve: e.target.value})} /></div>
+                    </div>
                   </div>
-                </div>
-
-                {/* Coaching */}
-                <div className="space-y-4 md:col-span-3 border rounded-xl p-4 bg-green-50/30">
-                  <h4 className="font-semibold text-xs text-green-800 border-b pb-2">Coaching Anak Asuh</h4>
-                  <div className="space-y-3 pt-2">
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.coachingTarget} onChange={e => setFormData({...formData, coachingTarget: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.coachingAktual} onChange={e => setFormData({...formData, coachingAktual: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.coachingAchieve} onChange={e => setFormData({...formData, coachingAchieve: e.target.value})} /></div>
+                  <div className="space-y-4 border rounded-xl p-4 bg-green-50/30">
+                    <h4 className="font-semibold text-xs text-green-800 border-b pb-2">Coaching</h4>
+                    <div className="space-y-3 pt-2">
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.coachingTarget} onChange={e => setFormData({...formData, coachingTarget: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.coachingAktual} onChange={e => setFormData({...formData, coachingAktual: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.coachingAchieve} onChange={e => setFormData({...formData, coachingAchieve: e.target.value})} /></div>
+                    </div>
                   </div>
-                </div>
-
-                {/* Pelanggaran */}
-                <div className="space-y-4 md:col-span-3 border rounded-xl p-4 bg-green-50/30">
-                  <h4 className="font-semibold text-xs text-green-800 border-b pb-2">Pelanggaran</h4>
-                  <div className="space-y-3 pt-2">
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.pelanggaranTarget} onChange={e => setFormData({...formData, pelanggaranTarget: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.pelanggaranAktual} onChange={e => setFormData({...formData, pelanggaranAktual: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.pelanggaranAchieve} onChange={e => setFormData({...formData, pelanggaranAchieve: e.target.value})} /></div>
+                  <div className="space-y-4 border rounded-xl p-4 bg-green-50/30">
+                    <h4 className="font-semibold text-xs text-green-800 border-b pb-2">Pelanggaran</h4>
+                    <div className="space-y-3 pt-2">
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.pelanggaranTarget} onChange={e => setFormData({...formData, pelanggaranTarget: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.pelanggaranAktual} onChange={e => setFormData({...formData, pelanggaranAktual: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.pelanggaranAchieve} onChange={e => setFormData({...formData, pelanggaranAchieve: e.target.value})} /></div>
+                    </div>
                   </div>
                 </div>
 
                 {/* Safety Concern Section Header */}
-                <div className="md:col-span-12 pt-4">
+                <div className="md:col-span-6 pt-4">
                    <h3 className="font-bold text-red-700 flex items-center gap-2 text-base">
                     <span className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-xs">4</span>
                     Safety Concern
                   </h3>
-                </div>
-
-                {/* Catatan Kejadian */}
-                <div className="space-y-4 md:col-span-12 border rounded-xl p-4 bg-red-50/30">
-                  <h4 className="font-semibold text-xs text-red-800 border-b pb-2">Catatan Kejadian</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.catatanTarget} onChange={e => setFormData({...formData, catatanTarget: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.catatanAktual} onChange={e => setFormData({...formData, catatanAktual: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
+                  <div className="space-y-4 border rounded-xl p-4 bg-red-50/30 mt-4">
+                    <h4 className="font-semibold text-xs text-red-800 border-b pb-2">Catatan Kejadian</h4>
+                    <div className="grid grid-cols-3 gap-3 pt-2">
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.catatanTarget} onChange={e => setFormData({...formData, catatanTarget: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.catatanAktual} onChange={e => setFormData({...formData, catatanAktual: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
+                    </div>
                   </div>
                 </div>
 
-                {/* Concerns Meta Section */}
-                <div className="space-y-4 md:col-span-12 pt-4 border-t">
+                {/* Rekomendasi Pengembangan Section Header */}
+                <div className="md:col-span-6 pt-4">
+                   <h3 className="font-bold text-blue-700 flex items-center gap-2 text-base">
+                    <span className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs">5</span>
+                    Rekomendasi Pengembangan
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4 mt-4">
+                    <div className="space-y-2">
+                      <Label>Pelatihan</Label>
+                      <Input value={formData.devPelatihan} onChange={e => setFormData({...formData, devPelatihan: e.target.value})} placeholder="e.g. Training K3" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Coaching</Label>
+                      <Input value={formData.devCoaching} onChange={e => setFormData({...formData, devCoaching: e.target.value})} placeholder="e.g. Coaching Leadership" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Meta Section */}
+                <div className="space-y-4 md:col-span-12 pt-4 border-t mt-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Periode Laporan</Label>
@@ -311,7 +328,7 @@ export default function MasterDataPage() {
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Label>Rekomendasi Tindakan</Label>
+                      <Label>Rekomendasi Tindakan (AI)</Label>
                       <Button 
                         type="button" 
                         variant="outline" 
@@ -339,7 +356,7 @@ export default function MasterDataPage() {
 
       <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div className="overflow-x-auto">
-          <Table className="min-w-[2500px]">
+          <Table className="min-w-[2800px]">
             <TableHeader className="bg-muted/30">
               {/* Level 1: Kolom Utama */}
               <TableRow className="hover:bg-transparent border-b">
@@ -347,6 +364,7 @@ export default function MasterDataPage() {
                 <TableHead colSpan={6} className="text-center font-bold text-accent border-r bg-accent/5 h-10">Lagging Indicator</TableHead>
                 <TableHead colSpan={12} className="text-center font-bold text-green-700 border-r bg-green-50 h-10">Leading Safety</TableHead>
                 <TableHead colSpan={3} className="text-center font-bold text-red-700 border-r bg-red-50 h-10">Safety Concern</TableHead>
+                <TableHead colSpan={2} className="text-center font-bold text-blue-700 border-r bg-blue-50 h-10">Rekomendasi Pengembangan</TableHead>
                 <TableHead colSpan={2} className="text-center font-bold text-muted-foreground bg-muted/20 h-10">Lainnya</TableHead>
                 <TableHead className="bg-muted/30 w-[100px]"></TableHead>
               </TableRow>
@@ -364,11 +382,15 @@ export default function MasterDataPage() {
                 <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-green-700">Pelanggaran</TableHead>
                 {/* Safety Concern Sub */}
                 <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-red-700">Catatan Kejadian</TableHead>
+                {/* Rekomendasi Sub */}
+                <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-blue-700">Pelatihan</TableHead>
+                <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-blue-700">Coaching</TableHead>
+                {/* Meta */}
                 <TableHead colSpan={2}></TableHead>
                 <TableHead></TableHead>
               </TableRow>
 
-              {/* Level 3: Detail Labels (Tgt, Akt, Ach) */}
+              {/* Level 3: Detail Labels */}
               <TableRow className="text-[10px] uppercase tracking-wider font-bold">
                 <TableHead className="w-[80px]">NIK</TableHead>
                 <TableHead className="w-[150px]">Nama</TableHead>
@@ -404,6 +426,10 @@ export default function MasterDataPage() {
                 <TableHead className="w-[50px] text-center">Akt</TableHead>
                 <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
 
+                {/* Rekomendasi */}
+                <TableHead className="w-[150px] border-r">-</TableHead>
+                <TableHead className="w-[150px] border-r">-</TableHead>
+
                 {/* Others */}
                 <TableHead className="min-w-[150px]">Concern</TableHead>
                 <TableHead className="w-[100px]">Periode</TableHead>
@@ -412,9 +438,9 @@ export default function MasterDataPage() {
             </TableHeader>
             <TableBody>
               {isDataLoading ? (
-                <TableRow><TableCell colSpan={28} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={31} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
               ) : filteredData.length === 0 ? (
-                <TableRow><TableCell colSpan={28} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={31} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
               ) : (
                 filteredData.map((item) => (
                   <TableRow key={item.id} className="group hover:bg-muted/20 text-[11px]">
@@ -458,6 +484,10 @@ export default function MasterDataPage() {
                     <TableCell className="text-center">{item.catatanAktual}</TableCell>
                     <TableCell className="text-center border-r font-bold text-red-700">{item.catatanAchieve}</TableCell>
                     
+                    {/* Rekomendasi Pengembangan */}
+                    <TableCell className="border-r italic">{item.devPelatihan || '-'}</TableCell>
+                    <TableCell className="border-r italic">{item.devCoaching || '-'}</TableCell>
+
                     {/* Meta Data */}
                     <TableCell><div className="truncate max-w-[150px] font-medium text-red-600" title={item.concern}>{item.concern || '-'}</div></TableCell>
                     <TableCell className="text-muted-foreground">{item.periode}</TableCell>
