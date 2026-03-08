@@ -19,7 +19,10 @@ import {
   Trash2, 
   Link as LinkIcon,
   ShieldAlert,
-  ArrowRightLeft
+  ArrowRightLeft,
+  Clock,
+  UserCheck,
+  Mail
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -97,6 +100,7 @@ export default function SettingsPage() {
     if (!userToMakeAdmin) return;
     setDocumentNonBlocking(doc(db, 'roles_admin', uid), {
       email: userToMakeAdmin.email,
+      displayName: userToMakeAdmin.displayName || '',
       addedAt: new Date().toISOString()
     }, { merge: true });
     toast({ title: "Admin Ditambahkan", description: `${userToMakeAdmin.email} sekarang memiliki akses admin.` });
@@ -125,15 +129,16 @@ export default function SettingsPage() {
   if (isLoading) return <div className="flex justify-center p-20"><Loader2 className="animate-spin" /></div>;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-20">
+    <div className="max-w-6xl mx-auto space-y-6 pb-20">
       <div className="flex flex-col space-y-2 mb-4">
-        <h1 className="text-3xl font-black font-headline tracking-tight">Konfigurasi Sistem</h1>
+        <h1 className="text-3xl font-black font-headline tracking-tight uppercase">Konfigurasi Sistem</h1>
         <p className="text-muted-foreground italic">Kelola profil perusahaan, otorisasi admin, dan akses rapor karyawan.</p>
       </div>
 
-      <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-8 h-12 rounded-xl bg-muted/50 p-1">
+      <Tabs defaultValue="waiting" className="w-full">
+        <TabsList className="grid w-full grid-cols-4 mb-8 h-12 rounded-xl bg-muted/50 p-1">
           <TabsTrigger value="profile" className="rounded-lg font-bold">Profil Perusahaan</TabsTrigger>
+          <TabsTrigger value="waiting" className="rounded-lg font-bold">Ruang Tunggu</TabsTrigger>
           <TabsTrigger value="admins" className="rounded-lg font-bold">Manajemen Admin</TabsTrigger>
           <TabsTrigger value="users" className="rounded-lg font-bold">Akses Rapor</TabsTrigger>
         </TabsList>
@@ -183,6 +188,83 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
 
+        <TabsContent value="waiting">
+          <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
+            <CardHeader className="bg-yellow-50/50 border-b">
+              <div className="flex items-center space-x-4">
+                <div className="p-3 bg-white rounded-xl shadow-sm border text-yellow-600">
+                  <Clock className="h-8 w-8" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl font-black uppercase tracking-tight">Ruang Tunggu Pendaftaran</CardTitle>
+                  <CardDescription>Daftar seluruh akun yang baru mendaftar dan menunggu penautan data.</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-muted/50 border-b text-[10px] font-black uppercase tracking-wider">
+                      <th className="text-left p-4">Info Pengguna</th>
+                      <th className="text-center p-4">Status Peran</th>
+                      <th className="text-center p-4">Tautan NIK</th>
+                      <th className="text-center p-4">Waktu Daftar</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allUsers?.map(u => {
+                      const isAdmin = !!admins?.find(a => a.id === u.id);
+                      return (
+                        <tr key={u.id} className="border-b hover:bg-muted/10 transition-colors">
+                          <td className="p-4">
+                            <div className="flex flex-col">
+                              <span className="font-bold text-gray-900">{u.displayName || 'Tanpa Nama'}</span>
+                              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                <Mail className="w-3 h-3" /> {u.email}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="p-4 text-center">
+                            {isAdmin ? (
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-primary/10 text-primary uppercase border border-primary/20">
+                                Administrator
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-muted text-muted-foreground uppercase border">
+                                Karyawan
+                              </span>
+                            )}
+                          </td>
+                          <td className="p-4 text-center">
+                            {u.nik ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-green-50 text-green-700 uppercase border border-green-200">
+                                <UserCheck className="w-3 h-3" /> {u.nik}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-50 text-red-600 uppercase border border-red-100 italic">
+                                Belum Ditautkan
+                              </span>
+                            )}
+                          </td>
+                          <td className="p-4 text-center text-xs text-muted-foreground font-medium">
+                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID') : '-'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {(!allUsers || allUsers.length === 0) && (
+                      <tr>
+                        <td colSpan={4} className="p-10 text-center text-muted-foreground italic">Belum ada akun yang mendaftar.</td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="admins">
           <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
             <CardHeader className="bg-accent/5">
@@ -206,12 +288,12 @@ export default function SettingsPage() {
                       value={selectedUserForNik}
                       onChange={e => setSelectedUserForNik(e.target.value)}
                     >
-                      <option value="">Pilih email user...</option>
+                      <option value="">Pilih akun dari Ruang Tunggu...</option>
                       {allUsers?.filter(u => !admins?.find(a => a.id === u.id)).map(u => (
-                        <option key={u.id} value={u.id}>{u.email}</option>
+                        <option key={u.id} value={u.id}>{u.email} ({u.displayName})</option>
                       ))}
                     </select>
-                    <Button disabled={!selectedUserForNik} onClick={() => handleAddAdmin(selectedUserForNik)}>
+                    <Button disabled={!selectedUserForNik} onClick={() => handleAddAdmin(selectedUserForNik)} className="rounded-xl px-6">
                       <UserPlus className="mr-2 h-4 w-4" /> Angkat Admin
                     </Button>
                   </div>
@@ -237,7 +319,7 @@ export default function SettingsPage() {
                             <Button 
                               variant="ghost" 
                               size="sm" 
-                              className="text-red-500 hover:bg-red-50 rounded-lg"
+                              className="text-red-500 hover:bg-red-50 rounded-lg font-bold"
                               onClick={() => handleRemoveAdmin(admin.id)}
                               disabled={admin.id === currentUser?.uid}
                             >
@@ -279,9 +361,9 @@ export default function SettingsPage() {
                         value={selectedUserForNik}
                         onChange={e => setSelectedUserForNik(e.target.value)}
                       >
-                        <option value="">Pilih User...</option>
+                        <option value="">Pilih akun dari Ruang Tunggu...</option>
                         {allUsers?.map(u => (
-                          <option key={u.id} value={u.id}>{u.email} {u.nik ? `(Taut: ${u.nik})` : '(Belum Taut)'}</option>
+                          <option key={u.id} value={u.id}>{u.email} {u.nik ? `(NIK: ${u.nik})` : '(Belum Taut)'}</option>
                         ))}
                       </select>
                     </div>
@@ -289,7 +371,7 @@ export default function SettingsPage() {
                       <Label className="text-[10px] uppercase font-bold text-blue-900/70">Nomor Induk Karyawan (NIK)</Label>
                       <div className="flex gap-2">
                         <Input placeholder="Tulis NIK yang sesuai..." value={nikInput} onChange={e => setNikInput(e.target.value)} />
-                        <Button className="bg-blue-600 hover:bg-blue-700 rounded-xl" onClick={handleUpdateNik}>
+                        <Button className="bg-blue-600 hover:bg-blue-700 rounded-xl px-6" onClick={handleUpdateNik}>
                           <LinkIcon className="mr-2 h-4 w-4" /> Simpan Tautan
                         </Button>
                       </div>
@@ -309,13 +391,13 @@ export default function SettingsPage() {
                     <tbody>
                       {allUsers?.map(u => (
                         <tr key={u.id} className="border-b">
-                          <td className="p-4">{u.email}</td>
+                          <td className="p-4 font-medium">{u.email}</td>
                           <td className="p-4 font-black text-blue-700">{u.nik || '-'}</td>
                           <td className="p-4 text-center">
                             {admins?.find(a => a.id === u.id) ? (
-                              <span className="text-[9px] bg-accent/10 text-accent px-2 py-0.5 rounded-full font-bold uppercase">ADMIN</span>
+                              <span className="text-[9px] bg-accent/10 text-accent px-2 py-0.5 rounded-full font-bold uppercase tracking-widest border border-accent/20">ADMIN</span>
                             ) : (
-                              <span className="text-[9px] bg-green-50 text-green-600 px-2 py-0.5 rounded-full font-bold uppercase">KARYAWAN</span>
+                              <span className="text-[9px] bg-green-50 text-green-600 px-2 py-0.5 rounded-full font-bold uppercase tracking-widest border border-green-200">KARYAWAN</span>
                             )}
                           </td>
                         </tr>

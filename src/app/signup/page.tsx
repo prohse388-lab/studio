@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
 import { ShieldCheck, UserPlus, Mail, Lock, User, Chrome } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
 import Link from 'next/link';
 
 export default function SignupPage() {
@@ -20,6 +21,7 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const auth = useAuth();
+  const db = useFirestore();
   const { toast } = useToast();
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -38,9 +40,18 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, { displayName: name });
       
+      // Buat dokumen user di Firestore agar muncul di Ruang Tunggu Admin
+      setDocumentNonBlocking(doc(db, 'users', userCredential.user.uid), {
+        email: email,
+        displayName: name,
+        createdAt: new Date().toISOString(),
+        role: 'karyawan',
+        nik: ''
+      }, { merge: true });
+
       toast({
         title: "Akun Berhasil Dibuat",
-        description: "Selamat datang di HSE Guardian!",
+        description: "Selamat datang di HSE Guardian! Silakan tunggu admin menautkan NIK Anda.",
       });
       router.push('/dashboard');
     } catch (error: any) {
@@ -57,7 +68,16 @@ export default function SignupPage() {
   const handleGoogleLogin = async () => {
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(auth, provider);
+      
+      // Pastikan data user tersimpan di Firestore
+      setDocumentNonBlocking(doc(db, 'users', result.user.uid), {
+        email: result.user.email,
+        displayName: result.user.displayName,
+        createdAt: new Date().toISOString(),
+        role: 'karyawan'
+      }, { merge: true });
+
       router.push('/dashboard');
     } catch (error: any) {
       toast({
@@ -79,7 +99,7 @@ export default function SignupPage() {
           </div>
           <div className="space-y-1">
             <CardTitle className="text-2xl font-bold font-headline">Buat Akun Baru</CardTitle>
-            <CardDescription>Daftar untuk mulai mengelola laporan HSE perusahaan Anda</CardDescription>
+            <CardDescription>Daftar untuk mulai mengakses rapor HSE Anda</CardDescription>
           </div>
         </CardHeader>
         <form onSubmit={handleSignup}>
