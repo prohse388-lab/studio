@@ -71,9 +71,9 @@ interface EmployeeSafety {
   pelanggaranAchieve: string;
   
   // Safety Concern - Catatan Kejadian
-  catatanKejadian: string; // Sebelumnya catatanTarget
-  catatanAchieve: string;  // Sebelumnya catatanAktual
-  catatanKeterangan: string; // Sebelumnya catatanAchieve
+  catatanKejadian: string;
+  catatanAchieve: string;
+  catatanKeterangan: string;
   
   // Rekomendasi Pengembangan
   devPelatihan: string;
@@ -82,6 +82,8 @@ interface EmployeeSafety {
   concern: string;
   rekomendasi: string;
   periode: string;
+  bulan: string;
+  tahun: string;
 }
 
 export default function MasterDataPage() {
@@ -102,7 +104,8 @@ export default function MasterDataPage() {
     pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
     catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
     devPelatihan: '', devCoaching: '',
-    concern: '', rekomendasi: '', periode: 'Januari 2024'
+    concern: '', rekomendasi: '', periode: 'Januari 2024',
+    bulan: 'Januari', tahun: '2024'
   });
 
   const employeesQuery = useMemoFirebase(() => {
@@ -141,7 +144,8 @@ export default function MasterDataPage() {
       pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
       catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
       devPelatihan: '', devCoaching: '',
-      concern: '', rekomendasi: '', periode: 'Januari 2024'
+      concern: '', rekomendasi: '', periode: 'Januari 2024',
+      bulan: 'Januari', tahun: '2024'
     });
   };
 
@@ -317,12 +321,20 @@ export default function MasterDataPage() {
 
                 {/* Meta Section */}
                 <div className="space-y-4 md:col-span-12 pt-4 border-t mt-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <h3 className="font-bold text-gray-700 flex items-center gap-2 text-base">
+                    <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs">6</span>
+                    Informasi Laporan
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div className="space-y-2">
-                      <Label>Periode Laporan</Label>
-                      <Input value={formData.periode} onChange={e => setFormData({...formData, periode: e.target.value})} placeholder="e.g. Januari 2024" />
+                      <Label>Bulan</Label>
+                      <Input value={formData.bulan} onChange={e => setFormData({...formData, bulan: e.target.value})} placeholder="e.g. Januari" />
                     </div>
                     <div className="space-y-2">
+                      <Label>Tahun</Label>
+                      <Input value={formData.tahun} onChange={e => setFormData({...formData, tahun: e.target.value})} placeholder="2024" />
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
                       <Label>Safety Concern (Narasi)</Label>
                       <Input value={formData.concern} onChange={e => setFormData({...formData, concern: e.target.value})} placeholder="e.g. Kurang disiplin APD" />
                     </div>
@@ -357,7 +369,7 @@ export default function MasterDataPage() {
 
       <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div className="overflow-x-auto">
-          <Table className="min-w-[2800px]">
+          <Table className="min-w-[3200px]">
             <TableHeader className="bg-muted/30">
               {/* Level 1: Kolom Utama */}
               <TableRow className="hover:bg-transparent border-b">
@@ -366,6 +378,7 @@ export default function MasterDataPage() {
                 <TableHead colSpan={12} className="text-center font-bold text-green-700 border-r bg-green-50 h-10">Leading Safety</TableHead>
                 <TableHead colSpan={3} className="text-center font-bold text-red-700 border-r bg-red-50 h-10">Safety Concern</TableHead>
                 <TableHead colSpan={2} className="text-center font-bold text-blue-700 border-r bg-blue-50 h-10">Rekomendasi Pengembangan</TableHead>
+                <TableHead colSpan={2} className="text-center font-bold text-gray-600 border-r bg-gray-100 h-10">Waktu Laporan</TableHead>
                 <TableHead colSpan={2} className="text-center font-bold text-muted-foreground bg-muted/20 h-10">Lainnya</TableHead>
                 <TableHead className="bg-muted/30 w-[100px]"></TableHead>
               </TableRow>
@@ -386,6 +399,9 @@ export default function MasterDataPage() {
                 {/* Rekomendasi Sub */}
                 <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-blue-700">Pelatihan</TableHead>
                 <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-blue-700">Coaching</TableHead>
+                {/* Waktu Sub */}
+                <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-gray-600">Bulan</TableHead>
+                <TableHead className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-gray-600">Tahun</TableHead>
                 {/* Meta */}
                 <TableHead colSpan={2}></TableHead>
                 <TableHead></TableHead>
@@ -431,17 +447,21 @@ export default function MasterDataPage() {
                 <TableHead className="w-[150px] border-r">Pelatihan</TableHead>
                 <TableHead className="w-[150px] border-r">Coaching</TableHead>
 
+                {/* Waktu */}
+                <TableHead className="w-[100px] border-r text-center">Bulan</TableHead>
+                <TableHead className="w-[80px] border-r text-center">Tahun</TableHead>
+
                 {/* Others */}
                 <TableHead className="min-w-[150px]">Concern</TableHead>
-                <TableHead className="w-[100px]">Periode</TableHead>
+                <TableHead className="w-[150px]">Rekomendasi AI</TableHead>
                 <TableHead className="text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isDataLoading ? (
-                <TableRow><TableCell colSpan={31} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={33} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
               ) : filteredData.length === 0 ? (
-                <TableRow><TableCell colSpan={31} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={33} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
               ) : (
                 filteredData.map((item) => (
                   <TableRow key={item.id} className="group hover:bg-muted/20 text-[11px]">
@@ -489,9 +509,13 @@ export default function MasterDataPage() {
                     <TableCell className="border-r italic">{item.devPelatihan || '-'}</TableCell>
                     <TableCell className="border-r italic">{item.devCoaching || '-'}</TableCell>
 
+                    {/* Waktu */}
+                    <TableCell className="border-r text-center">{item.bulan || '-'}</TableCell>
+                    <TableCell className="border-r text-center font-medium">{item.tahun || '-'}</TableCell>
+
                     {/* Meta Data */}
                     <TableCell><div className="truncate max-w-[150px] font-medium text-red-600" title={item.concern}>{item.concern || '-'}</div></TableCell>
-                    <TableCell className="text-muted-foreground">{item.periode}</TableCell>
+                    <TableCell><div className="truncate max-w-[150px] italic text-muted-foreground" title={item.rekomendasi}>{item.rekomendasi || '-'}</div></TableCell>
                     
                     <TableCell className="text-right">
                       <div className="flex justify-end space-x-1">
