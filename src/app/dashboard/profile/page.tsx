@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { collection, query, where, orderBy, doc } from 'firebase/firestore';
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -111,32 +111,30 @@ export default function EmployeeProfilePage() {
 
   if (!userData?.nik) {
     return (
-      <Card className="max-w-2xl mx-auto mt-10 border-none shadow-xl bg-gradient-to-br from-red-50 to-white">
-        <CardContent className="p-12 text-center space-y-6">
-          <div className="w-20 h-20 bg-red-100 rounded-3xl flex items-center justify-center mx-auto shadow-inner">
-            <AlertTriangle className="h-10 w-10 text-red-500" />
-          </div>
-          <div className="space-y-2">
-            <h2 className="text-2xl font-black text-red-900 uppercase tracking-tight">Akun Belum Tertaut</h2>
-            <p className="text-red-700/70 font-medium">Email Anda <span className="text-red-900 font-bold">{user?.email}</span> belum ditautkan ke NIK Karyawan.</p>
-          </div>
-          <p className="text-sm text-red-600 bg-white/50 p-4 rounded-xl border border-red-100">
-            Silakan hubungi Administrator HSE untuk menautkan akun Anda agar data performa K3 dapat ditampilkan di sini.
-          </p>
-        </CardContent>
-      </Card>
+      <div className="max-w-2xl mx-auto mt-10 p-12 text-center bg-white rounded-3xl shadow-sm border space-y-6">
+        <div className="w-20 h-20 bg-red-100 rounded-3xl flex items-center justify-center mx-auto">
+          <AlertTriangle className="h-10 w-10 text-red-500" />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-2xl font-black text-red-900 uppercase tracking-tight">Akun Belum Tertaut</h2>
+          <p className="text-muted-foreground">NIK Anda belum ditautkan oleh Admin HSE.</p>
+        </div>
+        <p className="text-sm text-red-600 bg-red-50 p-4 rounded-xl border border-red-100">
+          Silakan hubungi Administrator HSE untuk menautkan email Anda ke NIK Karyawan yang sesuai.
+        </p>
+      </div>
     );
   }
 
   if (!reportsData || reportsData.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] text-center space-y-6 max-w-md mx-auto">
-        <div className="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center animate-bounce duration-[3000ms]">
+        <div className="w-24 h-24 bg-blue-50 rounded-full flex items-center justify-center">
           <FileSearch className="h-12 w-12 text-blue-400" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-black text-gray-900 uppercase">Belum Ada Riwayat</h2>
-          <p className="text-muted-foreground">Sistem belum menemukan data rapor untuk NIK <span className="font-bold text-primary">{userData.nik}</span>.</p>
+          <h2 className="text-2xl font-black text-gray-900 uppercase">Data Belum Tersedia</h2>
+          <p className="text-muted-foreground">Sistem belum menemukan riwayat rapor untuk NIK <span className="font-bold text-primary">{userData.nik}</span>.</p>
         </div>
         <Button variant="outline" className="rounded-xl" onClick={() => router.push('/dashboard')}>
           Kembali ke Beranda
