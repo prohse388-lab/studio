@@ -70,6 +70,10 @@ interface EmployeeSafety {
   pelanggaranTarget: string;
   pelanggaranAktual: string;
   pelanggaranAchieve: string;
+  // Safety Concern - Catatan Kejadian
+  catatanTarget: string;
+  catatanAktual: string;
+  catatanAchieve: string;
   
   concern: string;
   rekomendasi: string;
@@ -92,6 +96,7 @@ export default function MasterDataPage() {
     p5mTarget: '0', p5mAktual: '0', p5mAchieve: '100%',
     coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
     pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
+    catatanTarget: '0', catatanAktual: '0', catatanAchieve: '100%',
     concern: '', rekomendasi: '', periode: 'Januari 2024'
   });
 
@@ -129,6 +134,7 @@ export default function MasterDataPage() {
       p5mTarget: '0', p5mAktual: '0', p5mAchieve: '100%',
       coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
       pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
+      catatanTarget: '0', catatanAktual: '0', catatanAchieve: '100%',
       concern: '', rekomendasi: '', periode: 'Januari 2024'
     });
   };
@@ -273,7 +279,25 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Concerns Section */}
+                {/* Safety Concern Section Header */}
+                <div className="md:col-span-12 pt-4">
+                   <h3 className="font-bold text-red-700 flex items-center gap-2 text-base">
+                    <span className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-xs">4</span>
+                    Safety Concern
+                  </h3>
+                </div>
+
+                {/* Catatan Kejadian */}
+                <div className="space-y-4 md:col-span-12 border rounded-xl p-4 bg-red-50/30">
+                  <h4 className="font-semibold text-xs text-red-800 border-b pb-2">Catatan Kejadian</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    <div className="space-y-1"><Label className="text-[10px] uppercase">Target</Label><Input value={formData.catatanTarget} onChange={e => setFormData({...formData, catatanTarget: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] uppercase">Aktual</Label><Input value={formData.catatanAktual} onChange={e => setFormData({...formData, catatanAktual: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] uppercase">Achieve</Label><Input value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
+                  </div>
+                </div>
+
+                {/* Concerns Meta Section */}
                 <div className="space-y-4 md:col-span-12 pt-4 border-t">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -281,7 +305,7 @@ export default function MasterDataPage() {
                       <Input value={formData.periode} onChange={e => setFormData({...formData, periode: e.target.value})} placeholder="e.g. Januari 2024" />
                     </div>
                     <div className="space-y-2">
-                      <Label>Safety Concern</Label>
+                      <Label>Safety Concern (Narasi)</Label>
                       <Input value={formData.concern} onChange={e => setFormData({...formData, concern: e.target.value})} placeholder="e.g. Kurang disiplin APD" />
                     </div>
                   </div>
@@ -315,13 +339,14 @@ export default function MasterDataPage() {
 
       <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
         <div className="overflow-x-auto">
-          <Table className="min-w-[2000px]">
+          <Table className="min-w-[2500px]">
             <TableHeader className="bg-muted/30">
               {/* Level 1: Kolom Utama */}
               <TableRow className="hover:bg-transparent border-b">
                 <TableHead colSpan={4} className="text-center font-bold text-primary border-r bg-primary/5 h-10">Personal Data</TableHead>
                 <TableHead colSpan={6} className="text-center font-bold text-accent border-r bg-accent/5 h-10">Lagging Indicator</TableHead>
                 <TableHead colSpan={12} className="text-center font-bold text-green-700 border-r bg-green-50 h-10">Leading Safety</TableHead>
+                <TableHead colSpan={3} className="text-center font-bold text-red-700 border-r bg-red-50 h-10">Safety Concern</TableHead>
                 <TableHead colSpan={2} className="text-center font-bold text-muted-foreground bg-muted/20 h-10">Lainnya</TableHead>
                 <TableHead className="bg-muted/30 w-[100px]"></TableHead>
               </TableRow>
@@ -337,6 +362,8 @@ export default function MasterDataPage() {
                 <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-green-700">Narasumber P5M</TableHead>
                 <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-green-700">Coaching Anak Asuh</TableHead>
                 <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-green-700">Pelanggaran</TableHead>
+                {/* Safety Concern Sub */}
+                <TableHead colSpan={3} className="text-center font-semibold text-[10px] uppercase border-r tracking-wider text-red-700">Catatan Kejadian</TableHead>
                 <TableHead colSpan={2}></TableHead>
                 <TableHead></TableHead>
               </TableRow>
@@ -359,19 +386,20 @@ export default function MasterDataPage() {
                 <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
                 
                 {/* Detail Leading Safety */}
-                {/* SAP */}
                 <TableHead className="w-[50px] text-center">Tgt</TableHead>
                 <TableHead className="w-[50px] text-center">Akt</TableHead>
                 <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
-                {/* P5M */}
                 <TableHead className="w-[50px] text-center">Tgt</TableHead>
                 <TableHead className="w-[50px] text-center">Akt</TableHead>
                 <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
-                {/* Coaching */}
                 <TableHead className="w-[50px] text-center">Tgt</TableHead>
                 <TableHead className="w-[50px] text-center">Akt</TableHead>
                 <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
-                {/* Pelanggaran */}
+                <TableHead className="w-[50px] text-center">Tgt</TableHead>
+                <TableHead className="w-[50px] text-center">Akt</TableHead>
+                <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
+
+                {/* Detail Safety Concern */}
                 <TableHead className="w-[50px] text-center">Tgt</TableHead>
                 <TableHead className="w-[50px] text-center">Akt</TableHead>
                 <TableHead className="w-[50px] text-center border-r">Ach</TableHead>
@@ -384,9 +412,9 @@ export default function MasterDataPage() {
             </TableHeader>
             <TableBody>
               {isDataLoading ? (
-                <TableRow><TableCell colSpan={23} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={28} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
               ) : filteredData.length === 0 ? (
-                <TableRow><TableCell colSpan={23} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
+                <TableRow><TableCell colSpan={28} className="h-32 text-center text-muted-foreground">Tidak ada data ditemukan.</TableCell></TableRow>
               ) : (
                 filteredData.map((item) => (
                   <TableRow key={item.id} className="group hover:bg-muted/20 text-[11px]">
@@ -424,6 +452,11 @@ export default function MasterDataPage() {
                     <TableCell className="text-center">{item.pelanggaranTarget}</TableCell>
                     <TableCell className="text-center">{item.pelanggaranAktual}</TableCell>
                     <TableCell className="text-center border-r font-bold text-green-700">{item.pelanggaranAchieve}</TableCell>
+
+                    {/* Safety Concern - Catatan Kejadian */}
+                    <TableCell className="text-center">{item.catatanTarget}</TableCell>
+                    <TableCell className="text-center">{item.catatanAktual}</TableCell>
+                    <TableCell className="text-center border-r font-bold text-red-700">{item.catatanAchieve}</TableCell>
                     
                     {/* Meta Data */}
                     <TableCell><div className="truncate max-w-[150px] font-medium text-red-600" title={item.concern}>{item.concern || '-'}</div></TableCell>
