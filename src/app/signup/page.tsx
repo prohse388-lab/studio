@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase';
 import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { ShieldCheck, UserPlus, Mail, Lock, User, Chrome, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, UserPlus, Mail, Lock, User, Chrome } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/firebase';
 import Link from 'next/link';
 
 export default function SignupPage() {
@@ -19,6 +19,7 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const auth = useAuth();
   const { toast } = useToast();
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -26,8 +27,8 @@ export default function SignupPage() {
     
     if (password !== confirmPassword) {
       return toast({
-        title: "Password Mismatch",
-        description: "Password dan konfirmasi password tidak cocok.",
+        title: "Password Tidak Cocok",
+        description: "Password dan konfirmasi password tidak sesuai.",
         variant: "destructive",
       });
     }
@@ -60,7 +61,7 @@ export default function SignupPage() {
       router.push('/dashboard');
     } catch (error: any) {
       toast({
-        title: "Google Signup Failed",
+        title: "Gagal Daftar dengan Google",
         description: error.message,
         variant: "destructive",
       });
@@ -78,7 +79,7 @@ export default function SignupPage() {
           </div>
           <div className="space-y-1">
             <CardTitle className="text-2xl font-bold font-headline">Buat Akun Baru</CardTitle>
-            <CardDescription>Daftar untuk mulai mengelola laporan safety</CardDescription>
+            <CardDescription>Daftar untuk mulai mengelola laporan HSE perusahaan Anda</CardDescription>
           </div>
         </CardHeader>
         <form onSubmit={handleSignup}>
@@ -89,8 +90,8 @@ export default function SignupPage() {
                 <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input 
                   id="name" 
-                  placeholder="John Doe" 
-                  className="pl-10" 
+                  placeholder="Nama sesuai identitas" 
+                  className="pl-10 h-11" 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -105,7 +106,7 @@ export default function SignupPage() {
                   id="email" 
                   type="email" 
                   placeholder="name@company.com" 
-                  className="pl-10" 
+                  className="pl-10 h-11" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -119,7 +120,7 @@ export default function SignupPage() {
                 <Input 
                   id="password" 
                   type="password" 
-                  className="pl-10"
+                  className="pl-10 h-11"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -133,7 +134,7 @@ export default function SignupPage() {
                 <Input 
                   id="confirmPassword" 
                   type="password" 
-                  className="pl-10"
+                  className="pl-10 h-11"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
@@ -142,7 +143,7 @@ export default function SignupPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
-            <Button className="w-full" type="submit" disabled={loading}>
+            <Button className="w-full h-11 rounded-xl font-bold shadow-lg shadow-primary/20" type="submit" disabled={loading}>
               {loading ? "Mendaftarkan..." : <><UserPlus className="mr-2 h-4 w-4" /> Daftar Sekarang</>}
             </Button>
             <div className="relative w-full">
@@ -153,13 +154,13 @@ export default function SignupPage() {
                 <span className="bg-background px-2 text-muted-foreground">Atau daftar dengan</span>
               </div>
             </div>
-            <Button variant="outline" className="w-full" onClick={handleGoogleLogin} type="button">
-              <Chrome className="mr-2 h-4 w-4" /> Google Workspace
+            <Button variant="outline" className="w-full h-11 rounded-xl" onClick={handleGoogleLogin} type="button">
+              <Chrome className="mr-2 h-4 w-4" /> Google Account
             </Button>
             <p className="text-sm text-center text-muted-foreground pt-2">
               Sudah punya akun?{' '}
               <Link href="/login" className="text-primary font-semibold hover:underline">
-                Login di sini
+                Masuk di sini
               </Link>
             </p>
           </CardFooter>

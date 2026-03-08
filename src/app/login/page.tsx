@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase';
 import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { ShieldCheck, LogIn, Mail, Lock, Chrome } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -10,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/firebase';
 import Link from 'next/link';
 
 export default function LoginPage() {
@@ -17,6 +17,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const auth = useAuth();
   const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -27,8 +28,8 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       toast({
-        title: "Authentication Failed",
-        description: error.message || "Please check your credentials.",
+        title: "Login Gagal",
+        description: error.message || "Silakan periksa kembali email dan password Anda.",
         variant: "destructive",
       });
     } finally {
@@ -43,7 +44,7 @@ export default function LoginPage() {
       router.push('/dashboard');
     } catch (error: any) {
       toast({
-        title: "Google Login Failed",
+        title: "Login Google Gagal",
         description: error.message,
         variant: "destructive",
       });
@@ -61,7 +62,7 @@ export default function LoginPage() {
           </div>
           <div className="space-y-1">
             <CardTitle className="text-2xl font-bold font-headline">Selamat Datang</CardTitle>
-            <CardDescription>Masukkan kredensial Anda untuk mengakses portal safety</CardDescription>
+            <CardDescription>Masukkan kredensial Anda untuk mengakses portal HSE Guardian</CardDescription>
           </div>
         </CardHeader>
         <form onSubmit={handleLogin}>
@@ -102,22 +103,22 @@ export default function LoginPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col space-y-4">
-            <Button className="w-full" type="submit" disabled={loading}>
-              {loading ? "Signing in..." : <><LogIn className="mr-2 h-4 w-4" /> Sign In</>}
+            <Button className="w-full h-11 rounded-xl font-bold" type="submit" disabled={loading}>
+              {loading ? "Masuk..." : <><LogIn className="mr-2 h-4 w-4" /> Masuk ke Portal</>}
             </Button>
             <div className="relative w-full">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                <span className="bg-background px-2 text-muted-foreground">Atau masuk dengan</span>
               </div>
             </div>
-            <Button variant="outline" className="w-full" onClick={handleGoogleLogin} type="button">
-              <Chrome className="mr-2 h-4 w-4" /> Google Workspace
+            <Button variant="outline" className="w-full h-11 rounded-xl" onClick={handleGoogleLogin} type="button">
+              <Chrome className="mr-2 h-4 w-4" /> Akun Google
             </Button>
             <p className="text-sm text-center text-muted-foreground pt-2">
-              Belum punya akun?{' '}
+              Belum punya akses?{' '}
               <Link href="/signup" className="text-primary font-semibold hover:underline">
                 Daftar sekarang
               </Link>
