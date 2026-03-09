@@ -16,7 +16,8 @@ import {
   ArrowUp,
   ArrowDown,
   Scale,
-  Target as TargetIcon
+  Target as TargetIcon,
+  HeartPulse
 } from 'lucide-react';
 import { 
   AreaChart, 
@@ -47,14 +48,12 @@ export default function EmployeeProfilePage() {
   const { user } = useUser();
   const router = useRouter();
 
-  // 1. Ambil data User untuk dapet NIK
   const userRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(db, 'users', user.uid);
   }, [db, user]);
   const { data: userData, isLoading: isUserLoading } = useDoc(userRef);
 
-  // 2. Cari semua data Employee (Rapor) berdasarkan NIK
   const reportsQuery = useMemoFirebase(() => {
     if (!userData?.nik) return null;
     return query(
@@ -64,7 +63,6 @@ export default function EmployeeProfilePage() {
   }, [db, userData]);
   const { data: reportsData, isLoading: isReportsLoading } = useCollection(reportsQuery);
 
-  // 3. Olah data untuk Chart (Urutkan kronologis)
   const chartData = useMemo(() => {
     if (!reportsData) return [];
     
@@ -76,23 +74,22 @@ export default function EmployeeProfilePage() {
       })
       .map(report => ({
         name: report.bulan.substring(0, 3),
-        safetyIndex: parseFloat(report.sapAchieve?.replace('%', '') || '0'),
-        healthIndex: parseFloat(report.bmiAchieve?.replace('%', '') || '0'),
+        safetyIndex: parseFloat(report.sapAchieve?.replace('%', '') || '0') || 0,
+        healthIndex: parseFloat(report.bmiAchieve?.replace('%', '') || '0') || 0,
         bmi: parseFloat(report.bmiAktual) || 0,
-        sap: parseFloat(report.sapAktual || '0'),
-        sapTarget: parseFloat(report.sapTarget || '0'),
-        p5m: parseFloat(report.p5mAktual || '0'),
-        p5mTarget: parseFloat(report.p5mTarget || '0'),
-        coaching: parseFloat(report.coachingAktual || '0'),
-        coachingTarget: parseFloat(report.coachingTarget || '0'),
-        pelanggaran: parseFloat(report.pelanggaranAktual || '0'),
-        pelanggaranTarget: parseFloat(report.pelanggaranTarget || '0'),
+        sap: parseFloat(report.sapAktual) || 0,
+        sapTarget: parseFloat(report.sapTarget) || 0,
+        p5m: parseFloat(report.p5mAktual) || 0,
+        p5mTarget: parseFloat(report.p5mTarget) || 0,
+        coaching: parseFloat(report.coachingAktual) || 0,
+        coachingTarget: parseFloat(report.coachingTarget) || 0,
+        pelanggaran: parseFloat(report.pelanggaranAktual) || 0,
+        pelanggaranTarget: parseFloat(report.pelanggaranTarget) || 0,
         fullMonth: report.bulan,
         tahun: report.tahun
       }));
   }, [reportsData]);
 
-  // 4. Hitung Statistik Kumulatif
   const stats = useMemo(() => {
     if (!reportsData || reportsData.length === 0) return null;
     
@@ -105,13 +102,15 @@ export default function EmployeeProfilePage() {
     const latest = sorted[0];
     const totalSap = reportsData.reduce((acc, curr) => acc + (parseFloat(curr.sapAktual) || 0), 0);
     const totalP5m = reportsData.reduce((acc, curr) => acc + (parseFloat(curr.p5mAktual) || 0), 0);
-    const avgSafety = reportsData.reduce((acc, curr) => acc + parseFloat(curr.sapAchieve?.replace('%', '') || '0'), 0) / reportsData.length;
+    
+    const totalSafetySum = reportsData.reduce((acc, curr) => acc + (parseFloat(curr.sapAchieve?.replace('%', '') || '0') || 0), 0);
+    const avgSafety = totalSafetySum / reportsData.length;
     
     return {
       latest,
       totalSap,
       totalP5m,
-      avgSafety: Math.round(avgSafety),
+      avgSafety: Math.round(avgSafety) || 0,
       totalReports: reportsData.length
     };
   }, [reportsData]);
@@ -184,7 +183,6 @@ export default function EmployeeProfilePage() {
 
   return (
     <div className="space-y-8 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      {/* Header Profile */}
       <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-bl-full -z-10 translate-x-10 -translate-y-10"></div>
         
@@ -218,7 +216,6 @@ export default function EmployeeProfilePage() {
         </div>
       </div>
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className="border-none shadow-sm rounded-3xl overflow-hidden hover:shadow-md transition-shadow">
           <CardContent className="p-6">
@@ -272,7 +269,7 @@ export default function EmployeeProfilePage() {
             <div className="flex justify-between items-start">
               <div className="space-y-1">
                 <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Record Kejadian</p>
-                <h3 className="text-3xl font-black text-red-600">{stats?.latest?.injuryAktual}</h3>
+                <h3 className="text-3xl font-black text-red-600">{stats?.latest?.injuryAktual || 0}</h3>
                 <div className="text-[10px] text-red-600 font-bold uppercase tracking-tighter italic">Laporan Terakhir ({stats?.latest?.bulan})</div>
               </div>
               <div className="bg-red-50 p-3 rounded-2xl">
@@ -283,9 +280,7 @@ export default function EmployeeProfilePage() {
         </Card>
       </div>
 
-      {/* Main Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Trend Chart Performa */}
         <Card className="lg:col-span-8 border-none shadow-sm rounded-3xl overflow-hidden">
           <CardHeader className="bg-muted/30 border-b pb-6">
             <div className="flex items-center justify-between">
@@ -356,7 +351,6 @@ export default function EmployeeProfilePage() {
           </CardContent>
         </Card>
 
-        {/* BMI Trend Chart */}
         <Card className="lg:col-span-4 border-none shadow-sm rounded-3xl overflow-hidden">
           <CardHeader className="bg-muted/30 border-b">
             <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center">
@@ -399,7 +393,6 @@ export default function EmployeeProfilePage() {
         </Card>
       </div>
 
-      {/* Leading Indicators with Arrows */}
       <Card className="border-none shadow-sm rounded-3xl overflow-hidden">
         <CardHeader className="bg-muted/30 border-b">
           <div className="flex items-center justify-between">
@@ -407,7 +400,7 @@ export default function EmployeeProfilePage() {
               <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center">
                 <TargetIcon className="h-5 w-5 mr-2 text-primary" />
                 Status Pencapaian Leading Indicator
-              </CardTitle>
+              </TargetIcon>
               <CardDescription className="font-medium">Perbandingan Aktual vs Target periode terakhir ({latestData?.fullMonth}).</CardDescription>
             </div>
           </div>
@@ -439,7 +432,6 @@ export default function EmployeeProfilePage() {
         </CardContent>
       </Card>
 
-      {/* Summary Analysis Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-none shadow-sm rounded-3xl bg-green-50/30 border border-green-100/50">
           <CardContent className="p-8">
