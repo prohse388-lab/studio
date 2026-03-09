@@ -361,6 +361,10 @@ export default function MyReportPage() {
               <div className="col-span-4 text-right border-l pl-4 border-red-200">
                 <p className="text-[10px] font-black uppercase text-red-900 mb-1">Status Performa</p>
                 <div className="text-2xl font-black text-red-700 leading-none">{selectedReport.catatanAchieve || '-'}</div>
+                <div className="mt-2">
+                  <p className="text-[9px] font-bold text-red-900/40 uppercase">Analisis</p>
+                  <p className="text-[10px] font-black truncate text-red-900">{selectedReport.catatanKeterangan || '-'}</p>
+                </div>
               </div>
             </div>
           </section>
