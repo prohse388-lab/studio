@@ -47,7 +47,8 @@ import {
   Scale,
   Dumbbell,
   Cigarette,
-  HeartPulse
+  HeartPulse,
+  AlertCircle
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -199,6 +200,26 @@ export default function MasterDataPage() {
     if (confirmDelete) {
       deleteDocumentNonBlocking(doc(db, 'employees', id));
       toast({ title: "Terhapus", description: "Data telah berhasil dihapus dari sistem." });
+    }
+  };
+
+  const handleDeleteAll = () => {
+    if (!employeesData || employeesData.length === 0) {
+      toast({ title: "Informasi", description: "Tidak ada data untuk dihapus." });
+      return;
+    }
+
+    const confirmDelete = window.confirm('PERINGATAN: Apakah Anda yakin ingin menghapus SELURUH data karyawan yang tampil di tabel ini? Tindakan ini tidak dapat dibatalkan.');
+    if (confirmDelete) {
+      const doubleConfirm = window.confirm('Konfirmasi Terakhir: Hapus permanen semua data?');
+      if (doubleConfirm) {
+        employeesData.forEach((item) => {
+          if (item.id) {
+            deleteDocumentNonBlocking(doc(db, 'employees', item.id));
+          }
+        });
+        toast({ title: "Berhasil", description: "Seluruh data sedang diproses untuk dihapus." });
+      }
     }
   };
 
@@ -420,6 +441,15 @@ export default function MasterDataPage() {
             >
               {isImporting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <FileUp className="h-4 w-4 mr-2" />}
               Impor
+            </Button>
+
+            <Button 
+              variant="destructive" 
+              className="rounded-xl font-bold shadow-sm"
+              onClick={handleDeleteAll}
+              disabled={isDataLoading || filteredData.length === 0}
+            >
+              <Trash2 className="h-4 w-4 mr-2" /> Hapus Semua
             </Button>
 
             <Dialog open={isAddOpen} onOpenChange={(val) => { setIsAddOpen(val); if(!val) resetForm(); }}>
