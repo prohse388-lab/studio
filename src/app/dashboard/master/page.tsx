@@ -190,10 +190,16 @@ export default function MasterDataPage() {
   };
 
   const handleDelete = (id?: string) => {
-    if (!id) return;
-    if (!window.confirm('Apakah Anda yakin ingin menghapus data ini?')) return;
-    deleteDocumentNonBlocking(doc(db, 'employees', id));
-    toast({ title: "Terhapus", description: "Data telah dihapus." });
+    if (!id) {
+      toast({ title: "Gagal", description: "ID data tidak ditemukan.", variant: "destructive" });
+      return;
+    }
+    
+    const confirmDelete = window.confirm('Apakah Anda yakin ingin menghapus data ini secara permanen?');
+    if (confirmDelete) {
+      deleteDocumentNonBlocking(doc(db, 'employees', id));
+      toast({ title: "Terhapus", description: "Data telah berhasil dihapus dari sistem." });
+    }
   };
 
   const resetForm = () => {
