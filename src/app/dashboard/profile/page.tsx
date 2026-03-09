@@ -12,13 +12,17 @@ import {
   ShieldCheck,
   Loader2,
   FileSearch,
-  Zap
+  Zap,
+  ArrowUp,
+  ArrowDown,
+  Scale,
+  Target as TargetIcon
 } from 'lucide-react';
 import { 
   AreaChart, 
   Area, 
-  BarChart, 
-  Bar, 
+  LineChart, 
+  Line, 
   XAxis, 
   YAxis, 
   CartesianGrid, 
@@ -31,6 +35,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useFirestore, useUser, useDoc, useMemoFirebase, useCollection } from '@/firebase';
 import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 const MONTH_MAP: Record<string, number> = {
   'Januari': 1, 'Februari': 2, 'Maret': 3, 'April': 4, 'Mei': 5, 'Juni': 6,
@@ -72,24 +77,29 @@ export default function EmployeeProfilePage() {
       .map(report => ({
         name: report.bulan.substring(0, 3),
         safetyIndex: parseFloat(report.sapAchieve?.replace('%', '') || '0'),
-        healthIndex: Math.max(0, 100 - (parseFloat(report.absenAktual || '0') * 5)), // Simulasi index kesehatan (max 100)
+        healthIndex: parseFloat(report.bmiAchieve?.replace('%', '') || '0'),
+        bmi: parseFloat(report.bmiAktual) || 0,
         sap: parseFloat(report.sapAktual || '0'),
+        sapTarget: parseFloat(report.sapTarget || '0'),
         p5m: parseFloat(report.p5mAktual || '0'),
+        p5mTarget: parseFloat(report.p5mTarget || '0'),
         coaching: parseFloat(report.coachingAktual || '0'),
+        coachingTarget: parseFloat(report.coachingTarget || '0'),
+        pelanggaran: parseFloat(report.pelanggaranAktual || '0'),
+        pelanggaranTarget: parseFloat(report.pelanggaranTarget || '0'),
         fullMonth: report.bulan,
         tahun: report.tahun
       }));
   }, [reportsData]);
 
-  // 4. Hitung Statistik Kumulatif (Akumulasi Otomatis)
+  // 4. Hitung Statistik Kumulatif
   const stats = useMemo(() => {
     if (!reportsData || reportsData.length === 0) return null;
     
-    // Urutkan untuk dapet laporan terakhir
     const sorted = [...reportsData].sort((a, b) => {
       const yearDiff = (parseInt(b.tahun) || 0) - (parseInt(a.tahun) || 0);
       if (yearDiff !== 0) return yearDiff;
-      return (MONTH_MAP[b.bulan] || 0) - (MONTH_MAP[a.bulan] || 0);
+      return (MONTH_MAP[b.bulan] || 0) - (MONTH_MAP[b.bulan] || 0);
     });
 
     const latest = sorted[0];
@@ -148,6 +158,29 @@ export default function EmployeeProfilePage() {
       </div>
     );
   }
+
+  const latestData = chartData[chartData.length - 1];
+
+  const IndicatorStatus = ({ label, actual, target, isPenalty = false }: { label: string, actual: number, target: number, isPenalty?: boolean }) => {
+    const isSuccess = isPenalty ? actual <= target : actual >= target;
+    return (
+      <div className="flex items-center justify-between p-4 bg-muted/20 rounded-2xl border border-transparent hover:border-muted-foreground/10 transition-all">
+        <div className="space-y-1">
+          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">{label}</p>
+          <div className="flex items-baseline gap-2">
+            <span className="text-lg font-black text-gray-900">{actual}</span>
+            <span className="text-[10px] font-bold text-muted-foreground">/ Target: {target}</span>
+          </div>
+        </div>
+        <div className={cn(
+          "p-2 rounded-xl flex items-center justify-center",
+          isSuccess ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"
+        )}>
+          {isSuccess ? <ArrowUp className="w-5 h-5" /> : <ArrowDown className="w-5 h-5" />}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-8 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -252,16 +285,16 @@ export default function EmployeeProfilePage() {
 
       {/* Main Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Trend Chart */}
+        {/* Trend Chart Performa */}
         <Card className="lg:col-span-8 border-none shadow-sm rounded-3xl overflow-hidden">
           <CardHeader className="bg-muted/30 border-b pb-6">
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center">
                   <TrendingUp className="h-5 w-5 mr-2 text-primary" />
-                  Tren Performa Safety & Kesehatan (Kumulatif)
+                  Tren Performa Safety & Kesehatan
                 </CardTitle>
-                <CardDescription className="font-medium">Visualisasi grafik bulanan indikator K3 Anda sepanjang tahun.</CardDescription>
+                <CardDescription className="font-medium">Visualisasi grafik bulanan indikator K3 Anda.</CardDescription>
               </div>
               <Badge variant="outline" className="border-primary/20 text-primary font-bold">TAHUN {stats?.latest?.tahun}</Badge>
             </div>
@@ -302,7 +335,7 @@ export default function EmployeeProfilePage() {
                   <Area 
                     type="monotone" 
                     dataKey="safetyIndex" 
-                    name="Index Performa Safety" 
+                    name="Index Safety" 
                     stroke="#2273C3" 
                     strokeWidth={4}
                     fillOpacity={1} 
@@ -311,7 +344,7 @@ export default function EmployeeProfilePage() {
                   <Area 
                     type="monotone" 
                     dataKey="healthIndex" 
-                    name="Index Performa Kesehatan" 
+                    name="Index Kesehatan" 
                     stroke="#10b981" 
                     strokeWidth={4}
                     fillOpacity={1} 
@@ -323,41 +356,88 @@ export default function EmployeeProfilePage() {
           </CardContent>
         </Card>
 
-        {/* Breakdown Indicator Bar Chart */}
+        {/* BMI Trend Chart */}
         <Card className="lg:col-span-4 border-none shadow-sm rounded-3xl overflow-hidden">
           <CardHeader className="bg-muted/30 border-b">
             <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center">
-              <Target className="h-5 w-5 mr-2 text-primary" />
-              Leading Indicators
+              <Scale className="h-5 w-5 mr-2 text-blue-600" />
+              Tren BMI (Body Mass)
             </CardTitle>
-            <CardDescription className="font-medium">Total aktivitas per bulan.</CardDescription>
+            <CardDescription className="font-medium">Grafik fluktuasi berat badan ideal.</CardDescription>
           </CardHeader>
           <CardContent className="pt-8">
             <div className="h-[350px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f0f0f0" />
-                  <XAxis type="number" hide />
-                  <YAxis 
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis 
                     dataKey="name" 
-                    type="category" 
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{fontSize: 11, fontWeight: 'bold', fill: '#444'}} 
+                    tick={{fontSize: 11, fontWeight: 'bold', fill: '#888'}} 
+                  />
+                  <YAxis 
+                    axisLine={false} 
+                    tickLine={false} 
+                    tick={{fontSize: 11, fill: '#888'}} 
                   />
                   <Tooltip 
-                    cursor={{ fill: 'transparent' }}
                     contentStyle={{ borderRadius: '15px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                   />
-                  <Legend verticalAlign="top" iconType="circle" />
-                  <Bar dataKey="sap" name="SAP" fill="#2273C3" radius={[0, 10, 10, 0]} barSize={20} />
-                  <Bar dataKey="p5m" name="P5M" fill="#10b981" radius={[0, 10, 10, 0]} barSize={20} />
-                </BarChart>
+                  <Line 
+                    type="monotone" 
+                    dataKey="bmi" 
+                    name="BMI Aktual" 
+                    stroke="#2273C3" 
+                    strokeWidth={3} 
+                    dot={{ r: 4, fill: '#2273C3' }}
+                  />
+                </LineChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* Leading Indicators with Arrows */}
+      <Card className="border-none shadow-sm rounded-3xl overflow-hidden">
+        <CardHeader className="bg-muted/30 border-b">
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center">
+                <TargetIcon className="h-5 w-5 mr-2 text-primary" />
+                Status Pencapaian Leading Indicator
+              </CardTitle>
+              <CardDescription className="font-medium">Perbandingan Aktual vs Target periode terakhir ({latestData?.fullMonth}).</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <IndicatorStatus 
+              label="SAP" 
+              actual={latestData?.sap || 0} 
+              target={latestData?.sapTarget || 0} 
+            />
+            <IndicatorStatus 
+              label="Mentor P5M" 
+              actual={latestData?.p5m || 0} 
+              target={latestData?.p5mTarget || 0} 
+            />
+            <IndicatorStatus 
+              label="Coaching Anak Asuh" 
+              actual={latestData?.coaching || 0} 
+              target={latestData?.coachingTarget || 0} 
+            />
+            <IndicatorStatus 
+              label="Pelanggaran" 
+              actual={latestData?.pelanggaran || 0} 
+              target={latestData?.pelanggaranTarget || 0} 
+              isPenalty={true}
+            />
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Summary Analysis Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -384,10 +464,10 @@ export default function EmployeeProfilePage() {
             </h4>
             <ul className="space-y-4">
               <li className="text-sm font-medium text-gray-700 leading-relaxed">
-                Pertahankan konsistensi observasi SAP setiap bulan untuk mencapai target optimal perusahaan.
+                Pantau tren BMI Anda melalui grafik garis untuk memastikan kesehatan fisik tetap dalam kondisi prima.
               </li>
               <li className="text-sm font-medium text-gray-700 leading-relaxed">
-                Tingkatkan partisipasi dalam program Coaching untuk pengembangan kompetensi kepemimpinan keselamatan.
+                Perhatikan indikator dengan panah <span className="text-red-600 font-bold">Merah</span> untuk ditingkatkan pada periode berikutnya.
               </li>
             </ul>
           </CardContent>
