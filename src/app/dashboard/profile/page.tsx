@@ -400,7 +400,7 @@ export default function EmployeeProfilePage() {
               <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center">
                 <TargetIcon className="h-5 w-5 mr-2 text-primary" />
                 Status Pencapaian Leading Indicator
-              </TargetIcon>
+              </CardTitle>
               <CardDescription className="font-medium">Perbandingan Aktual vs Target periode terakhir ({latestData?.fullMonth}).</CardDescription>
             </div>
           </div>
@@ -440,10 +440,10 @@ export default function EmployeeProfilePage() {
             </h4>
             <ul className="space-y-4">
               <li className="text-sm font-medium text-gray-700 leading-relaxed">
-                Rata-rata Safety Index Anda mencapai <span className="font-bold text-green-700">{stats?.avgSafety}%</span>, menunjukkan kepatuhan yang konsisten terhadap prosedur K3.
+                Rata-rata Safety Index Anda mencapai <span className="font-bold text-green-700">{stats?.avgSafety || 0}%</span>, menunjukkan kepatuhan yang konsisten terhadap prosedur K3.
               </li>
               <li className="text-sm font-medium text-gray-700 leading-relaxed">
-                Total kontribusi P5M sebanyak <span className="font-bold text-green-700">{stats?.totalP5m} sesi</span> merupakan pencapaian positif dalam budaya berbagi keamanan.
+                Total kontribusi P5M sebanyak <span className="font-bold text-green-700">{stats?.totalP5m || 0} sesi</span> merupakan pencapaian positif dalam budaya berbagi keamanan.
               </li>
             </ul>
           </CardContent>
