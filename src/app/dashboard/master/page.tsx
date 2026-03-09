@@ -436,10 +436,10 @@ export default function MasterDataPage() {
                       Personal Data
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      <div className="space-y-2"><Label className="text-xs font-bold uppercase text-muted-foreground">NIK</Label><Input className="rounded-xl" value={formData.nik} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
-                      <div className="space-y-2"><Label className="text-xs font-bold uppercase text-muted-foreground">Nama</Label><Input className="rounded-xl" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
-                      <div className="space-y-2"><Label className="text-xs font-bold uppercase text-muted-foreground">Departemen</Label><Input className="rounded-xl" value={formData.dept} onChange={e => setFormData({...formData, dept: e.target.value})} /></div>
-                      <div className="space-y-2"><Label className="text-xs font-bold uppercase text-muted-foreground">Jabatan</Label><Input className="rounded-xl" value={formData.jabatan} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
+                      <div className="space-y-2"><Label className="text-xs font-bold uppercase text-muted-foreground">NIK</Label><Input className="rounded-xl" value={formData.nik || ''} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
+                      <div className="space-y-2"><Label className="text-xs font-bold uppercase text-muted-foreground">Nama</Label><Input className="rounded-xl" value={formData.nama || ''} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
+                      <div className="space-y-2"><Label className="text-xs font-bold uppercase text-muted-foreground">Departemen</Label><Input className="rounded-xl" value={formData.dept || ''} onChange={e => setFormData({...formData, dept: e.target.value})} /></div>
+                      <div className="space-y-2"><Label className="text-xs font-bold uppercase text-muted-foreground">Jabatan</Label><Input className="rounded-xl" value={formData.jabatan || ''} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
                     </div>
                   </div>
 
@@ -454,18 +454,18 @@ export default function MasterDataPage() {
                   <div className="space-y-4 md:col-span-6 border rounded-2xl p-4 shadow-sm bg-accent/5 border-accent/10">
                     <h4 className="font-black text-xs uppercase text-accent/80 border-b border-accent/10 pb-2">Absen Sakit</h4>
                     <div className="grid grid-cols-3 gap-3 pt-2">
-                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Target</Label><Input className="rounded-lg h-9" value={formData.absenTarget} onChange={e => setFormData({...formData, absenTarget: e.target.value})} /></div>
-                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Aktual</Label><Input className="rounded-lg h-9" value={formData.absenAktual} onChange={e => setFormData({...formData, absenAktual: e.target.value})} /></div>
-                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Achieve</Label><Input className="rounded-lg h-9" value={formData.absenAchieve} onChange={e => setFormData({...formData, absenAchieve: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Target</Label><Input className="rounded-lg h-9" value={formData.absenTarget || ''} onChange={e => setFormData({...formData, absenTarget: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Aktual</Label><Input className="rounded-lg h-9" value={formData.absenAktual || ''} onChange={e => setFormData({...formData, absenAktual: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Achieve</Label><Input className="rounded-lg h-9" value={formData.absenAchieve || ''} onChange={e => setFormData({...formData, absenAchieve: e.target.value})} /></div>
                     </div>
                   </div>
 
                   <div className="space-y-4 md:col-span-6 border rounded-2xl p-4 shadow-sm bg-accent/5 border-accent/10">
                     <h4 className="font-black text-xs uppercase text-accent/80 border-b border-accent/10 pb-2">Injury / Property Damage</h4>
                     <div className="grid grid-cols-3 gap-3 pt-2">
-                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Target</Label><Input className="rounded-lg h-9" value={formData.injuryTarget} onChange={e => setFormData({...formData, injuryTarget: e.target.value})} /></div>
-                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Aktual</Label><Input className="rounded-lg h-9" value={formData.injuryAktual} onChange={e => setFormData({...formData, injuryAktual: e.target.value})} /></div>
-                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Achieve</Label><Input className="rounded-lg h-9" value={formData.injuryAchieve} onChange={e => setFormData({...formData, injuryAchieve: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Target</Label><Input className="rounded-lg h-9" value={formData.injuryTarget || ''} onChange={e => setFormData({...formData, injuryTarget: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Aktual</Label><Input className="rounded-lg h-9" value={formData.injuryAktual || ''} onChange={e => setFormData({...formData, injuryAktual: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Achieve</Label><Input className="rounded-lg h-9" value={formData.injuryAchieve || ''} onChange={e => setFormData({...formData, injuryAchieve: e.target.value})} /></div>
                     </div>
                   </div>
 
@@ -490,7 +490,7 @@ export default function MasterDataPage() {
                           {sec.fields.map(f => (
                             <div key={f} className="space-y-1">
                               <Label className="text-[10px] uppercase font-bold text-green-700/60">{f.includes('Target') ? 'Target' : f.includes('Aktual') ? 'Aktual' : 'Achieve'}</Label>
-                              <Input className="rounded-lg h-9" value={(formData as any)[f]} onChange={e => setFormData({...formData, [f]: e.target.value})} />
+                              <Input className="rounded-lg h-9" value={(formData as any)[f] || ''} onChange={e => setFormData({...formData, [f]: e.target.value})} />
                             </div>
                           ))}
                         </div>
@@ -498,7 +498,7 @@ export default function MasterDataPage() {
                     ))}
                   </div>
 
-                  {/* Section 4: Leading Health (NEW) */}
+                  {/* Section 4: Leading Health */}
                   <div className="md:col-span-12 pt-4">
                      <h3 className="font-black text-blue-700 flex items-center gap-2 text-base uppercase">
                       <span className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold">4</span>
@@ -518,7 +518,7 @@ export default function MasterDataPage() {
                           {sec.fields.map(f => (
                             <div key={f} className="space-y-1">
                               <Label className="text-[10px] uppercase font-bold text-blue-700/60">{f.includes('Target') ? 'Target' : f.includes('Aktual') ? 'Aktual' : 'Achieve'}</Label>
-                              <Input className="rounded-lg h-9" value={(formData as any)[f]} onChange={e => setFormData({...formData, [f]: e.target.value})} />
+                              <Input className="rounded-lg h-9" value={(formData as any)[f] || ''} onChange={e => setFormData({...formData, [f]: e.target.value})} />
                             </div>
                           ))}
                         </div>
@@ -535,9 +535,9 @@ export default function MasterDataPage() {
                     <div className="space-y-4 border rounded-2xl p-4 bg-red-50/50 mt-4 border-red-100">
                       <h4 className="font-black text-xs text-red-800 border-b border-red-100 pb-2 uppercase">Catatan Kejadian</h4>
                       <div className="grid grid-cols-1 gap-3 pt-2">
-                        <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Kejadian</Label><Input className="rounded-lg h-9" value={formData.catatanKejadian} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
-                        <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Achieve</Label><Input className="rounded-lg h-9" value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
-                        <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Keterangan</Label><Input className="rounded-lg h-9" value={formData.catatanKeterangan} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
+                        <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Kejadian</Label><Input className="rounded-lg h-9" value={formData.catatanKejadian || ''} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
+                        <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Achieve</Label><Input className="rounded-lg h-9" value={formData.catatanAchieve || ''} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
+                        <div className="space-y-1"><Label className="text-[10px] uppercase font-bold">Keterangan</Label><Input className="rounded-lg h-9" value={formData.catatanKeterangan || ''} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
                       </div>
                     </div>
                   </div>
@@ -551,11 +551,11 @@ export default function MasterDataPage() {
                     <div className="grid grid-cols-1 gap-4 mt-4 p-4 border rounded-2xl bg-indigo-50/30 border-indigo-100">
                       <div className="space-y-2">
                         <Label className="text-xs font-bold uppercase text-indigo-800/70">Pelatihan</Label>
-                        <Input className="rounded-xl" value={formData.devPelatihan} onChange={e => setFormData({...formData, devPelatihan: e.target.value})} placeholder="e.g. Training K3" />
+                        <Input className="rounded-xl" value={formData.devPelatihan || ''} onChange={e => setFormData({...formData, devPelatihan: e.target.value})} placeholder="e.g. Training K3" />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-xs font-bold uppercase text-indigo-800/70">Coaching</Label>
-                        <Input className="rounded-xl" value={formData.devCoaching} onChange={e => setFormData({...formData, devCoaching: e.target.value})} placeholder="e.g. Coaching Leadership" />
+                        <Input className="rounded-xl" value={formData.devCoaching || ''} onChange={e => setFormData({...formData, devCoaching: e.target.value})} placeholder="e.g. Coaching Leadership" />
                       </div>
                     </div>
                   </div>
@@ -569,11 +569,11 @@ export default function MasterDataPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label className="text-xs font-bold uppercase">Bulan</Label>
-                        <Input className="rounded-xl" value={formData.bulan} onChange={e => setFormData({...formData, bulan: e.target.value})} placeholder="e.g. Januari" />
+                        <Input className="rounded-xl" value={formData.bulan || ''} onChange={e => setFormData({...formData, bulan: e.target.value})} placeholder="e.g. Januari" />
                       </div>
                       <div className="space-y-2">
                         <Label className="text-xs font-bold uppercase">Tahun</Label>
-                        <Input className="rounded-xl" value={formData.tahun} onChange={e => setFormData({...formData, tahun: e.target.value})} placeholder="2024" />
+                        <Input className="rounded-xl" value={formData.tahun || ''} onChange={e => setFormData({...formData, tahun: e.target.value})} placeholder="2024" />
                       </div>
                     </div>
                   </div>
@@ -823,7 +823,7 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Leading Health (NEW SECTION) */}
+              {/* Leading Health */}
               <section className="mb-4">
                 <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-1 font-black text-[11px] uppercase tracking-wider mb-2 flex items-center gap-2">
                   <HeartPulse className="w-4 h-4" /> LEADING HEALTH INDICATOR
