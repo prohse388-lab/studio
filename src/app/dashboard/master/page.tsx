@@ -189,8 +189,9 @@ export default function MasterDataPage() {
     resetForm();
   };
 
-  const handleDelete = (id: string) => {
-    if (!confirm('Apakah Anda yakin ingin menghapus data ini?')) return;
+  const handleDelete = (id?: string) => {
+    if (!id) return;
+    if (!window.confirm('Apakah Anda yakin ingin menghapus data ini?')) return;
     deleteDocumentNonBlocking(doc(db, 'employees', id));
     toast({ title: "Terhapus", description: "Data telah dihapus." });
   };
@@ -681,7 +682,7 @@ export default function MasterDataPage() {
                           <FileText className="h-4 w-4" />
                         </Button>
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600 rounded-lg" onClick={() => { setFormData(item); setIsAddOpen(true); }}><Edit2 className="h-4 w-4" /></Button>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600 rounded-lg" onClick={() => handleDelete(item.id!)}><Trash2 className="h-4 w-4" /></Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600 rounded-lg" onClick={() => handleDelete(item.id)}><Trash2 className="h-4 w-4" /></Button>
                       </div>
                     </TableCell>
                   </TableRow>
