@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -41,7 +40,6 @@ import {
   Activity,
   AlertTriangle,
   Lightbulb,
-  ClipboardList,
   Target,
   TrendingUp,
   FileUp,
@@ -480,7 +478,7 @@ export default function MasterDataPage() {
                   <div className="md:col-span-12 grid grid-cols-1 md:grid-cols-4 gap-4">
                     {[
                       { label: 'SAP', fields: ['sapTarget', 'sapAktual', 'sapAchieve'] },
-                      { label: 'Narasumber P5M', fields: ['p5mTarget', 'p5mAktual', 'p5mAchieve'] },
+                      { label: 'Mentor P5M', fields: ['p5mTarget', 'p5mAktual', 'p5mAchieve'] },
                       { label: 'Coaching Anak Asuh', fields: ['coachingTarget', 'coachingAktual', 'coachingAchieve'] },
                       { label: 'Pelanggaran', fields: ['pelanggaranTarget', 'pelanggaranAktual', 'pelanggaranAchieve'] }
                     ].map((sec, idx) => (
@@ -811,10 +809,22 @@ export default function MasterDataPage() {
                             <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport?.sapAchieve}</TableCell>
                           </TableRow>
                           <TableRow className="h-8">
-                            <TableCell className="text-left py-0 h-8">P5M</TableCell>
+                            <TableCell className="text-left py-0 h-8">Mentor P5M</TableCell>
                             <TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell>
                             <TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell>
                             <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport?.p5mAchieve}</TableCell>
+                          </TableRow>
+                          <TableRow className="h-8">
+                            <TableCell className="text-left py-0 h-8">Coaching Anak Asuh</TableCell>
+                            <TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell>
+                            <TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell>
+                            <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport?.coachingAchieve}</TableCell>
+                          </TableRow>
+                          <TableRow className="h-8">
+                            <TableCell className="text-left py-0 h-8">Pelanggaran</TableCell>
+                            <TableCell className="py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell>
+                            <TableCell className="py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell>
+                            <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport?.pelanggaranAchieve}</TableCell>
                           </TableRow>
                         </TableBody>
                       </Table>

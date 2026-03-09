@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useMemo } from 'react';
@@ -280,10 +279,22 @@ export default function MyReportPage() {
                         <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport.sapAchieve}</TableCell>
                       </TableRow>
                       <TableRow className="h-8">
-                        <TableCell className="text-left py-0 h-8">P5M</TableCell>
+                        <TableCell className="text-left py-0 h-8">Mentor P5M</TableCell>
                         <TableCell className="py-0 h-8">{selectedReport.p5mTarget}</TableCell>
                         <TableCell className="py-0 h-8">{selectedReport.p5mAktual}</TableCell>
                         <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport.p5mAchieve}</TableCell>
+                      </TableRow>
+                      <TableRow className="h-8">
+                        <TableCell className="text-left py-0 h-8">Coaching Anak Asuh</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.coachingTarget}</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.coachingAktual}</TableCell>
+                        <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport.coachingAchieve}</TableCell>
+                      </TableRow>
+                      <TableRow className="h-8">
+                        <TableCell className="text-left py-0 h-8">Pelanggaran</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.pelanggaranTarget}</TableCell>
+                        <TableCell className="py-0 h-8">{selectedReport.pelanggaranAktual}</TableCell>
+                        <TableCell className="bg-green-50 text-green-700 py-0 h-8">{selectedReport.pelanggaranAchieve}</TableCell>
                       </TableRow>
                     </TableBody>
                   </Table>
@@ -292,7 +303,7 @@ export default function MyReportPage() {
             </div>
           </section>
 
-          {/* Leading Health (NEW SECTION) */}
+          {/* Leading Health */}
           <section className="mb-4">
             <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-1 font-black text-[11px] uppercase tracking-wider mb-2 flex items-center gap-2">
               <HeartPulse className="w-4 h-4" /> LEADING HEALTH INDICATOR
