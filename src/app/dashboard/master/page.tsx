@@ -56,7 +56,8 @@ import {
   HeartPulse,
   UserCheck,
   Users,
-  HardHat
+  HardHat,
+  Database
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -676,6 +677,8 @@ export default function MasterDataPage() {
                       <TableBody className="font-bold">
                         <TableRow className="h-8"><TableCell className="py-0 h-8">SAP</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.sapAchieve}</TableCell></TableRow>
                         <TableRow className="h-8"><TableCell className="py-0 h-8">P5M</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="py-0 h-8">Coaching Anak Asuh</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.coachingAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="py-0 h-8">Pelanggaran</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
                       </TableBody>
                     </Table>
                   </div>
@@ -692,6 +695,7 @@ export default function MasterDataPage() {
                     <TableBody className="font-bold">
                       <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4 flex items-center gap-2"><Scale className="w-3 h-3 text-blue-500" /> Body Mass Index (BMI)</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiAktual}</TableCell><TableCell className="bg-blue-50 text-blue-700 py-0 h-8">{selectedReport?.bmiAchieve}</TableCell></TableRow>
                       <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4 flex items-center gap-2"><Dumbbell className="w-3 h-3 text-blue-500" /> Olah Raga (Sesi)</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportAktual}</TableCell><TableCell className="bg-blue-50 text-blue-700 py-0 h-8">{selectedReport?.sportAchieve}</TableCell></TableRow>
+                      <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4 flex items-center gap-2"><Cigarette className="w-3 h-3 text-blue-500" /> Bebas Rokok</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeAktual}</TableCell><TableCell className="bg-blue-50 text-blue-700 py-0 h-8">{selectedReport?.smokeAchieve}</TableCell></TableRow>
                     </TableBody>
                   </Table>
                 </div>
