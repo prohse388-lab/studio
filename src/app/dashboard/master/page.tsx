@@ -622,6 +622,12 @@ export default function MasterDataPage() {
       {/* Report Preview Dialog */}
       <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
         <DialogContent className="max-w-[850px] max-h-[95vh] overflow-auto p-0 border-none bg-transparent shadow-none">
+          <div className="sr-only">
+            <DialogHeader>
+              <DialogTitle>Pratinjau Rapor HSE</DialogTitle>
+              <DialogDescription>Tampilan dokumen rapor kinerja HSE karyawan</DialogDescription>
+            </DialogHeader>
+          </div>
           <div className="flex flex-col items-center p-6">
             <div 
               ref={reportRef} 
@@ -698,6 +704,26 @@ export default function MasterDataPage() {
                       <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4 flex items-center gap-2"><Cigarette className="w-3 h-3 text-blue-500" /> Bebas Rokok</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeAktual}</TableCell><TableCell className="bg-blue-50 text-blue-700 py-0 h-8">{selectedReport?.smokeAchieve}</TableCell></TableRow>
                     </TableBody>
                   </Table>
+                </div>
+              </section>
+
+              <section className="mb-6">
+                <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-3 py-1 font-black text-[11px] uppercase tracking-wider mb-3 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4" /> SAFETY CONCERN & OBSERVASI
+                </h2>
+                <div className="grid grid-cols-12 gap-4 bg-red-50/10 p-4 rounded-xl border border-red-100 shadow-inner">
+                  <div className="col-span-8">
+                    <p className="text-[10px] font-black uppercase text-red-900 mb-1">Catatan Kejadian Utama</p>
+                    <div className="min-h-[45px] text-[11px] italic font-bold leading-relaxed text-red-800/80">{selectedReport?.catatanKejadian || 'Periode ini nihil kejadian menonjol.'}</div>
+                  </div>
+                  <div className="col-span-4 text-right border-l pl-4 border-red-200">
+                    <p className="text-[10px] font-black uppercase text-red-900 mb-1">Status Performa</p>
+                    <div className="text-2xl font-black text-red-700 leading-none">{selectedReport?.catatanAchieve || '-'}</div>
+                    <div className="mt-2">
+                      <p className="text-[9px] font-bold text-red-900/40 uppercase">Analisis</p>
+                      <p className="text-[10px] font-black truncate text-red-900">{selectedReport?.catatanKeterangan || '-'}</p>
+                    </div>
+                  </div>
                 </div>
               </section>
 
