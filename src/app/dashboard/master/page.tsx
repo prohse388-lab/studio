@@ -55,8 +55,7 @@ import {
   HeartPulse,
   Users,
   HardHat,
-  Database,
-  Link as LinkIcon
+  Database
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -79,15 +78,13 @@ interface EmployeeSafety {
   dept: string;
   jabatan: string;
   kategori: KategoriKaryawan;
-  // Lagging - Absen Sakit
+  // Lagging
   absenTarget: string;
   absenAktual: string;
   absenAchieve: string;
-  // Lagging - Injury/Property Damage
   injuryTarget: string;
   injuryAktual: string;
   injuryAchieve: string;
-  
   // Leading Safety
   yellowCardTarget: string;
   yellowCardAktual: string;
@@ -104,7 +101,6 @@ interface EmployeeSafety {
   pelanggaranTarget: string;
   pelanggaranAktual: string;
   pelanggaranAchieve: string;
-  
   // Leading Health
   bmiTarget: string;
   bmiAktual: string;
@@ -115,21 +111,34 @@ interface EmployeeSafety {
   smokeTarget: string;
   smokeAktual: string;
   smokeAchieve: string;
-
-  // Safety Concern
+  // Concern
   catatanKejadian: string;
   catatanAchieve: string;
   catatanKeterangan: string;
-  
-  // Rekomendasi
+  // Dev
   devPelatihan: string;
   devCoaching: string;
-
   bulan: string;
   tahun: string;
 }
 
-const EXCEL_HEADERS = [
+const NON_STAF_HEADERS = [
+  "NIK", "Nama", "Departemen", "Jabatan", 
+  "Absen Target", "Absen Aktual", "Absen Achieve",
+  "Target Injury/PD", "Aktual Injury/PD", "Achieve Injury/PD",
+  "Target Yellow Card", "Aktual Yellow Card", "Achieve Yellow Card",
+  "Target P5M", "Aktual P5M", "Achieve P5M",
+  "Aktual Coaching", "Target Coaching", "Achieve Coaching",
+  "Aktual Pelanggaran", "Target Pelanggaran", "Achieve Pelanggaran",
+  "Aktual BMI", "Target BMI", "Achieve BMI",
+  "Aktual Sport", "Target Sport", "Achieve Sport",
+  "Aktual Smoke", "Target Smoke", "Achieve Smoke",
+  "Kejadian", "Achieve Kejadian", "Keterangan Kejadian",
+  "Pelatihan", "Coaching Development",
+  "Bulan", "Tahun"
+];
+
+const GENERAL_HEADERS = [
   "NIK", "Nama", "Departemen", "Jabatan", "Kategori",
   "Absen Target", "Absen Aktual", "Absen Achieve",
   "Injury Target", "Injury Aktual", "Injury Achieve",
@@ -192,11 +201,12 @@ export default function MasterDataPage() {
   const { data: settingsData } = useDoc(settingsRef);
 
   const handleSave = () => {
+    const dataToSave = { ...formData, kategori: activeTab };
     if (formData.id) {
-      updateDocumentNonBlocking(doc(db, 'employees', formData.id), { ...formData });
+      updateDocumentNonBlocking(doc(db, 'employees', formData.id), dataToSave);
       toast({ title: "Berhasil", description: "Data berhasil diperbarui." });
     } else {
-      addDocumentNonBlocking(collection(db, 'employees'), { ...formData, kategori: activeTab });
+      addDocumentNonBlocking(collection(db, 'employees'), dataToSave);
       toast({ title: "Berhasil", description: `Data baru telah ditambahkan ke kategori ${activeTab}.` });
     }
     setIsAddOpen(false);
@@ -276,11 +286,12 @@ export default function MasterDataPage() {
 
   const handleDownloadTemplate = async () => {
     const XLSX = await import('xlsx');
-    const data = [EXCEL_HEADERS];
+    const headers = activeTab === 'Non Staf' ? NON_STAF_HEADERS : GENERAL_HEADERS;
+    const data = [headers];
     const ws = XLSX.utils.aoa_to_sheet(data);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Template");
-    XLSX.writeFile(wb, "Template_HSE_Guardian.xlsx");
+    XLSX.writeFile(wb, `Template_HSE_${activeTab}.xlsx`);
   };
 
   const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -296,57 +307,107 @@ export default function MasterDataPage() {
         const ws = wb.Sheets[wb.SheetNames[0]];
         const data = XLSX.utils.sheet_to_json(ws, { header: 1 }) as any[][];
         const rows = data.slice(1);
+        
         rows.forEach((row) => {
           if (!row[0]) return;
-          const mapped: EmployeeSafety = {
-            nik: String(row[0] || ''),
-            nama: String(row[1] || ''),
-            dept: String(row[2] || ''),
-            jabatan: String(row[3] || ''),
-            kategori: (row[4] as KategoriKaryawan) || 'Staf',
-            absenTarget: String(row[5] || '0'),
-            absenAktual: String(row[6] || '0'),
-            absenAchieve: String(row[7] || '100%'),
-            injuryTarget: String(row[8] || '0'),
-            injuryAktual: String(row[9] || '0'),
-            injuryAchieve: String(row[10] || '100%'),
-            yellowCardTarget: String(row[11] || '0'),
-            yellowCardAktual: String(row[12] || '0'),
-            yellowCardAchieve: String(row[13] || '100%'),
-            sapTarget: String(row[14] || '0'),
-            sapAktual: String(row[15] || '0'),
-            sapAchieve: String(row[16] || '100%'),
-            p5mTarget: String(row[17] || '0'),
-            p5mAktual: String(row[18] || '0'),
-            p5mAchieve: String(row[19] || '100%'),
-            coachingTarget: String(row[20] || '0'),
-            coachingAktual: String(row[21] || '0'),
-            coachingAchieve: String(row[22] || '100%'),
-            pelanggaranTarget: String(row[23] || '0'),
-            pelanggaranAktual: String(row[24] || '0'),
-            pelanggaranAchieve: String(row[25] || '100%'),
-            bmiTarget: String(row[26] || 'Normal'),
-            bmiAktual: String(row[27] || '22'),
-            bmiAchieve: String(row[28] || '100%'),
-            sportTarget: String(row[29] || '12'),
-            sportAktual: String(row[30] || '12'),
-            sportAchieve: String(row[31] || '100%'),
-            smokeTarget: String(row[32] || 'Tidak'),
-            smokeAktual: String(row[33] || 'Tidak'),
-            smokeAchieve: String(row[34] || '100%'),
-            catatanKejadian: String(row[35] || ''),
-            catatanAchieve: String(row[36] || ''),
-            catatanKeterangan: String(row[37] || ''),
-            devPelatihan: String(row[38] || ''),
-            devCoaching: String(row[39] || ''),
-            bulan: String(row[40] || ''),
-            tahun: String(row[41] || '')
-          };
+          let mapped: EmployeeSafety;
+          
+          if (activeTab === 'Non Staf') {
+            // Mapping spesifik 38 kolom Non Staf
+            mapped = {
+              nik: String(row[0] || ''),
+              nama: String(row[1] || ''),
+              dept: String(row[2] || ''),
+              jabatan: String(row[3] || ''),
+              kategori: 'Non Staf',
+              absenTarget: String(row[4] || '0'),
+              absenAktual: String(row[5] || '0'),
+              absenAchieve: String(row[6] || '100%'),
+              injuryTarget: String(row[7] || '0'),
+              injuryAktual: String(row[8] || '0'),
+              injuryAchieve: String(row[9] || '100%'),
+              yellowCardTarget: String(row[10] || '0'),
+              yellowCardAktual: String(row[11] || '0'),
+              yellowCardAchieve: String(row[12] || '100%'),
+              p5mTarget: String(row[13] || '0'),
+              p5mAktual: String(row[14] || '0'),
+              p5mAchieve: String(row[15] || '100%'),
+              coachingAktual: String(row[16] || '0'),
+              coachingTarget: String(row[17] || '0'),
+              coachingAchieve: String(row[18] || '100%'),
+              pelanggaranAktual: String(row[19] || '0'),
+              pelanggaranTarget: String(row[20] || '0'),
+              pelanggaranAchieve: String(row[21] || '100%'),
+              bmiAktual: String(row[22] || '22'),
+              bmiTarget: String(row[23] || 'Normal'),
+              bmiAchieve: String(row[24] || '100%'),
+              sportAktual: String(row[25] || '12'),
+              sportTarget: String(row[26] || '12'),
+              sportAchieve: String(row[27] || '100%'),
+              smokeAktual: String(row[28] || 'Tidak'),
+              smokeTarget: String(row[29] || 'Tidak'),
+              smokeAchieve: String(row[30] || '100%'),
+              catatanKejadian: String(row[31] || ''),
+              catatanAchieve: String(row[32] || ''),
+              catatanKeterangan: String(row[33] || ''),
+              devPelatihan: String(row[34] || ''),
+              devCoaching: String(row[35] || ''),
+              bulan: String(row[36] || ''),
+              tahun: String(row[37] || ''),
+              sapTarget: '0', sapAktual: '0', sapAchieve: '100%' // Defaults for Non Staf
+            };
+          } else {
+            // General mapping
+            mapped = {
+              nik: String(row[0] || ''),
+              nama: String(row[1] || ''),
+              dept: String(row[2] || ''),
+              jabatan: String(row[3] || ''),
+              kategori: (row[4] as KategoriKaryawan) || activeTab,
+              absenTarget: String(row[5] || '0'),
+              absenAktual: String(row[6] || '0'),
+              absenAchieve: String(row[7] || '100%'),
+              injuryTarget: String(row[8] || '0'),
+              injuryAktual: String(row[9] || '0'),
+              injuryAchieve: String(row[10] || '100%'),
+              yellowCardTarget: String(row[11] || '0'),
+              yellowCardAktual: String(row[12] || '0'),
+              yellowCardAchieve: String(row[13] || '100%'),
+              sapTarget: String(row[14] || '0'),
+              sapAktual: String(row[15] || '0'),
+              sapAchieve: String(row[16] || '100%'),
+              p5mTarget: String(row[17] || '0'),
+              p5mAktual: String(row[18] || '0'),
+              p5mAchieve: String(row[19] || '100%'),
+              coachingTarget: String(row[20] || '0'),
+              coachingAktual: String(row[21] || '0'),
+              coachingAchieve: String(row[22] || '100%'),
+              pelanggaranTarget: String(row[23] || '0'),
+              pelanggaranAktual: String(row[24] || '0'),
+              pelanggaranAchieve: String(row[25] || '100%'),
+              bmiTarget: String(row[26] || 'Normal'),
+              bmiAktual: String(row[27] || '22'),
+              bmiAchieve: String(row[28] || '100%'),
+              sportTarget: String(row[29] || '12'),
+              sportAktual: String(row[30] || '12'),
+              sportAchieve: String(row[31] || '100%'),
+              smokeTarget: String(row[32] || 'Tidak'),
+              smokeAktual: String(row[33] || 'Tidak'),
+              smokeAchieve: String(row[34] || '100%'),
+              catatanKejadian: String(row[35] || ''),
+              catatanAchieve: String(row[36] || ''),
+              catatanKeterangan: String(row[37] || ''),
+              devPelatihan: String(row[38] || ''),
+              devCoaching: String(row[39] || ''),
+              bulan: String(row[40] || ''),
+              tahun: String(row[41] || '')
+            };
+          }
           addDocumentNonBlocking(collection(db, 'employees'), mapped);
         });
-        toast({ title: "Selesai", description: "Impor data Excel berhasil." });
+        toast({ title: "Selesai", description: `Impor data Excel untuk ${activeTab} berhasil.` });
       } catch (err) {
-        toast({ title: "Gagal", description: "File tidak valid.", variant: "destructive" });
+        toast({ title: "Gagal", description: "Format file tidak valid.", variant: "destructive" });
       } finally {
         setIsImporting(false);
       }
@@ -422,7 +483,7 @@ export default function MasterDataPage() {
                        </div>
                     </div>
                     <div className="border rounded-2xl p-4 bg-accent/5 border-accent/10">
-                       <Label className="text-[11px] font-black uppercase text-accent mb-2 block">Injury/Damage</Label>
+                       <Label className="text-[11px] font-black uppercase text-accent mb-2 block">Injury/Property Damage</Label>
                        <div className="grid grid-cols-3 gap-2">
                          <Input placeholder="Target" value={formData.injuryTarget} onChange={e => setFormData({...formData, injuryTarget: e.target.value})} />
                          <Input placeholder="Aktual" value={formData.injuryAktual} onChange={e => setFormData({...formData, injuryAktual: e.target.value})} />
@@ -439,7 +500,7 @@ export default function MasterDataPage() {
                   <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                     {[
                       { label: 'Yellow Card', fields: ['yellowCardTarget', 'yellowCardAktual', 'yellowCardAchieve'] },
-                      { label: 'SAP', fields: ['sapTarget', 'sapAktual', 'sapAchieve'] },
+                      ...(activeTab !== 'Non Staf' ? [{ label: 'SAP', fields: ['sapTarget', 'sapAktual', 'sapAchieve'] }] : []),
                       { label: 'P5M', fields: ['p5mTarget', 'p5mAktual', 'p5mAchieve'] },
                       { label: 'Coaching', fields: ['coachingTarget', 'coachingAktual', 'coachingAchieve'] },
                       { label: 'Pelanggaran', fields: ['pelanggaranTarget', 'pelanggaranAktual', 'pelanggaranAchieve'] }
@@ -462,7 +523,7 @@ export default function MasterDataPage() {
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {[
-                      { label: 'Body Mass', fields: ['bmiTarget', 'bmiAktual', 'bmiAchieve'] },
+                      { label: 'Body Mass Index', fields: ['bmiTarget', 'bmiAktual', 'bmiAchieve'] },
                       { label: 'Olah Raga', fields: ['sportTarget', 'sportAktual', 'sportAchieve'] },
                       { label: 'Merokok', fields: ['smokeTarget', 'smokeAktual', 'smokeAchieve'] }
                     ].map((sec, i) => (
@@ -480,18 +541,23 @@ export default function MasterDataPage() {
 
                 <div className="md:col-span-12 pt-4">
                   <h3 className="font-black text-red-700 flex items-center gap-2 text-base uppercase mb-4">
-                    <AlertTriangle className="h-4 w-4" /> Safety Concern
+                    <AlertTriangle className="h-4 w-4" /> Safety Concern & Development
                   </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded-2xl bg-red-50/20 border-red-100">
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Kejadian</Label><Input value={formData.catatanKejadian} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Achieve</Label><Input value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Keterangan</Label><Input value={formData.catatanKeterangan} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 border rounded-2xl bg-red-50/20 border-red-100">
+                    <div className="space-y-4">
+                      <div className="space-y-1"><Label className="text-[10px] font-bold">Kejadian</Label><Input value={formData.catatanKejadian} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] font-bold">Achieve</Label><Input value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] font-bold">Keterangan</Label><Input value={formData.catatanKeterangan} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
+                    </div>
+                    <div className="space-y-4">
+                      <div className="space-y-1"><Label className="text-[10px] font-bold">Pelatihan</Label><Input value={formData.devPelatihan} onChange={e => setFormData({...formData, devPelatihan: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] font-bold">Coaching Development</Label><Input value={formData.devCoaching} onChange={e => setFormData({...formData, devCoaching: e.target.value})} /></div>
+                      <div className="flex gap-4">
+                        <div className="flex-1 space-y-1"><Label className="text-[10px] font-bold">Bulan</Label><Input value={formData.bulan} onChange={e => setFormData({...formData, bulan: e.target.value})} /></div>
+                        <div className="flex-1 space-y-1"><Label className="text-[10px] font-bold">Tahun</Label><Input value={formData.tahun} onChange={e => setFormData({...formData, tahun: e.target.value})} /></div>
+                      </div>
+                    </div>
                   </div>
-                </div>
-
-                <div className="md:col-span-12 pt-6 border-t mt-4 flex gap-4">
-                  <div className="flex-1 space-y-2"><Label className="text-xs font-bold">Bulan Pelaporan</Label><Input placeholder="Januari" value={formData.bulan} onChange={e => setFormData({...formData, bulan: e.target.value})} /></div>
-                  <div className="flex-1 space-y-2"><Label className="text-xs font-bold">Tahun Pelaporan</Label><Input placeholder="2024" value={formData.tahun} onChange={e => setFormData({...formData, tahun: e.target.value})} /></div>
                 </div>
               </div>
               <DialogFooter>
@@ -514,37 +580,85 @@ export default function MasterDataPage() {
           <div className="overflow-x-auto relative scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent">
             <Table className="min-w-[4000px]">
               <TableHeader className="bg-muted/30">
-                <TableRow className="text-[10px] font-black uppercase border-b bg-muted/10">
-                  <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95 backdrop-blur-sm">Aksi</TableHead>
-                  <TableHead colSpan={4} className="text-center border-r text-primary">Info Karyawan</TableHead>
-                  <TableHead colSpan={6} className="text-center border-r text-accent">Lagging Indicators</TableHead>
-                  <TableHead colSpan={15} className="text-center border-r text-green-700">Leading Safety</TableHead>
-                  <TableHead colSpan={9} className="text-center border-r text-blue-700">Leading Health</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r text-red-700">Safety Concern</TableHead>
-                  <TableHead colSpan={2} className="text-center text-indigo-700">Waktu</TableHead>
-                </TableRow>
-                <TableRow className="text-[9px] font-bold uppercase">
-                  <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95 backdrop-blur-sm">Kontrol</TableHead>
-                  <TableHead className="w-[100px]">NIK</TableHead>
-                  <TableHead className="w-[200px]">Nama</TableHead>
-                  <TableHead className="w-[120px]">Departemen</TableHead>
-                  <TableHead className="w-[150px] border-r">Jabatan</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r">Absen Sakit (T/A/%)</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r">Injury/Damage (T/A/%)</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r bg-green-50/50">Yellow Card</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r">SAP</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r">P5M</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r">Coaching</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r">Pelanggaran</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r">Body Mass</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r">Olah Raga</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r">Merokok</TableHead>
-                  <TableHead className="w-[150px]">Kejadian</TableHead>
-                  <TableHead className="w-[100px]">Achieve</TableHead>
-                  <TableHead className="w-[200px] border-r">Keterangan</TableHead>
-                  <TableHead className="w-[100px]">Bulan</TableHead>
-                  <TableHead className="w-[100px]">Tahun</TableHead>
-                </TableRow>
+                {activeTab === 'Non Staf' ? (
+                  // HEADER KHUSUS NON STAF (38 KOLOM + AKSI)
+                  <TableRow className="text-[10px] font-black uppercase border-b bg-muted/10">
+                    <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95 backdrop-blur-sm">0. Aksi</TableHead>
+                    <TableHead className="w-[100px]">1. NIK</TableHead>
+                    <TableHead className="w-[200px]">2. Nama</TableHead>
+                    <TableHead className="w-[150px]">3. Departemen</TableHead>
+                    <TableHead className="w-[150px] border-r">4. Jabatan</TableHead>
+                    <TableHead className="w-[100px] text-center">5. AbsenTarget</TableHead>
+                    <TableHead className="w-[100px] text-center">6. Absen Aktual</TableHead>
+                    <TableHead className="w-[100px] text-center border-r">7. Absen Achieve</TableHead>
+                    <TableHead className="w-[120px] text-center">8. Target Injury/PD</TableHead>
+                    <TableHead className="w-[120px] text-center">9. Aktual Injury/PD</TableHead>
+                    <TableHead className="w-[120px] text-center border-r">10. Achieve Injury/PD</TableHead>
+                    <TableHead className="w-[120px] text-center">11. TargetYellow Card</TableHead>
+                    <TableHead className="w-[120px] text-center">12. AktualYellow Card</TableHead>
+                    <TableHead className="w-[120px] text-center border-r">13. Achieve Yellow Card</TableHead>
+                    <TableHead className="w-[120px] text-center">14. TargetP5M</TableHead>
+                    <TableHead className="w-[120px] text-center">15. AktualP5M</TableHead>
+                    <TableHead className="w-[120px] text-center border-r">16. AchieveP5M</TableHead>
+                    <TableHead className="w-[120px] text-center">17. AktualCoaching</TableHead>
+                    <TableHead className="w-[120px] text-center">18. TargetCoaching</TableHead>
+                    <TableHead className="w-[120px] text-center border-r">19. AchieveCoaching</TableHead>
+                    <TableHead className="w-[120px] text-center">20. AktualPelanggaran</TableHead>
+                    <TableHead className="w-[120px] text-center">21. TargetPelanggaran</TableHead>
+                    <TableHead className="w-[120px] text-center border-r">22. AchievePelanggaran</TableHead>
+                    <TableHead className="w-[120px] text-center">23. AktualBMI</TableHead>
+                    <TableHead className="w-[120px] text-center">24. TargetBMI</TableHead>
+                    <TableHead className="w-[120px] text-center border-r">25. AchieveBMI</TableHead>
+                    <TableHead className="w-[120px] text-center">26. AktualSport</TableHead>
+                    <TableHead className="w-[120px] text-center">27. TargetSport</TableHead>
+                    <TableHead className="w-[120px] text-center border-r">28. AchieveSport</TableHead>
+                    <TableHead className="w-[120px] text-center">29. AktualSmoke</TableHead>
+                    <TableHead className="w-[120px] text-center">30. TargetSmoke</TableHead>
+                    <TableHead className="w-[120px] text-center border-r">31. AchieveSmoke</TableHead>
+                    <TableHead className="w-[150px]">32. Kejadian</TableHead>
+                    <TableHead className="w-[100px] text-center">33. AchieveKejadian</TableHead>
+                    <TableHead className="w-[200px] border-r">34. Keterangan Kejadian</TableHead>
+                    <TableHead className="w-[150px]">35. Pelatihan</TableHead>
+                    <TableHead className="w-[150px] border-r">36. coaching Development</TableHead>
+                    <TableHead className="w-[100px] text-center">37. Bulan</TableHead>
+                    <TableHead className="w-[100px] text-center">38. Tahun</TableHead>
+                  </TableRow>
+                ) : (
+                  // HEADER GENERAL (STAF & HSE)
+                  <>
+                    <TableRow className="text-[10px] font-black uppercase border-b bg-muted/10">
+                      <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95 backdrop-blur-sm">Aksi</TableHead>
+                      <TableHead colSpan={4} className="text-center border-r text-primary">Info Karyawan</TableHead>
+                      <TableHead colSpan={6} className="text-center border-r text-accent">Lagging Indicators</TableHead>
+                      <TableHead colSpan={15} className="text-center border-r text-green-700">Leading Safety</TableHead>
+                      <TableHead colSpan={9} className="text-center border-r text-blue-700">Leading Health</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r text-red-700">Safety Concern</TableHead>
+                      <TableHead colSpan={2} className="text-center text-indigo-700">Waktu</TableHead>
+                    </TableRow>
+                    <TableRow className="text-[9px] font-bold uppercase">
+                      <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95 backdrop-blur-sm">Kontrol</TableHead>
+                      <TableHead className="w-[100px]">NIK</TableHead>
+                      <TableHead className="w-[200px]">Nama</TableHead>
+                      <TableHead className="w-[120px]">Departemen</TableHead>
+                      <TableHead className="w-[150px] border-r">Jabatan</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r">Absen Sakit (T/A/%)</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r">Injury/Damage (T/A/%)</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r bg-green-50/50">Yellow Card</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r">SAP</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r">P5M</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r">Coaching</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r">Pelanggaran</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r">Body Mass</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r">Olah Raga</TableHead>
+                      <TableHead colSpan={3} className="text-center border-r">Merokok</TableHead>
+                      <TableHead className="w-[150px]">Kejadian</TableHead>
+                      <TableHead className="w-[100px]">Achieve</TableHead>
+                      <TableHead className="w-[200px] border-r">Keterangan</TableHead>
+                      <TableHead className="w-[100px]">Bulan</TableHead>
+                      <TableHead className="w-[100px]">Tahun</TableHead>
+                    </TableRow>
+                  </>
+                )}
               </TableHeader>
               <TableBody>
                 {isDataLoading ? (
@@ -561,25 +675,93 @@ export default function MasterDataPage() {
                           <Button variant="ghost" size="icon" className="h-7 w-7 text-red-600 hover:bg-white" onClick={() => handleDelete(item.id)}><Trash2 className="h-4 w-4" /></Button>
                         </div>
                       </TableCell>
-                      <TableCell className="font-black text-primary">{item.nik}</TableCell>
-                      <TableCell className="font-bold">{item.nama}</TableCell>
-                      <TableCell>{item.dept}</TableCell>
-                      <TableCell className="border-r italic">{item.jabatan}</TableCell>
-                      <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center border-r font-black text-blue-600">{item.absenAchieve}</TableCell>
-                      <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center border-r font-black text-red-600">{item.injuryAchieve}</TableCell>
-                      <TableCell className="text-center bg-green-50/20">{item.yellowCardTarget}</TableCell><TableCell className="text-center bg-green-50/20">{item.yellowCardAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700 bg-green-50/20">{item.yellowCardAchieve}</TableCell>
-                      <TableCell className="text-center">{item.sapTarget}</TableCell><TableCell className="text-center">{item.sapAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.sapAchieve}</TableCell>
-                      <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.p5mAchieve}</TableCell>
-                      <TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.coachingAchieve}</TableCell>
-                      <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.pelanggaranAchieve}</TableCell>
-                      <TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className="text-center border-r font-black text-blue-700">{item.bmiAchieve}</TableCell>
-                      <TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className="text-center border-r font-black text-blue-700">{item.sportAchieve}</TableCell>
-                      <TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className="text-center border-r font-black text-blue-700">{item.smokeAchieve}</TableCell>
-                      <TableCell>{item.catatanKejadian || '-'}</TableCell>
-                      <TableCell className="text-center font-bold">{item.catatanAchieve || '-'}</TableCell>
-                      <TableCell className="border-r italic text-[10px]">{item.catatanKeterangan || '-'}</TableCell>
-                      <TableCell className="text-center font-bold">{item.bulan}</TableCell>
-                      <TableCell className="text-center font-black">{item.tahun}</TableCell>
+                      
+                      {activeTab === 'Non Staf' ? (
+                        // DATA KHUSUS NON STAF
+                        <>
+                          <TableCell className="font-black text-primary">{item.nik}</TableCell>
+                          <TableCell className="font-bold">{item.nama}</TableCell>
+                          <TableCell>{item.dept}</TableCell>
+                          <TableCell className="border-r italic">{item.jabatan}</TableCell>
+                          <TableCell className="text-center">{item.absenTarget}</TableCell>
+                          <TableCell className="text-center">{item.absenAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-blue-600">{item.absenAchieve}</TableCell>
+                          <TableCell className="text-center">{item.injuryTarget}</TableCell>
+                          <TableCell className="text-center">{item.injuryAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-red-600">{item.injuryAchieve}</TableCell>
+                          <TableCell className="text-center">{item.yellowCardTarget}</TableCell>
+                          <TableCell className="text-center">{item.yellowCardAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-green-700">{item.yellowCardAchieve}</TableCell>
+                          <TableCell className="text-center">{item.p5mTarget}</TableCell>
+                          <TableCell className="text-center">{item.p5mAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-green-700">{item.p5mAchieve}</TableCell>
+                          <TableCell className="text-center">{item.coachingAktual}</TableCell>
+                          <TableCell className="text-center">{item.coachingTarget}</TableCell>
+                          <TableCell className="text-center border-r font-black text-green-700">{item.coachingAchieve}</TableCell>
+                          <TableCell className="text-center">{item.pelanggaranAktual}</TableCell>
+                          <TableCell className="text-center">{item.pelanggaranTarget}</TableCell>
+                          <TableCell className="text-center border-r font-black text-green-700">{item.pelanggaranAchieve}</TableCell>
+                          <TableCell className="text-center">{item.bmiAktual}</TableCell>
+                          <TableCell className="text-center">{item.bmiTarget}</TableCell>
+                          <TableCell className="text-center border-r font-black text-blue-700">{item.bmiAchieve}</TableCell>
+                          <TableCell className="text-center">{item.sportAktual}</TableCell>
+                          <TableCell className="text-center">{item.sportTarget}</TableCell>
+                          <TableCell className="text-center border-r font-black text-blue-700">{item.sportAchieve}</TableCell>
+                          <TableCell className="text-center">{item.smokeAktual}</TableCell>
+                          <TableCell className="text-center">{item.smokeTarget}</TableCell>
+                          <TableCell className="text-center border-r font-black text-blue-700">{item.smokeAchieve}</TableCell>
+                          <TableCell>{item.catatanKejadian || '-'}</TableCell>
+                          <TableCell className="text-center font-bold">{item.catatanAchieve || '-'}</TableCell>
+                          <TableCell className="border-r italic text-[10px]">{item.catatanKeterangan || '-'}</TableCell>
+                          <TableCell>{item.devPelatihan || '-'}</TableCell>
+                          <TableCell className="border-r">{item.devCoaching || '-'}</TableCell>
+                          <TableCell className="text-center font-bold">{item.bulan}</TableCell>
+                          <TableCell className="text-center font-black">{item.tahun}</TableCell>
+                        </>
+                      ) : (
+                        // DATA GENERAL (STAF & HSE)
+                        <>
+                          <TableCell className="font-black text-primary">{item.nik}</TableCell>
+                          <TableCell className="font-bold">{item.nama}</TableCell>
+                          <TableCell>{item.dept}</TableCell>
+                          <TableCell className="border-r italic">{item.jabatan}</TableCell>
+                          <TableCell className="text-center">{item.absenTarget}</TableCell>
+                          <TableCell className="text-center">{item.absenAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-blue-600">{item.absenAchieve}</TableCell>
+                          <TableCell className="text-center">{item.injuryTarget}</TableCell>
+                          <TableCell className="text-center">{item.injuryAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-red-600">{item.injuryAchieve}</TableCell>
+                          <TableCell className="text-center bg-green-50/20">{item.yellowCardTarget}</TableCell>
+                          <TableCell className="text-center bg-green-50/20">{item.yellowCardAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-green-700 bg-green-50/20">{item.yellowCardAchieve}</TableCell>
+                          <TableCell className="text-center">{item.sapTarget}</TableCell>
+                          <TableCell className="text-center">{item.sapAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-green-700">{item.sapAchieve}</TableCell>
+                          <TableCell className="text-center">{item.p5mTarget}</TableCell>
+                          <TableCell className="text-center">{item.p5mAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-green-700">{item.p5mAchieve}</TableCell>
+                          <TableCell className="text-center">{item.coachingTarget}</TableCell>
+                          <TableCell className="text-center">{item.coachingAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-green-700">{item.coachingAchieve}</TableCell>
+                          <TableCell className="text-center">{item.pelanggaranTarget}</TableCell>
+                          <TableCell className="text-center">{item.pelanggaranAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-green-700">{item.pelanggaranAchieve}</TableCell>
+                          <TableCell className="text-center">{item.bmiTarget}</TableCell>
+                          <TableCell className="text-center">{item.bmiAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-blue-700">{item.bmiAchieve}</TableCell>
+                          <TableCell className="text-center">{item.sportTarget}</TableCell>
+                          <TableCell className="text-center">{item.sportAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-blue-700">{item.sportAchieve}</TableCell>
+                          <TableCell className="text-center">{item.smokeTarget}</TableCell>
+                          <TableCell className="text-center">{item.smokeAktual}</TableCell>
+                          <TableCell className="text-center border-r font-black text-blue-700">{item.smokeAchieve}</TableCell>
+                          <TableCell>{item.catatanKejadian || '-'}</TableCell>
+                          <TableCell className="text-center font-bold">{item.catatanAchieve || '-'}</TableCell>
+                          <TableCell className="border-r italic text-[10px]">{item.catatanKeterangan || '-'}</TableCell>
+                          <TableCell className="text-center font-bold">{item.bulan}</TableCell>
+                          <TableCell className="text-center font-black">{item.tahun}</TableCell>
+                        </>
+                      )}
                     </TableRow>
                   ))
                 )}
@@ -651,8 +833,8 @@ export default function MasterDataPage() {
                       <TableHeader className="bg-green-50"><TableRow className="h-8"><TableHead className="py-0 h-8">Aktivitas</TableHead><TableHead className="text-center py-0 h-8">Tgt</TableHead><TableHead className="text-center py-0 h-8">Akt</TableHead><TableHead className="text-center py-0 h-8 bg-green-100/50">Ach</TableHead></TableRow></TableHeader>
                       <TableBody className="font-bold">
                         <TableRow className="h-8"><TableCell className="py-0 h-8">Yellow Card</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="py-0 h-8">SAP</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.sapAchieve}</TableCell></TableRow>
                         <TableRow className="h-8"><TableCell className="py-0 h-8">P5M</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="py-0 h-8">Pelanggaran</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-red-700">{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
                       </TableBody>
                     </Table>
                   </div>
