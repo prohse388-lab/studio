@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { doc, collection } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,11 +11,9 @@ import {
   ImageIcon, 
   Loader2, 
   Save, 
-  UploadCloud, 
   ShieldCheck, 
   Users, 
   UserPlus, 
-  Trash2, 
   Link as LinkIcon,
   ShieldAlert,
   ArrowRightLeft,
@@ -33,14 +30,12 @@ import {
   useMemoFirebase, 
   useUser,
   setDocumentNonBlocking,
-  deleteDocumentNonBlocking,
-  useStorage 
+  deleteDocumentNonBlocking
 } from '@/firebase';
 
 export default function SettingsPage() {
   const db = useFirestore();
   const { user: currentUser } = useUser();
-  const storage = useStorage();
   const { toast } = useToast();
   
   const settingsRef = useMemoFirebase(() => {
@@ -56,7 +51,6 @@ export default function SettingsPage() {
   const adminQuery = useMemoFirebase(() => collection(db, 'roles_admin'), [db]);
   const { data: admins } = useCollection(adminQuery);
 
-  const [uploading, setUploading] = useState(false);
   const [localCompanyName, setLocalCompanyName] = useState('');
   const [localLogoUrl, setLocalLogoUrl] = useState('');
   
@@ -66,25 +60,6 @@ export default function SettingsPage() {
 
   const companyName = localCompanyName || settingsData?.companyName || 'HSE Guardian';
   const logoUrl = localLogoUrl || settingsData?.companyLogoUrl || '';
-
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !currentUser) return;
-
-    setUploading(true);
-    try {
-      const fileName = `${currentUser.uid}_${Date.now()}_${file.name}`;
-      const storageRef = ref(storage, `logos/${fileName}`);
-      const snapshot = await uploadBytes(storageRef, file);
-      const url = await getDownloadURL(snapshot.ref);
-      setLocalLogoUrl(url);
-      toast({ title: "Logo Terunggah", description: "Klik simpan untuk menerapkan." });
-    } catch (err: any) {
-      toast({ title: "Gagal", description: err.message, variant: "destructive" });
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const handleSaveProfile = () => {
     if (!settingsRef) return;
@@ -171,51 +146,44 @@ export default function SettingsPage() {
               <div className="space-y-4">
                 <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Logo Digital Perusahaan</Label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Upload Section */}
-                  <div className="flex items-center gap-6 p-6 rounded-2xl border-2 border-dashed bg-muted/20">
-                    <div className="w-24 h-24 bg-white rounded-xl border-2 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                  {/* Preview Section */}
+                  <div className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed bg-muted/20">
+                    <div className="w-32 h-32 bg-white rounded-xl border-2 flex items-center justify-center overflow-hidden mb-4 shadow-sm">
                       {logoUrl ? (
-                        <img src={logoUrl} alt="Preview" className="w-full h-full object-cover" />
+                        <img src={logoUrl} alt="Preview" className="w-full h-full object-cover" crossOrigin="anonymous" />
                       ) : (
-                        <ImageIcon className="text-muted-foreground h-8 w-8" />
+                        <ImageIcon className="text-muted-foreground h-12 w-12" />
                       )}
                     </div>
-                    <div className="space-y-2">
-                      <input id="logoUp" type="file" className="hidden" accept="image/*" onChange={handleLogoUpload} disabled={uploading} />
-                      <Button asChild variant="outline" className="rounded-xl border-primary text-primary hover:bg-primary/5 cursor-pointer h-10 px-4">
-                        <label htmlFor="logoUp">
-                          {uploading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <UploadCloud className="mr-2 h-4 w-4" />}
-                          Upload File
-                        </label>
-                      </Button>
-                      <p className="text-[10px] text-muted-foreground uppercase font-bold">Format PNG/JPG (Maks 2MB)</p>
-                    </div>
+                    <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Pratinjau Logo</p>
                   </div>
 
                   {/* Link Image Section */}
-                  <div className="p-6 rounded-2xl border bg-muted/10 space-y-4">
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase flex items-center gap-2">
-                        <LinkIcon className="h-3 w-3" /> Atau Gunakan Link Gambar (URL)
+                  <div className="p-6 rounded-2xl border bg-muted/10 space-y-6 flex flex-col justify-center">
+                    <div className="space-y-3">
+                      <Label className="text-xs font-black uppercase flex items-center gap-2 text-primary">
+                        <LinkIcon className="h-4 w-4" /> Link Gambar (URL) Logo
                       </Label>
                       <Input 
-                        placeholder="https://example.com/path/to/logo.png" 
+                        placeholder="https://example.com/logo.png" 
                         value={localLogoUrl || settingsData?.companyLogoUrl || ''} 
                         onChange={(e) => setLocalLogoUrl(e.target.value)}
-                        className="rounded-xl h-10"
+                        className="rounded-xl h-12 font-medium"
                       />
-                      <p className="text-[10px] text-muted-foreground italic">Masukkan link langsung ke file gambar agar logo dapat tampil otomatis.</p>
+                      <p className="text-[10px] text-muted-foreground italic font-medium leading-relaxed">
+                        Masukkan URL gambar langsung. Gambar akan muncul otomatis pada header rapor dan dashboard.
+                      </p>
                     </div>
-                    <div className="flex items-center gap-2 bg-white/50 p-2 rounded-lg border text-[11px] font-medium">
-                      <ExternalLink className="h-3 w-3 text-primary" />
-                      <span>Pastikan link berakhir dengan .png, .jpg, atau .svg</span>
+                    <div className="flex items-center gap-3 bg-white/80 p-3 rounded-xl border text-[11px] font-bold text-blue-700">
+                      <ExternalLink className="h-4 w-4" />
+                      <span>Pastikan link berakhir dengan format .png atau .jpg</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="flex justify-end pt-4">
-                <Button size="lg" className="rounded-xl font-black px-10 shadow-lg shadow-primary/20" onClick={handleSaveProfile}>
+                <Button size="lg" className="rounded-xl font-black px-12 h-12 shadow-lg shadow-primary/20" onClick={handleSaveProfile}>
                   <Save className="mr-2 h-5 w-5" /> Simpan Konfigurasi
                 </Button>
               </div>
