@@ -45,7 +45,6 @@ import {
   User,
   Activity,
   AlertTriangle,
-  Lightbulb,
   Target,
   TrendingUp,
   FileUp,
@@ -54,10 +53,10 @@ import {
   Dumbbell,
   Cigarette,
   HeartPulse,
-  UserCheck,
   Users,
   HardHat,
-  Database
+  Database,
+  Settings2
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -403,7 +402,6 @@ export default function MasterDataPage() {
                 <DialogDescription>Masukkan detail performa K3L untuk kategori {activeTab}.</DialogDescription>
               </DialogHeader>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 py-4">
-                {/* Personal Section */}
                 <div className="md:col-span-12 border-b pb-6">
                   <h3 className="font-black text-primary flex items-center gap-2 text-base uppercase mb-4">
                     <User className="h-4 w-4" /> Personal Data
@@ -416,7 +414,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Lagging Section */}
                 <div className="md:col-span-6 space-y-4 border rounded-2xl p-4 bg-accent/5 border-accent/10">
                   <h3 className="font-black text-accent flex items-center gap-2 text-xs uppercase border-b pb-2">
                     <Activity className="h-4 w-4" /> Lagging: Absen Sakit
@@ -439,7 +436,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Leading Safety Section */}
                 <div className="md:col-span-12 pt-4">
                   <h3 className="font-black text-green-700 flex items-center gap-2 text-base uppercase mb-4">
                     <ShieldCheck className="h-4 w-4" /> Leading Safety
@@ -463,7 +459,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Leading Health Section */}
                 <div className="md:col-span-12 pt-4">
                   <h3 className="font-black text-blue-700 flex items-center gap-2 text-base uppercase mb-4">
                     <HeartPulse className="h-4 w-4" /> Leading Health
@@ -486,7 +481,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Safety Concern Section */}
                 <div className="md:col-span-12 pt-4">
                   <h3 className="font-black text-red-700 flex items-center gap-2 text-base uppercase mb-4">
                     <AlertTriangle className="h-4 w-4" /> Safety Concern
@@ -498,7 +492,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Time Section */}
                 <div className="md:col-span-12 pt-6 border-t mt-4 flex gap-4">
                   <div className="flex-1 space-y-2">
                     <Label className="text-xs font-bold">Bulan Pelaporan</Label>
@@ -533,43 +526,38 @@ export default function MasterDataPage() {
         </TabsList>
 
         <TabsContent value={activeTab} className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-          <div className="overflow-x-auto">
-            <Table className="min-w-[4000px]">
+          <div className="overflow-x-auto relative scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent">
+            <Table className="min-w-[3200px]">
               <TableHeader className="bg-muted/30">
                 <TableRow className="text-[10px] font-black uppercase border-b bg-muted/10">
+                  <TableHead className="w-[100px] border-r text-center">Aksi Utama</TableHead>
                   <TableHead colSpan={4} className="text-center border-r text-primary">Info Karyawan</TableHead>
                   <TableHead colSpan={6} className="text-center border-r text-accent">Lagging Indicators</TableHead>
                   <TableHead colSpan={12} className="text-center border-r text-green-700">Leading Safety</TableHead>
                   <TableHead colSpan={9} className="text-center border-r text-blue-700">Leading Health</TableHead>
                   <TableHead colSpan={3} className="text-center border-r text-red-700">Concern</TableHead>
-                  <TableHead colSpan={2} className="text-center border-r text-indigo-700">Waktu</TableHead>
-                  <TableHead></TableHead>
+                  <TableHead colSpan={2} className="text-center text-indigo-700">Waktu</TableHead>
                 </TableRow>
                 <TableRow className="text-[9px] font-bold uppercase">
+                  <TableHead className="w-[100px] border-r text-center">Kontrol</TableHead>
                   <TableHead className="w-[100px]">NIK</TableHead>
                   <TableHead className="w-[200px]">Nama</TableHead>
                   <TableHead className="w-[120px]">Dept</TableHead>
                   <TableHead className="w-[150px] border-r">Jabatan</TableHead>
-                  {/* Lagging */}
                   <TableHead colSpan={3} className="text-center border-r">Absen Sakit (T/A/%)</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">Injury/Damage (T/A/%)</TableHead>
-                  {/* Safety */}
                   <TableHead colSpan={3} className="text-center border-r">SAP</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">P5M</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">Coaching</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">Pelanggaran</TableHead>
-                  {/* Health */}
                   <TableHead colSpan={3} className="text-center border-r">Body Mass</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">Olah Raga</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">Merokok</TableHead>
-                  {/* Concern */}
                   <TableHead className="w-[150px]">Kejadian</TableHead>
                   <TableHead className="w-[100px]">Achieve</TableHead>
                   <TableHead className="w-[200px] border-r">Keterangan</TableHead>
-                  {/* Time */}
                   <TableHead className="w-[100px]">Bulan</TableHead>
-                  <TableHead className="w-[100px] border-r">Tahun</TableHead>
-                  <TableHead className="text-right pr-6">Aksi</TableHead>
+                  <TableHead className="w-[100px]">Tahun</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -580,36 +568,31 @@ export default function MasterDataPage() {
                 ) : (
                   filteredData.map((item) => (
                     <TableRow key={item.id} className="text-[11px] group hover:bg-muted/10 transition-colors">
+                      <TableCell className="border-r text-center bg-muted/5 group-hover:bg-muted/20 sticky left-0 z-10 transition-colors">
+                        <div className="flex justify-center gap-1">
+                          <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-white" onClick={() => { setSelectedReport(item); setIsReportOpen(true); }}><FileText className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600 hover:bg-white" onClick={() => { setFormData(item); setIsAddOpen(true); }}><Edit2 className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-red-600 hover:bg-white" onClick={() => handleDelete(item.id)}><Trash2 className="h-4 w-4" /></Button>
+                        </div>
+                      </TableCell>
                       <TableCell className="font-black text-primary">{item.nik}</TableCell>
                       <TableCell className="font-bold">{item.nama}</TableCell>
                       <TableCell>{item.dept}</TableCell>
                       <TableCell className="border-r italic">{item.jabatan}</TableCell>
-                      {/* Lagging */}
                       <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center border-r font-black text-blue-600">{item.absenAchieve}</TableCell>
                       <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center border-r font-black text-red-600">{item.injuryAchieve}</TableCell>
-                      {/* Safety */}
                       <TableCell className="text-center">{item.sapTarget}</TableCell><TableCell className="text-center">{item.sapAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.sapAchieve}</TableCell>
                       <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.p5mAchieve}</TableCell>
                       <TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.coachingAchieve}</TableCell>
                       <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.pelanggaranAchieve}</TableCell>
-                      {/* Health */}
                       <TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className="text-center border-r font-black text-blue-700">{item.bmiAchieve}</TableCell>
                       <TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className="text-center border-r font-black text-blue-700">{item.sportAchieve}</TableCell>
                       <TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className="text-center border-r font-black text-blue-700">{item.smokeAchieve}</TableCell>
-                      {/* Concern */}
                       <TableCell>{item.catatanKejadian || '-'}</TableCell>
                       <TableCell className="text-center font-bold">{item.catatanAchieve || '-'}</TableCell>
                       <TableCell className="border-r italic text-[10px]">{item.catatanKeterangan || '-'}</TableCell>
-                      {/* Time */}
                       <TableCell className="text-center font-bold">{item.bulan}</TableCell>
-                      <TableCell className="text-center font-black border-r">{item.tahun}</TableCell>
-                      <TableCell className="text-right pr-4">
-                        <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setSelectedReport(item); setIsReportOpen(true); }}><FileText className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600" onClick={() => { setFormData(item); setIsAddOpen(true); }}><Edit2 className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600" onClick={() => handleDelete(item.id)}><Trash2 className="h-4 w-4" /></Button>
-                        </div>
-                      </TableCell>
+                      <TableCell className="text-center font-black">{item.tahun}</TableCell>
                     </TableRow>
                   ))
                 )}
@@ -619,7 +602,6 @@ export default function MasterDataPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Report Preview Dialog */}
       <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
         <DialogContent className="max-w-[850px] max-h-[95vh] overflow-auto p-0 border-none bg-transparent shadow-none">
           <div className="sr-only">
