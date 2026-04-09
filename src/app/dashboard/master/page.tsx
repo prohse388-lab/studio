@@ -55,7 +55,8 @@ import {
   HeartPulse,
   Users,
   HardHat,
-  Database
+  Database,
+  Lightbulb
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -224,9 +225,8 @@ export default function MasterDataPage() {
   const { data: employeesData, isLoading: isDataLoading } = useCollection<EmployeeSafety>(employeesQuery);
 
   const settingsRef = useMemoFirebase(() => {
-    if (!user) return null;
     return doc(db, 'company_profile', 'profile');
-  }, [db, user]);
+  }, [db]);
   const { data: settingsData } = useDoc(settingsRef);
 
   const handleSave = () => {
@@ -870,8 +870,17 @@ export default function MasterDataPage() {
             >
               <div className="flex items-start justify-between border-b-4 border-primary pb-3 mb-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg shrink-0">
-                    <ShieldCheck className="w-10 h-10" />
+                  <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg shrink-0 overflow-hidden">
+                    {settingsData?.companyLogoUrl ? (
+                      <img 
+                        src={settingsData.companyLogoUrl} 
+                        alt="Logo" 
+                        className="w-full h-full object-cover" 
+                        crossOrigin="anonymous"
+                      />
+                    ) : (
+                      <ShieldCheck className="w-10 h-10" />
+                    )}
                   </div>
                   <div>
                     <h1 className="text-xl font-black uppercase tracking-tight text-primary leading-tight">{settingsData?.companyName || 'HSE GUARDIAN'}</h1>
