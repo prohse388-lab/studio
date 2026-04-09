@@ -22,7 +22,8 @@ import {
   ArrowRightLeft,
   Clock,
   UserCheck,
-  Mail
+  Mail,
+  ExternalLink
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -131,11 +132,11 @@ export default function SettingsPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20">
       <div className="flex flex-col space-y-2 mb-4">
-        <h1 className="text-3xl font-black font-headline tracking-tight uppercase">Konfigurasi Sistem</h1>
-        <p className="text-muted-foreground italic">Kelola profil perusahaan, otorisasi admin, dan akses rapor karyawan.</p>
+        <h1 className="text-3xl font-black font-headline tracking-tight uppercase text-primary">Konfigurasi Sistem</h1>
+        <p className="text-muted-foreground italic font-medium">Kelola profil perusahaan, otorisasi admin, dan akses rapor karyawan.</p>
       </div>
 
-      <Tabs defaultValue="waiting" className="w-full">
+      <Tabs defaultValue="profile" className="w-full">
         <TabsList className="grid w-full grid-cols-4 mb-8 h-12 rounded-xl bg-muted/50 p-1">
           <TabsTrigger value="profile" className="rounded-lg font-bold">Profil Perusahaan</TabsTrigger>
           <TabsTrigger value="waiting" className="rounded-lg font-bold">Ruang Tunggu</TabsTrigger>
@@ -159,29 +160,63 @@ export default function SettingsPage() {
             <CardContent className="p-8 space-y-8">
               <div className="space-y-4">
                 <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Nama Perusahaan / Site</Label>
-                <Input value={companyName} onChange={e => setLocalCompanyName(e.target.value)} className="h-12 text-lg font-bold rounded-xl" />
+                <Input 
+                  value={companyName} 
+                  onChange={e => setLocalCompanyName(e.target.value)} 
+                  className="h-12 text-lg font-bold rounded-xl" 
+                  placeholder="Contoh: PT. MANDIRI HSE"
+                />
               </div>
+              
               <div className="space-y-4">
                 <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Logo Digital Perusahaan</Label>
-                <div className="flex items-center gap-6 p-6 rounded-2xl border-2 border-dashed bg-muted/20">
-                  <div className="w-24 h-24 bg-white rounded-xl border-2 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
-                    {logoUrl ? <img src={logoUrl} alt="Preview" className="w-full h-full object-cover" /> : <ImageIcon className="text-muted-foreground" />}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Upload Section */}
+                  <div className="flex items-center gap-6 p-6 rounded-2xl border-2 border-dashed bg-muted/20">
+                    <div className="w-24 h-24 bg-white rounded-xl border-2 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
+                      {logoUrl ? (
+                        <img src={logoUrl} alt="Preview" className="w-full h-full object-cover" />
+                      ) : (
+                        <ImageIcon className="text-muted-foreground h-8 w-8" />
+                      )}
+                    </div>
+                    <div className="space-y-2">
+                      <input id="logoUp" type="file" className="hidden" accept="image/*" onChange={handleLogoUpload} disabled={uploading} />
+                      <Button asChild variant="outline" className="rounded-xl border-primary text-primary hover:bg-primary/5 cursor-pointer h-10 px-4">
+                        <label htmlFor="logoUp">
+                          {uploading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <UploadCloud className="mr-2 h-4 w-4" />}
+                          Upload File
+                        </label>
+                      </Button>
+                      <p className="text-[10px] text-muted-foreground uppercase font-bold">Format PNG/JPG (Maks 2MB)</p>
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <input id="logoUp" type="file" className="hidden" accept="image/*" onChange={handleLogoUpload} disabled={uploading} />
-                    <Button asChild variant="outline" className="rounded-xl border-primary text-primary hover:bg-primary/5 cursor-pointer">
-                      <label htmlFor="logoUp">
-                        {uploading ? <Loader2 className="animate-spin mr-2" /> : <UploadCloud className="mr-2" />}
-                        Ganti Logo
-                      </label>
-                    </Button>
-                    <p className="text-[10px] text-muted-foreground uppercase font-bold">Format PNG/JPG (Maks 2MB)</p>
+
+                  {/* Link Image Section */}
+                  <div className="p-6 rounded-2xl border bg-muted/10 space-y-4">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase flex items-center gap-2">
+                        <LinkIcon className="h-3 w-3" /> Atau Gunakan Link Gambar (URL)
+                      </Label>
+                      <Input 
+                        placeholder="https://example.com/path/to/logo.png" 
+                        value={localLogoUrl || settingsData?.companyLogoUrl || ''} 
+                        onChange={(e) => setLocalLogoUrl(e.target.value)}
+                        className="rounded-xl h-10"
+                      />
+                      <p className="text-[10px] text-muted-foreground italic">Masukkan link langsung ke file gambar agar logo dapat tampil otomatis.</p>
+                    </div>
+                    <div className="flex items-center gap-2 bg-white/50 p-2 rounded-lg border text-[11px] font-medium">
+                      <ExternalLink className="h-3 w-3 text-primary" />
+                      <span>Pastikan link berakhir dengan .png, .jpg, atau .svg</span>
+                    </div>
                   </div>
                 </div>
               </div>
+
               <div className="flex justify-end pt-4">
                 <Button size="lg" className="rounded-xl font-black px-10 shadow-lg shadow-primary/20" onClick={handleSaveProfile}>
-                  <Save className="mr-2" /> Simpan Konfigurasi
+                  <Save className="mr-2 h-5 w-5" /> Simpan Konfigurasi
                 </Button>
               </div>
             </CardContent>
