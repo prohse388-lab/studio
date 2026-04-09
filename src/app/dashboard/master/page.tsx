@@ -56,7 +56,7 @@ import {
   Users,
   HardHat,
   Database,
-  Settings2
+  Link as LinkIcon
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -87,42 +87,41 @@ interface EmployeeSafety {
   injuryTarget: string;
   injuryAktual: string;
   injuryAchieve: string;
-  // Leading Safety - SAP
+  
+  // Leading Safety
+  yellowCardTarget: string;
+  yellowCardAktual: string;
+  yellowCardAchieve: string;
   sapTarget: string;
   sapAktual: string;
   sapAchieve: string;
-  // Leading Safety - P5M
   p5mTarget: string;
   p5mAktual: string;
   p5mAchieve: string;
-  // Leading Safety - Coaching
   coachingTarget: string;
   coachingAktual: string;
   coachingAchieve: string;
-  // Leading Safety - Pelanggaran
   pelanggaranTarget: string;
   pelanggaranAktual: string;
   pelanggaranAchieve: string;
   
-  // Leading Health - Body Mass
+  // Leading Health
   bmiTarget: string;
   bmiAktual: string;
   bmiAchieve: string;
-  // Leading Health - Olah Raga
   sportTarget: string;
   sportAktual: string;
   sportAchieve: string;
-  // Leading Health - Merokok
   smokeTarget: string;
   smokeAktual: string;
   smokeAchieve: string;
 
-  // Safety Concern - Catatan Kejadian
+  // Safety Concern
   catatanKejadian: string;
   catatanAchieve: string;
   catatanKeterangan: string;
   
-  // Rekomendasi Pengembangan
+  // Rekomendasi
   devPelatihan: string;
   devCoaching: string;
 
@@ -134,6 +133,7 @@ const EXCEL_HEADERS = [
   "NIK", "Nama", "Departemen", "Jabatan", "Kategori",
   "Absen Target", "Absen Aktual", "Absen Achieve",
   "Injury Target", "Injury Aktual", "Injury Achieve",
+  "Yellow Card Target", "Yellow Card Aktual", "Yellow Card Achieve",
   "SAP Target", "SAP Aktual", "SAP Achieve",
   "P5M Target", "P5M Aktual", "P5M Achieve",
   "Coaching Target", "Coaching Aktual", "Coaching Achieve",
@@ -165,6 +165,7 @@ export default function MasterDataPage() {
     nik: '', nama: '', dept: '', jabatan: '', kategori: 'Staf',
     absenTarget: '0', absenAktual: '0', absenAchieve: '100%',
     injuryTarget: '0', injuryAktual: '0', injuryAchieve: '100%',
+    yellowCardTarget: '0', yellowCardAktual: '0', yellowCardAchieve: '100%',
     sapTarget: '0', sapAktual: '0', sapAchieve: '100%',
     p5mTarget: '0', p5mAktual: '0', p5mAchieve: '100%',
     coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
@@ -217,13 +218,12 @@ export default function MasterDataPage() {
       toast({ title: "Kosong", description: `Tidak ada data di kategori ${activeTab} untuk dihapus.` });
       return;
     }
-
-    const confirmDelete = window.confirm(`PERINGATAN: Anda akan menghapus SELURUH data (${dataToDelete.length}) pada kategori ${activeTab}. Lanjutkan?`);
+    const confirmDelete = window.confirm(`PERINGATAN: Hapus SELURUH data (${dataToDelete.length}) pada kategori ${activeTab}?`);
     if (confirmDelete) {
       dataToDelete.forEach(item => {
         if (item.id) deleteDocumentNonBlocking(doc(db, 'employees', item.id));
       });
-      toast({ title: "Proses Hapus", description: `Menghapus seluruh data kategori ${activeTab}.` });
+      toast({ title: "Selesai", description: `Data kategori ${activeTab} telah dibersihkan.` });
     }
   };
 
@@ -232,6 +232,7 @@ export default function MasterDataPage() {
       nik: '', nama: '', dept: '', jabatan: '', kategori: activeTab,
       absenTarget: '0', absenAktual: '0', absenAchieve: '100%',
       injuryTarget: '0', injuryAktual: '0', injuryAchieve: '100%',
+      yellowCardTarget: '0', yellowCardAktual: '0', yellowCardAchieve: '100%',
       sapTarget: '0', sapAktual: '0', sapAchieve: '100%',
       p5mTarget: '0', p5mAktual: '0', p5mAchieve: '100%',
       coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
@@ -262,15 +263,10 @@ export default function MasterDataPage() {
     try {
       const html2canvas = (await import('html2canvas')).default;
       const { jsPDF } = await import('jspdf');
-      const element = reportRef.current;
-      const canvas = await html2canvas(element, { scale: 2, useCORS: true });
-      const imgData = canvas.toDataURL('image/png');
+      const canvas = await html2canvas(reportRef.current, { scale: 2, useCORS: true });
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`Rapor_HSE_${selectedReport.nik}_${selectedReport.bulan}.pdf`);
-      toast({ title: "Berhasil", description: "PDF berhasil diunduh." });
+      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdf.internal.pageSize.getWidth(), pdf.internal.pageSize.getHeight());
+      pdf.save(`Rapor_HSE_${selectedReport.nik}.pdf`);
     } catch (error) {
       toast({ title: "Gagal", description: "Gagal membuat PDF.", variant: "destructive" });
     } finally {
@@ -280,10 +276,7 @@ export default function MasterDataPage() {
 
   const handleDownloadTemplate = async () => {
     const XLSX = await import('xlsx');
-    const data = [
-      EXCEL_HEADERS,
-      ["12345", "Budi Santoso", "Produksi", "Operator", "Staf", "0", "0", "100%", "0", "0", "100%", "5", "5", "100%", "4", "4", "100%", "2", "2", "100%", "0", "0", "100%", "Normal", "22", "100%", "12", "12", "100%", "Tidak", "Tidak", "100%", "Nihil", "100%", "-", "-", "-", "Januari", "2024"]
-    ];
+    const data = [EXCEL_HEADERS];
     const ws = XLSX.utils.aoa_to_sheet(data);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Template");
@@ -303,7 +296,6 @@ export default function MasterDataPage() {
         const ws = wb.Sheets[wb.SheetNames[0]];
         const data = XLSX.utils.sheet_to_json(ws, { header: 1 }) as any[][];
         const rows = data.slice(1);
-        let count = 0;
         rows.forEach((row) => {
           if (!row[0]) return;
           const mapped: EmployeeSafety = {
@@ -318,39 +310,41 @@ export default function MasterDataPage() {
             injuryTarget: String(row[8] || '0'),
             injuryAktual: String(row[9] || '0'),
             injuryAchieve: String(row[10] || '100%'),
-            sapTarget: String(row[11] || '0'),
-            sapAktual: String(row[12] || '0'),
-            sapAchieve: String(row[13] || '100%'),
-            p5mTarget: String(row[14] || '0'),
-            p5mAktual: String(row[15] || '0'),
-            p5mAchieve: String(row[16] || '100%'),
-            coachingTarget: String(row[17] || '0'),
-            coachingAktual: String(row[18] || '0'),
-            coachingAchieve: String(row[19] || '100%'),
-            pelanggaranTarget: String(row[20] || '0'),
-            pelanggaranAktual: String(row[21] || '0'),
-            pelanggaranAchieve: String(row[22] || '100%'),
-            bmiTarget: String(row[23] || 'Normal'),
-            bmiAktual: String(row[24] || '22'),
-            bmiAchieve: String(row[25] || '100%'),
-            sportTarget: String(row[26] || '12'),
-            sportAktual: String(row[27] || '12'),
-            sportAchieve: String(row[28] || '100%'),
-            smokeTarget: String(row[29] || 'Tidak'),
-            smokeAktual: String(row[30] || 'Tidak'),
-            smokeAchieve: String(row[31] || '100%'),
-            catatanKejadian: String(row[32] || ''),
-            catatanAchieve: String(row[33] || ''),
-            catatanKeterangan: String(row[34] || ''),
-            devPelatihan: String(row[35] || ''),
-            devCoaching: String(row[36] || ''),
-            bulan: String(row[37] || ''),
-            tahun: String(row[38] || '')
+            yellowCardTarget: String(row[11] || '0'),
+            yellowCardAktual: String(row[12] || '0'),
+            yellowCardAchieve: String(row[13] || '100%'),
+            sapTarget: String(row[14] || '0'),
+            sapAktual: String(row[15] || '0'),
+            sapAchieve: String(row[16] || '100%'),
+            p5mTarget: String(row[17] || '0'),
+            p5mAktual: String(row[18] || '0'),
+            p5mAchieve: String(row[19] || '100%'),
+            coachingTarget: String(row[20] || '0'),
+            coachingAktual: String(row[21] || '0'),
+            coachingAchieve: String(row[22] || '100%'),
+            pelanggaranTarget: String(row[23] || '0'),
+            pelanggaranAktual: String(row[24] || '0'),
+            pelanggaranAchieve: String(row[25] || '100%'),
+            bmiTarget: String(row[26] || 'Normal'),
+            bmiAktual: String(row[27] || '22'),
+            bmiAchieve: String(row[28] || '100%'),
+            sportTarget: String(row[29] || '12'),
+            sportAktual: String(row[30] || '12'),
+            sportAchieve: String(row[31] || '100%'),
+            smokeTarget: String(row[32] || 'Tidak'),
+            smokeAktual: String(row[33] || 'Tidak'),
+            smokeAchieve: String(row[34] || '100%'),
+            catatanKejadian: String(row[35] || ''),
+            catatanAchieve: String(row[36] || ''),
+            catatanKeterangan: String(row[37] || ''),
+            devPelatihan: String(row[38] || ''),
+            devCoaching: String(row[39] || ''),
+            bulan: String(row[40] || ''),
+            tahun: String(row[41] || '')
           };
           addDocumentNonBlocking(collection(db, 'employees'), mapped);
-          count++;
         });
-        toast({ title: "Impor Berhasil", description: `${count} data berhasil diimpor.` });
+        toast({ title: "Selesai", description: "Impor data Excel berhasil." });
       } catch (err) {
         toast({ title: "Gagal", description: "File tidak valid.", variant: "destructive" });
       } finally {
@@ -388,7 +382,7 @@ export default function MasterDataPage() {
             {isImporting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <FileUp className="h-4 w-4 mr-2" />} Impor
           </Button>
           <Button variant="destructive" className="rounded-xl font-bold" onClick={handleDeleteAllCategory}>
-            <Trash2 className="h-4 w-4 mr-2" /> Hapus Tab Ini
+            <Trash2 className="h-4 w-4 mr-2" /> Hapus Tab
           </Button>
           <Dialog open={isAddOpen} onOpenChange={(val) => { setIsAddOpen(val); if(!val) resetForm(); }}>
             <DialogTrigger asChild>
@@ -407,32 +401,34 @@ export default function MasterDataPage() {
                     <User className="h-4 w-4" /> Personal Data
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">NIK</Label><Input className="rounded-xl" value={formData.nik || ''} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">Nama</Label><Input className="rounded-xl" value={formData.nama || ''} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">Dept</Label><Input className="rounded-xl" value={formData.dept || ''} onChange={e => setFormData({...formData, dept: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">Jabatan</Label><Input className="rounded-xl" value={formData.jabatan || ''} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">NIK</Label><Input className="rounded-xl" value={formData.nik} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">Nama</Label><Input className="rounded-xl" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">Dept</Label><Input className="rounded-xl" value={formData.dept} onChange={e => setFormData({...formData, dept: e.target.value})} /></div>
+                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">Jabatan</Label><Input className="rounded-xl" value={formData.jabatan} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
                   </div>
                 </div>
 
-                <div className="md:col-span-6 space-y-4 border rounded-2xl p-4 bg-accent/5 border-accent/10">
-                  <h3 className="font-black text-accent flex items-center gap-2 text-xs uppercase border-b pb-2">
-                    <Activity className="h-4 w-4" /> Lagging: Absen Sakit
+                <div className="md:col-span-12">
+                  <h3 className="font-black text-accent flex items-center gap-2 text-base uppercase mb-4">
+                    <Activity className="h-4 w-4" /> Lagging Indicators
                   </h3>
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Target</Label><Input value={formData.absenTarget || ''} onChange={e => setFormData({...formData, absenTarget: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Aktual</Label><Input value={formData.absenAktual || ''} onChange={e => setFormData({...formData, absenAktual: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Achieve</Label><Input value={formData.absenAchieve || ''} onChange={e => setFormData({...formData, absenAchieve: e.target.value})} /></div>
-                  </div>
-                </div>
-
-                <div className="md:col-span-6 space-y-4 border rounded-2xl p-4 bg-accent/5 border-accent/10">
-                  <h3 className="font-black text-accent flex items-center gap-2 text-xs uppercase border-b pb-2">
-                    <AlertTriangle className="h-4 w-4" /> Lagging: Injury/Damage
-                  </h3>
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Target</Label><Input value={formData.injuryTarget || ''} onChange={e => setFormData({...formData, injuryTarget: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Aktual</Label><Input value={formData.injuryAktual || ''} onChange={e => setFormData({...formData, injuryAktual: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Achieve</Label><Input value={formData.injuryAchieve || ''} onChange={e => setFormData({...formData, injuryAchieve: e.target.value})} /></div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="border rounded-2xl p-4 bg-accent/5 border-accent/10">
+                       <Label className="text-[11px] font-black uppercase text-accent mb-2 block">Absen Sakit</Label>
+                       <div className="grid grid-cols-3 gap-2">
+                         <Input placeholder="Target" value={formData.absenTarget} onChange={e => setFormData({...formData, absenTarget: e.target.value})} />
+                         <Input placeholder="Aktual" value={formData.absenAktual} onChange={e => setFormData({...formData, absenAktual: e.target.value})} />
+                         <Input placeholder="Achieve" value={formData.absenAchieve} onChange={e => setFormData({...formData, absenAchieve: e.target.value})} />
+                       </div>
+                    </div>
+                    <div className="border rounded-2xl p-4 bg-accent/5 border-accent/10">
+                       <Label className="text-[11px] font-black uppercase text-accent mb-2 block">Injury/Damage</Label>
+                       <div className="grid grid-cols-3 gap-2">
+                         <Input placeholder="Target" value={formData.injuryTarget} onChange={e => setFormData({...formData, injuryTarget: e.target.value})} />
+                         <Input placeholder="Aktual" value={formData.injuryAktual} onChange={e => setFormData({...formData, injuryAktual: e.target.value})} />
+                         <Input placeholder="Achieve" value={formData.injuryAchieve} onChange={e => setFormData({...formData, injuryAchieve: e.target.value})} />
+                       </div>
+                    </div>
                   </div>
                 </div>
 
@@ -440,8 +436,9 @@ export default function MasterDataPage() {
                   <h3 className="font-black text-green-700 flex items-center gap-2 text-base uppercase mb-4">
                     <ShieldCheck className="h-4 w-4" /> Leading Safety
                   </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                     {[
+                      { label: 'Yellow Card', fields: ['yellowCardTarget', 'yellowCardAktual', 'yellowCardAchieve'] },
                       { label: 'SAP', fields: ['sapTarget', 'sapAktual', 'sapAchieve'] },
                       { label: 'P5M', fields: ['p5mTarget', 'p5mAktual', 'p5mAchieve'] },
                       { label: 'Coaching', fields: ['coachingTarget', 'coachingAktual', 'coachingAchieve'] },
@@ -451,7 +448,7 @@ export default function MasterDataPage() {
                         <Label className="text-[11px] font-black uppercase text-green-800 mb-2 block">{sec.label}</Label>
                         <div className="space-y-2">
                           {sec.fields.map(f => (
-                            <Input key={f} placeholder={f} className="h-8 text-xs" value={(formData as any)[f] || ''} onChange={e => setFormData({...formData, [f]: e.target.value})} />
+                            <Input key={f} placeholder={f.includes('Target') ? 'Tgt' : f.includes('Aktual') ? 'Akt' : 'Ach'} className="h-8 text-xs" value={(formData as any)[f]} onChange={e => setFormData({...formData, [f]: e.target.value})} />
                           ))}
                         </div>
                       </div>
@@ -473,7 +470,7 @@ export default function MasterDataPage() {
                         <Label className="text-[11px] font-black uppercase text-blue-800 mb-2 block">{sec.label}</Label>
                         <div className="grid grid-cols-3 gap-2">
                           {sec.fields.map(f => (
-                            <Input key={f} placeholder={f} className="h-8 text-xs" value={(formData as any)[f] || ''} onChange={e => setFormData({...formData, [f]: e.target.value})} />
+                            <Input key={f} placeholder={f.includes('Target') ? 'Tgt' : f.includes('Aktual') ? 'Akt' : 'Ach'} className="h-8 text-xs" value={(formData as any)[f]} onChange={e => setFormData({...formData, [f]: e.target.value})} />
                           ))}
                         </div>
                       </div>
@@ -486,26 +483,20 @@ export default function MasterDataPage() {
                     <AlertTriangle className="h-4 w-4" /> Safety Concern
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 border rounded-2xl bg-red-50/20 border-red-100">
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Kejadian</Label><Input value={formData.catatanKejadian || ''} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Achieve</Label><Input value={formData.catatanAchieve || ''} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-bold">Keterangan</Label><Input value={formData.catatanKeterangan || ''} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] font-bold">Kejadian</Label><Input value={formData.catatanKejadian} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] font-bold">Achieve</Label><Input value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] font-bold">Keterangan</Label><Input value={formData.catatanKeterangan} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
                   </div>
                 </div>
 
                 <div className="md:col-span-12 pt-6 border-t mt-4 flex gap-4">
-                  <div className="flex-1 space-y-2">
-                    <Label className="text-xs font-bold">Bulan Pelaporan</Label>
-                    <Input placeholder="e.g. Januari" value={formData.bulan || ''} onChange={e => setFormData({...formData, bulan: e.target.value})} />
-                  </div>
-                  <div className="flex-1 space-y-2">
-                    <Label className="text-xs font-bold">Tahun Pelaporan</Label>
-                    <Input placeholder="2024" value={formData.tahun || ''} onChange={e => setFormData({...formData, tahun: e.target.value})} />
-                  </div>
+                  <div className="flex-1 space-y-2"><Label className="text-xs font-bold">Bulan Pelaporan</Label><Input placeholder="Januari" value={formData.bulan} onChange={e => setFormData({...formData, bulan: e.target.value})} /></div>
+                  <div className="flex-1 space-y-2"><Label className="text-xs font-bold">Tahun Pelaporan</Label><Input placeholder="2024" value={formData.tahun} onChange={e => setFormData({...formData, tahun: e.target.value})} /></div>
                 </div>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setIsAddOpen(false)}>Batal</Button>
-                <Button className="font-bold px-10" onClick={handleSave}>Simpan Data {activeTab}</Button>
+                <Button className="font-bold px-10" onClick={handleSave}>Simpan Data</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -514,38 +505,33 @@ export default function MasterDataPage() {
 
       <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as KategoriKaryawan)} className="w-full">
         <TabsList className="grid w-full grid-cols-3 h-14 bg-muted/50 p-1.5 rounded-2xl mb-6">
-          <TabsTrigger value="Staf" className="rounded-xl font-black uppercase text-xs tracking-widest flex items-center gap-2">
-            <Users className="h-4 w-4" /> Kategori Staf
-          </TabsTrigger>
-          <TabsTrigger value="Non Staf" className="rounded-xl font-black uppercase text-xs tracking-widest flex items-center gap-2">
-            <HardHat className="h-4 w-4" /> Kategori Non Staf
-          </TabsTrigger>
-          <TabsTrigger value="HSE Officer" className="rounded-xl font-black uppercase text-xs tracking-widest flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4" /> HSE Officer
-          </TabsTrigger>
+          <TabsTrigger value="Staf" className="rounded-xl font-black uppercase text-xs tracking-widest flex items-center gap-2"><Users className="h-4 w-4" /> Kategori Staf</TabsTrigger>
+          <TabsTrigger value="Non Staf" className="rounded-xl font-black uppercase text-xs tracking-widest flex items-center gap-2"><HardHat className="h-4 w-4" /> Kategori Non Staf</TabsTrigger>
+          <TabsTrigger value="HSE Officer" className="rounded-xl font-black uppercase text-xs tracking-widest flex items-center gap-2"><ShieldCheck className="h-4 w-4" /> HSE Officer</TabsTrigger>
         </TabsList>
 
         <TabsContent value={activeTab} className="bg-white rounded-2xl shadow-sm border overflow-hidden">
           <div className="overflow-x-auto relative scrollbar-thin scrollbar-thumb-muted-foreground/20 scrollbar-track-transparent">
-            <Table className="min-w-[3200px]">
+            <Table className="min-w-[4000px]">
               <TableHeader className="bg-muted/30">
                 <TableRow className="text-[10px] font-black uppercase border-b bg-muted/10">
-                  <TableHead className="w-[100px] border-r text-center">Aksi Utama</TableHead>
+                  <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95 backdrop-blur-sm">Aksi</TableHead>
                   <TableHead colSpan={4} className="text-center border-r text-primary">Info Karyawan</TableHead>
                   <TableHead colSpan={6} className="text-center border-r text-accent">Lagging Indicators</TableHead>
-                  <TableHead colSpan={12} className="text-center border-r text-green-700">Leading Safety</TableHead>
+                  <TableHead colSpan={15} className="text-center border-r text-green-700">Leading Safety</TableHead>
                   <TableHead colSpan={9} className="text-center border-r text-blue-700">Leading Health</TableHead>
-                  <TableHead colSpan={3} className="text-center border-r text-red-700">Concern</TableHead>
+                  <TableHead colSpan={3} className="text-center border-r text-red-700">Safety Concern</TableHead>
                   <TableHead colSpan={2} className="text-center text-indigo-700">Waktu</TableHead>
                 </TableRow>
                 <TableRow className="text-[9px] font-bold uppercase">
-                  <TableHead className="w-[100px] border-r text-center">Kontrol</TableHead>
+                  <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95 backdrop-blur-sm">Kontrol</TableHead>
                   <TableHead className="w-[100px]">NIK</TableHead>
                   <TableHead className="w-[200px]">Nama</TableHead>
-                  <TableHead className="w-[120px]">Dept</TableHead>
+                  <TableHead className="w-[120px]">Departemen</TableHead>
                   <TableHead className="w-[150px] border-r">Jabatan</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">Absen Sakit (T/A/%)</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">Injury/Damage (T/A/%)</TableHead>
+                  <TableHead colSpan={3} className="text-center border-r bg-green-50/50">Yellow Card</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">SAP</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">P5M</TableHead>
                   <TableHead colSpan={3} className="text-center border-r">Coaching</TableHead>
@@ -562,13 +548,13 @@ export default function MasterDataPage() {
               </TableHeader>
               <TableBody>
                 {isDataLoading ? (
-                  <TableRow><TableCell colSpan={42} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
+                  <TableRow><TableCell colSpan={45} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
                 ) : filteredData.length === 0 ? (
-                  <TableRow><TableCell colSpan={42} className="h-32 text-center text-muted-foreground italic">Belum ada data untuk kategori {activeTab}.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={45} className="h-32 text-center text-muted-foreground italic">Belum ada data untuk kategori {activeTab}.</TableCell></TableRow>
                 ) : (
                   filteredData.map((item) => (
                     <TableRow key={item.id} className="text-[11px] group hover:bg-muted/10 transition-colors">
-                      <TableCell className="border-r text-center bg-muted/5 group-hover:bg-muted/20 sticky left-0 z-10 transition-colors">
+                      <TableCell className="border-r text-center bg-muted/5 group-hover:bg-muted/20 sticky left-0 z-10 transition-colors backdrop-blur-sm">
                         <div className="flex justify-center gap-1">
                           <Button variant="ghost" size="icon" className="h-7 w-7 hover:bg-white" onClick={() => { setSelectedReport(item); setIsReportOpen(true); }}><FileText className="h-4 w-4" /></Button>
                           <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600 hover:bg-white" onClick={() => { setFormData(item); setIsAddOpen(true); }}><Edit2 className="h-4 w-4" /></Button>
@@ -581,6 +567,7 @@ export default function MasterDataPage() {
                       <TableCell className="border-r italic">{item.jabatan}</TableCell>
                       <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center border-r font-black text-blue-600">{item.absenAchieve}</TableCell>
                       <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center border-r font-black text-red-600">{item.injuryAchieve}</TableCell>
+                      <TableCell className="text-center bg-green-50/20">{item.yellowCardTarget}</TableCell><TableCell className="text-center bg-green-50/20">{item.yellowCardAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700 bg-green-50/20">{item.yellowCardAchieve}</TableCell>
                       <TableCell className="text-center">{item.sapTarget}</TableCell><TableCell className="text-center">{item.sapAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.sapAchieve}</TableCell>
                       <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.p5mAchieve}</TableCell>
                       <TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center border-r font-black text-green-700">{item.coachingAchieve}</TableCell>
@@ -649,7 +636,7 @@ export default function MasterDataPage() {
                   <h3 className="text-[10px] font-black uppercase text-accent mb-2 tracking-widest flex items-center gap-1.5"><Target className="w-3 h-3" /> Lagging Indicators</h3>
                   <div className="border rounded-xl overflow-hidden shadow-sm">
                     <Table className="text-[10px]">
-                      <TableHeader className="bg-accent/5"><TableRow className="h-8"><TableHead className="py-0 h-8">Kategori</TableHead><TableHead className="text-center py-0 h-8">Target</TableHead><TableHead className="text-center py-0 h-8">Aktual</TableHead><TableHead className="text-center py-0 h-8 bg-accent/10">Ach</TableHead></TableRow></TableHeader>
+                      <TableHeader className="bg-accent/5"><TableRow className="h-8"><TableHead className="py-0 h-8">Kategori</TableHead><TableHead className="text-center py-0 h-8">Tgt</TableHead><TableHead className="text-center py-0 h-8">Akt</TableHead><TableHead className="text-center py-0 h-8 bg-accent/10">Ach</TableHead></TableRow></TableHeader>
                       <TableBody className="font-bold">
                         <TableRow className="h-8"><TableCell className="py-0 h-8">Absensi Sakit</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.absenTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.absenAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-accent/5 text-blue-600">{selectedReport?.absenAchieve}</TableCell></TableRow>
                         <TableRow className="h-8"><TableCell className="py-0 h-8">Injury/Damage</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.injuryTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.injuryAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-accent/5 text-red-600">{selectedReport?.injuryAchieve}</TableCell></TableRow>
@@ -661,12 +648,11 @@ export default function MasterDataPage() {
                   <h3 className="text-[10px] font-black uppercase text-green-700 mb-2 tracking-widest flex items-center gap-1.5"><TrendingUp className="w-3 h-3" /> Leading Safety</h3>
                   <div className="border rounded-xl overflow-hidden shadow-sm">
                     <Table className="text-[10px]">
-                      <TableHeader className="bg-green-50"><TableRow className="h-8"><TableHead className="py-0 h-8">Aktivitas</TableHead><TableHead className="text-center py-0 h-8">Target</TableHead><TableHead className="text-center py-0 h-8">Aktual</TableHead><TableHead className="text-center py-0 h-8 bg-green-100/50">Ach</TableHead></TableRow></TableHeader>
+                      <TableHeader className="bg-green-50"><TableRow className="h-8"><TableHead className="py-0 h-8">Aktivitas</TableHead><TableHead className="text-center py-0 h-8">Tgt</TableHead><TableHead className="text-center py-0 h-8">Akt</TableHead><TableHead className="text-center py-0 h-8 bg-green-100/50">Ach</TableHead></TableRow></TableHeader>
                       <TableBody className="font-bold">
+                        <TableRow className="h-8"><TableCell className="py-0 h-8">Yellow Card</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
                         <TableRow className="h-8"><TableCell className="py-0 h-8">SAP</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.sapAchieve}</TableCell></TableRow>
                         <TableRow className="h-8"><TableCell className="py-0 h-8">P5M</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="py-0 h-8">Coaching Anak Asuh</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.coachingAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="py-0 h-8">Pelanggaran</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="text-center py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className="text-center py-0 h-8 bg-green-50 text-green-700">{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
                       </TableBody>
                     </Table>
                   </div>
