@@ -21,7 +21,8 @@ import {
   UserCheck,
   Mail,
   ExternalLink,
-  AlertCircle
+  AlertCircle,
+  Info
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -54,6 +55,7 @@ export default function SettingsPage() {
 
   const [localCompanyName, setLocalCompanyName] = useState('');
   const [localLogoUrl, setLocalLogoUrl] = useState('');
+  const [testLogoError, setTestLogoError] = useState(false);
   
   // State untuk penautan NIK
   const [selectedUserForNik, setSelectedUserForNik] = useState('');
@@ -150,20 +152,13 @@ export default function SettingsPage() {
                   {/* Preview Section */}
                   <div className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed bg-muted/20">
                     <div className="w-32 h-32 bg-white rounded-xl border-2 flex items-center justify-center overflow-hidden mb-4 shadow-sm">
-                      {logoUrl ? (
+                      {logoUrl && !testLogoError ? (
                         <img 
                           src={logoUrl} 
                           alt="Preview" 
                           className="w-full h-full object-cover" 
                           crossOrigin="anonymous"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src = 'https://picsum.photos/seed/error/200/200';
-                            toast({
-                              title: "Link Gambar Bermasalah",
-                              description: "Gagal memuat logo. Pastikan link adalah link gambar langsung (Direct Link).",
-                              variant: "destructive"
-                            });
-                          }}
+                          onError={() => setTestLogoError(true)}
                         />
                       ) : (
                         <ImageIcon className="text-muted-foreground h-12 w-12" />
@@ -176,27 +171,35 @@ export default function SettingsPage() {
                   <div className="p-6 rounded-2xl border bg-muted/10 space-y-6 flex flex-col justify-center">
                     <div className="space-y-3">
                       <Label className="text-xs font-black uppercase flex items-center gap-2 text-primary">
-                        <LinkIcon className="h-4 w-4" /> Link Gambar (URL) Logo
+                        <LinkIcon className="h-4 w-4" /> Link Gambar (Direct Link)
                       </Label>
                       <Input 
                         placeholder="https://example.com/logo.png" 
                         value={localLogoUrl || settingsData?.companyLogoUrl || ''} 
-                        onChange={(e) => setLocalLogoUrl(e.target.value)}
+                        onChange={(e) => {
+                          setLocalLogoUrl(e.target.value);
+                          setTestLogoError(false);
+                        }}
                         className="rounded-xl h-12 font-medium"
                       />
-                      <div className="bg-white/80 p-4 rounded-xl border space-y-2">
+                      <div className="bg-white/80 p-4 rounded-xl border space-y-3">
                         <p className="text-[10px] text-blue-800 font-black uppercase flex items-center gap-1.5">
-                          <AlertCircle className="w-3 h-3" /> Tips Google Drive
+                          <Info className="w-3 h-3" /> Penting: Gunakan Direct Link
                         </p>
-                        <p className="text-[10px] text-muted-foreground font-medium leading-relaxed">
-                          Jika menggunakan Google Drive, ubah link <span className="font-bold">/view?usp=sharing</span> menjadi format: <br/>
-                          <code className="bg-blue-50 px-1 py-0.5 rounded text-blue-700">https://drive.google.com/uc?export=view&id=KODE_FILE_ANDA</code>
-                        </p>
+                        <div className="space-y-2">
+                          <p className="text-[10px] text-muted-foreground font-medium leading-relaxed">
+                            <span className="font-bold text-gray-800">ImgBB:</span> Pilih "Direct Links" di menu dropdown setelah upload. Link harus berakhir dengan <span className="text-blue-600">.png</span> atau <span className="text-blue-600">.jpg</span>.
+                          </p>
+                          <p className="text-[10px] text-muted-foreground font-medium leading-relaxed">
+                            <span className="font-bold text-gray-800">Google Drive:</span> Link <span className="italic">/view</span> tidak akan muncul. Gunakan format: <br/>
+                            <code className="bg-blue-50 px-1 py-0.5 rounded text-blue-700">https://drive.google.com/uc?export=view&id=ID_FILE</code>
+                          </p>
+                        </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-3 bg-white/80 p-3 rounded-xl border text-[11px] font-bold text-blue-700">
                       <ExternalLink className="h-4 w-4" />
-                      <span>Gunakan link langsung (.png, .jpg, atau .svg)</span>
+                      <span>Pastikan link bisa dibuka langsung di browser</span>
                     </div>
                   </div>
                 </div>

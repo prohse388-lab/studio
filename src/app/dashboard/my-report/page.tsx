@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { doc, collection, query, where } from 'firebase/firestore';
 import { 
   ShieldCheck, 
@@ -46,6 +46,7 @@ export default function MyReportPage() {
   const reportRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState<string>('');
+  const [logoError, setLogoError] = useState(false);
 
   const userRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -77,6 +78,11 @@ export default function MyReportPage() {
   const settingsRef = useMemoFirebase(() => doc(db, 'company_profile', 'profile'), [db]);
   const { data: settingsData } = useDoc(settingsRef);
 
+  // Reset logo error when settings change
+  useEffect(() => {
+    setLogoError(false);
+  }, [settingsData?.companyLogoUrl]);
+
   const handleDownloadPDF = async () => {
     if (!reportRef.current || !selectedReport) return;
     setIsDownloading(true);
@@ -84,7 +90,12 @@ export default function MyReportPage() {
       const html2canvas = (await import('html2canvas')).default;
       const { jsPDF } = await import('jspdf');
       const element = reportRef.current;
-      const canvas = await html2canvas(element, { scale: 2, useCORS: true });
+      const canvas = await html2canvas(element, { 
+        scale: 2, 
+        useCORS: true,
+        logging: false,
+        allowTaint: true
+      });
       const imgData = canvas.toDataURL('image/png');
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -181,8 +192,14 @@ export default function MyReportPage() {
           <div className="flex items-start justify-between border-b-4 border-primary pb-3 mb-4">
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg overflow-hidden shrink-0">
-                {settingsData?.companyLogoUrl ? (
-                  <img src={settingsData.companyLogoUrl} alt="Logo" className="w-full h-full object-cover" />
+                {settingsData?.companyLogoUrl && !logoError ? (
+                  <img 
+                    src={settingsData.companyLogoUrl} 
+                    alt="Logo" 
+                    className="w-full h-full object-cover" 
+                    crossOrigin="anonymous"
+                    onError={() => setLogoError(true)}
+                  />
                 ) : (
                   <ShieldCheck className="w-10 h-10" />
                 )}

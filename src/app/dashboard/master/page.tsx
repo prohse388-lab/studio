@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { 
   collection, 
   query,
@@ -196,6 +196,7 @@ export default function MasterDataPage() {
   const [isImporting, setIsImporting] = useState(false);
   const [selectedReport, setSelectedReport] = useState<EmployeeSafety | null>(null);
   const [activeTab, setActiveTab] = useState<KategoriKaryawan>('Staf');
+  const [logoError, setLogoError] = useState(false);
   
   const [formData, setFormData] = useState<EmployeeSafety>({
     nik: '', nama: '', dept: '', jabatan: '', kategori: 'Staf',
@@ -228,6 +229,11 @@ export default function MasterDataPage() {
     return doc(db, 'company_profile', 'profile');
   }, [db]);
   const { data: settingsData } = useDoc(settingsRef);
+
+  // Reset logo error when settings change
+  useEffect(() => {
+    setLogoError(false);
+  }, [settingsData?.companyLogoUrl]);
 
   const handleSave = () => {
     const dataToSave = { ...formData, kategori: activeTab };
@@ -305,7 +311,12 @@ export default function MasterDataPage() {
     try {
       const html2canvas = (await import('html2canvas')).default;
       const { jsPDF } = await import('jspdf');
-      const canvas = await html2canvas(reportRef.current, { scale: 2, useCORS: true });
+      const canvas = await html2canvas(reportRef.current, { 
+        scale: 2, 
+        useCORS: true,
+        logging: false,
+        allowTaint: true
+      });
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, pdf.internal.pageSize.getWidth(), pdf.internal.pageSize.getHeight());
       pdf.save(`Rapor_HSE_${selectedReport.nik}.pdf`);
@@ -871,12 +882,13 @@ export default function MasterDataPage() {
               <div className="flex items-start justify-between border-b-4 border-primary pb-3 mb-4">
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg shrink-0 overflow-hidden">
-                    {settingsData?.companyLogoUrl ? (
+                    {settingsData?.companyLogoUrl && !logoError ? (
                       <img 
                         src={settingsData.companyLogoUrl} 
                         alt="Logo" 
                         className="w-full h-full object-cover" 
                         crossOrigin="anonymous"
+                        onError={() => setLogoError(true)}
                       />
                     ) : (
                       <ShieldCheck className="w-10 h-10" />
