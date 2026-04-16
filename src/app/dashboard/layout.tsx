@@ -13,7 +13,8 @@ import {
   Menu,
   X,
   FileUser,
-  UserCircle
+  UserCircle,
+  Clock
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -37,6 +38,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { data: adminData, isLoading: isAdminLoading } = useDoc(adminRef);
   const isAdmin = !!adminData;
 
+  // Cek Data User (untuk NIK)
+  const userRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user]);
+  const { data: userData, isLoading: isUserDataLoading } = useDoc(userRef);
+
   // Efek untuk menangani pengalihan jika pengguna tidak terautentikasi
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -45,9 +53,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [user, isUserLoading, router]);
 
   const settingsRef = useMemoFirebase(() => {
-    if (!user) return null;
     return doc(db, 'company_profile', 'profile');
-  }, [db, user]);
+  }, [db]);
   const { data: settingsData } = useDoc(settingsRef);
   
   const settings = settingsData || { companyName: 'HSE Guardian', companyLogoUrl: '' };
@@ -57,21 +64,32 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setLogoError(false);
   }, [settings.companyLogoUrl]);
 
-  // Menu berdasarkan peran
-  const adminNavItems = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'Data Master', href: '/dashboard/master', icon: Database },
-    { label: 'Pengaturan', href: '/dashboard/settings', icon: Settings },
-  ];
+  // Menu navigasi
+  const getNavItems = () => {
+    if (isAdmin) {
+      return [
+        { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+        { label: 'Data Master', href: '/dashboard/master', icon: Database },
+        { label: 'Pengaturan', href: '/dashboard/settings', icon: Settings },
+      ];
+    }
+    
+    // Jika belum ada NIK, tampilkan Ruang Tunggu
+    if (!userData?.nik) {
+      return [
+        { label: 'Ruang Tunggu', href: '/dashboard', icon: Clock },
+      ];
+    }
 
-  const employeeNavItems = [
-    { label: 'Statistik Performa', href: '/dashboard/profile', icon: UserCircle },
-    { label: 'Rapor Saya', href: '/dashboard/my-report', icon: FileUser },
-  ];
+    return [
+      { label: 'Statistik Performa', href: '/dashboard/profile', icon: UserCircle },
+      { label: 'Rapor Saya', href: '/dashboard/my-report', icon: FileUser },
+    ];
+  };
 
-  const navItems = isAdmin ? adminNavItems : employeeNavItems;
+  const navItems = getNavItems();
 
-  if (isUserLoading || isAdminLoading || !user) {
+  if (isUserLoading || isAdminLoading || isUserDataLoading || !user) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-background">
         <div className="animate-pulse flex flex-col items-center gap-4">
@@ -128,7 +146,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="mb-4 px-2">
             <div className="bg-primary/10 rounded-lg p-3 border border-primary/20">
               <p className="text-[10px] uppercase font-bold text-primary/70 tracking-wider">Akses Sebagai</p>
-              <p className="text-sm font-black text-primary">{isAdmin ? 'ADMINISTRATOR' : 'KARYAWAN'}</p>
+              <p className="text-sm font-black text-primary">
+                {isAdmin ? 'ADMINISTRATOR' : !userData?.nik ? 'CALON KARYAWAN' : 'KARYAWAN'}
+              </p>
             </div>
           </div>
           <Button 

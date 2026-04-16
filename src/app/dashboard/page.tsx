@@ -13,7 +13,9 @@ import {
   Loader2,
   CheckCircle,
   FileUser,
-  ExternalLink
+  ExternalLink,
+  Clock,
+  UserPlus
 } from 'lucide-react';
 import { 
   LineChart, 
@@ -51,7 +53,6 @@ const deptData = [
   { name: 'Admin', value: 2 },
 ];
 
-// Daftar email yang diizinkan menjadi admin pertama
 const ALLOWED_ADMINS = ['abxcreator@gmail.com', 'prohse388@gmail.com'];
 
 export default function DashboardPage() {
@@ -63,7 +64,6 @@ export default function DashboardPage() {
 
   const isBootstrapEligible = user?.email && ALLOWED_ADMINS.includes(user.email);
 
-  // Cek apakah user adalah Admin
   const adminRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(db, 'roles_admin', user.uid);
@@ -72,12 +72,11 @@ export default function DashboardPage() {
   const { data: adminData, isLoading: isAdminLoading } = useDoc(adminRef);
   const isAdmin = !!adminData;
 
-  // Data User untuk Karyawan (cek NIK)
   const userRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(db, 'users', user.uid);
   }, [db, user]);
-  const { data: userData } = useDoc(userRef);
+  const { data: userData, isLoading: isUserDataLoading } = useDoc(userRef);
 
   const handleBecomeAdmin = () => {
     if (!user || !isBootstrapEligible) return;
@@ -90,23 +89,20 @@ export default function DashboardPage() {
       createdAt: new Date().toISOString()
     }, { merge: true });
 
-    toast({
-      title: "Akses Admin Aktif",
-      description: "Selamat! Anda sekarang memiliki akses Administrator.",
-    });
+    toast({ title: "Akses Admin Aktif", description: "Selamat! Anda sekarang memiliki akses Administrator." });
     setIsActivating(false);
   };
 
-  if (isAdminLoading) {
+  if (isAdminLoading || isUserDataLoading) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-sm text-muted-foreground italic">Memuat statistik data...</p>
+        <p className="text-sm text-muted-foreground italic">Memproses akses...</p>
       </div>
     );
   }
 
-  // Jika bukan admin, tampilkan tampilan selamat datang karyawan atau tombol aktivasi bagi email khusus
+  // Jika bukan admin
   if (!isAdmin) {
     if (isBootstrapEligible) {
       return (
@@ -116,69 +112,130 @@ export default function DashboardPage() {
           </div>
           <h1 className="text-3xl font-black font-headline text-gray-900 mb-2 uppercase tracking-tight">Setup Admin Master</h1>
           <p className="text-muted-foreground mb-8 leading-relaxed">
-            Halo <span className="font-bold text-primary">{user?.displayName || 'User'}</span>. Akun Anda terdeteksi sebagai Master Administrator. Silakan aktifkan akses Anda untuk mulai mengelola sistem.
+            Halo <span className="font-bold text-primary">{user?.displayName || 'User'}</span>. Akun Anda terdeteksi sebagai Master Administrator.
           </p>
-          <Button 
-            size="lg" 
-            className="rounded-2xl h-14 px-10 text-lg font-black shadow-xl shadow-primary/30 animate-bounce hover:animate-none"
-            onClick={handleBecomeAdmin}
-            disabled={isActivating}
-          >
+          <Button size="lg" className="rounded-2xl h-14 px-10 text-lg font-black shadow-xl" onClick={handleBecomeAdmin} disabled={isActivating}>
             {isActivating ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <ShieldCheck className="mr-2 h-5 w-5" />}
-            {isActivating ? "MENGAKTIFKAN..." : "AKTIFKAN AKSES ADMINISTRATOR"}
+            AKTIFKAN AKSES ADMINISTRATOR
           </Button>
         </div>
       );
     }
 
+    // RUANG TUNGGU untuk Karyawan tanpa NIK
+    if (!userData?.nik) {
+      return (
+        <div className="space-y-8 animate-in fade-in duration-500">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-black font-headline text-gray-900 uppercase tracking-tight">Ruang Tunggu Verifikasi</h1>
+              <p className="text-muted-foreground italic font-medium">Langkah terakhir sebelum Anda dapat mengakses rapor HSE.</p>
+            </div>
+            <div className="bg-yellow-50 text-yellow-700 px-4 py-2 rounded-full border border-yellow-100 flex items-center gap-2">
+              <Clock className="h-4 w-4" />
+              <span className="text-xs font-bold uppercase tracking-wider">Status: Menunggu Admin</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <Card className="border-none shadow-xl rounded-3xl overflow-hidden bg-white">
+              <CardContent className="p-10 space-y-8">
+                <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center">
+                  <UserPlus className="h-8 w-8 text-blue-600" />
+                </div>
+                <div className="space-y-4">
+                  <h2 className="text-2xl font-black text-gray-900 uppercase">Menunggu Tautan NIK</h2>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Sistem mendeteksi email Anda belum tertaut dengan NIK Karyawan di Data Master. Admin HSE perlu memverifikasi identitas Anda untuk menampilkan laporan yang sesuai.
+                  </p>
+                  <div className="p-4 bg-muted/50 rounded-xl border-l-4 border-primary">
+                    <p className="text-xs font-bold uppercase text-muted-foreground">ID Pendaftaran Anda:</p>
+                    <p className="font-mono text-sm font-black text-primary">{user?.uid}</p>
+                  </div>
+                </div>
+                <div className="pt-4 border-t">
+                  <p className="text-xs text-muted-foreground italic">Tip: Silakan informasikan email Anda kepada Administrator HSE untuk mempercepat proses verifikasi.</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="space-y-6">
+              <Card className="border-none shadow-md rounded-2xl bg-gradient-to-br from-primary to-primary/80 text-white">
+                <CardContent className="p-8 space-y-4">
+                  <ShieldCheck className="h-10 w-10 opacity-50" />
+                  <h3 className="text-xl font-black uppercase">Apa yang Bisa Dilakukan?</h3>
+                  <p className="text-white/80 text-sm leading-relaxed">
+                    Setelah Admin menautkan NIK Anda, halaman ini akan otomatis berubah menjadi dashboard performa pribadi. Anda akan dapat melihat statistik tahunan dan mengunduh rapor bulanan.
+                  </p>
+                </CardContent>
+              </Card>
+              
+              <Card className="border-none shadow-md rounded-2xl bg-green-50">
+                <CardContent className="p-8 flex items-center gap-6">
+                  <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center shrink-0">
+                    <CheckCircle className="h-6 w-6 text-green-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-black text-green-900 uppercase text-sm">Akun Terdaftar</h4>
+                    <p className="text-xs text-green-700">Email Anda ({user?.email}) telah sukses masuk ke basis data sistem.</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Dashboard Karyawan (Verified)
     return (
-      <div className="space-y-8">
+      <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-black font-headline text-gray-900 uppercase tracking-tight">Selamat Datang, {user?.displayName || 'Karyawan'}</h1>
-            <p className="text-muted-foreground italic">Pusat informasi kesehatan dan keselamatan kerja mandiri.</p>
+            <p className="text-muted-foreground italic">Akses dashboard performa HSE pribadi Anda.</p>
           </div>
-          <Button variant="outline" className="rounded-xl font-bold" onClick={() => router.push('/dashboard/my-report')}>
+          <Button className="rounded-xl font-bold" onClick={() => router.push('/dashboard/my-report')}>
             <FileUser className="w-4 h-4 mr-2" /> Lihat Rapor Saya
           </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
+          <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
             <CardHeader className="bg-primary/5 border-b">
-              <CardTitle className="text-lg font-black uppercase tracking-tight">Status Tautan Akun</CardTitle>
+              <CardTitle className="text-lg font-black uppercase tracking-tight">Informasi Akun</CardTitle>
             </CardHeader>
             <CardContent className="pt-6 space-y-4">
               <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border">
                 <div className="flex items-center gap-3">
-                  <div className={userData?.nik ? "bg-green-100 p-2 rounded-lg" : "bg-red-100 p-2 rounded-lg"}>
-                    {userData?.nik ? <CheckCircle className="w-5 h-5 text-green-600" /> : <ShieldAlert className="w-5 h-5 text-red-600" />}
+                  <div className="bg-green-100 p-2 rounded-lg">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase text-muted-foreground">NIK Terdaftar</p>
-                    <p className="font-black text-primary">{userData?.nik || 'Belum Ditautkan'}</p>
+                    <p className="text-xs font-bold uppercase text-muted-foreground">NIK Terverifikasi</p>
+                    <p className="font-black text-primary">{userData.nik}</p>
                   </div>
                 </div>
-                {!userData?.nik && <span className="text-[10px] bg-red-50 text-red-600 px-2 py-1 rounded-full font-bold">Butuh Admin</span>}
+                <Badge className="bg-green-600 text-white font-bold uppercase text-[9px]">Active</Badge>
               </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Jika NIK belum muncul, silakan hubungi tim HSE di departemen Anda untuk menautkan email Anda ke data master karyawan agar rapor dapat ditampilkan.
+              <p className="text-xs text-muted-foreground leading-relaxed italic">
+                Data performa Anda sekarang disinkronkan secara real-time dengan Data Master HSE.
               </p>
             </CardContent>
           </Card>
 
           <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-gradient-to-br from-primary to-primary/80 text-white">
             <CardContent className="p-8 flex flex-col h-full justify-between">
-              <div className="space-y-2">
-                <ShieldCheck className="w-10 h-10 mb-4" />
-                <h3 className="text-xl font-black uppercase">Budaya K3 Dimulai Dari Anda</h3>
+              <div className="space-y-4">
+                <ShieldCheck className="w-10 h-10 mb-2 opacity-50" />
+                <h3 className="text-xl font-black uppercase">Budaya K3 Digital</h3>
                 <p className="text-white/80 text-sm leading-relaxed font-medium">
-                  Selalu patuhi prosedur kerja aman (SOP) dan gunakan APD lengkap di area kerja. Keselamatan Anda adalah prioritas utama kami.
+                  Gunakan portal ini untuk memantau pencapaian KPI keselamatan dan kesehatan Anda setiap bulannya.
                 </p>
               </div>
               <div className="mt-6">
-                <Button variant="secondary" className="w-full font-bold rounded-xl" onClick={() => router.push('/dashboard/my-report')}>
-                  Buka Portal Rapor <ExternalLink className="w-4 h-4 ml-2" />
+                <Button variant="secondary" className="w-full font-bold rounded-xl" onClick={() => router.push('/dashboard/profile')}>
+                  Statistik Performa <ExternalLink className="w-4 h-4 ml-2" />
                 </Button>
               </div>
             </CardContent>
@@ -188,157 +245,33 @@ export default function DashboardPage() {
     );
   }
 
-  // Tampilan Dashboard untuk Admin
+  // Dashboard Admin
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex items-center justify-between mb-2">
         <div>
           <h1 className="text-2xl font-black uppercase tracking-tight font-headline flex items-center gap-2">
             <TrendingUp className="text-primary h-7 w-7" /> Statistik Keselamatan Kerja
           </h1>
-          <p className="text-muted-foreground italic">Ringkasan performa K3 seluruh departemen periode berjalan.</p>
-        </div>
-        <div className="hidden md:flex items-center gap-2 bg-green-50 text-green-700 px-4 py-2 rounded-full border border-green-100">
-          <CheckCircle className="h-4 w-4" />
-          <span className="text-xs font-bold uppercase tracking-wider">Sistem Online & Terpantau</span>
+          <p className="text-muted-foreground italic">Ringkasan performa K3 seluruh departemen.</p>
         </div>
       </div>
 
-      {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="hover:shadow-md transition-shadow border-none shadow-sm">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Total Karyawan</p>
-                <h3 className="text-3xl font-bold">124</h3>
-                <div className="flex items-center text-xs text-green-600 font-semibold bg-green-50 px-2 py-0.5 rounded-full w-fit">
-                  <ArrowUpRight className="h-3 w-3 mr-1" /> +4.2%
-                </div>
-              </div>
-              <div className="bg-primary/10 p-3 rounded-xl">
-                <Users className="h-6 w-6 text-primary" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-md transition-shadow border-none shadow-sm">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Leading Health</p>
-                <h3 className="text-3xl font-bold text-primary">88%</h3>
-                <div className="text-xs text-muted-foreground font-medium italic">Target 90%</div>
-              </div>
-              <div className="bg-blue-100 p-3 rounded-xl">
-                <Activity className="h-6 w-6 text-blue-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-md transition-shadow border-none shadow-sm">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Safety Concerns</p>
-                <h3 className="text-3xl font-bold text-accent">12</h3>
-                <div className="text-xs text-accent/80 font-black uppercase tracking-tighter">Butuh Tindakan Segera</div>
-              </div>
-              <div className="bg-accent/10 p-3 rounded-xl">
-                <AlertTriangle className="h-6 w-6 text-accent" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-md transition-shadow border-none shadow-sm">
-          <CardContent className="p-6">
-            <div className="flex justify-between items-start">
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Lagging Indicator</p>
-                <h3 className="text-3xl font-bold text-green-600">0</h3>
-                <div className="text-xs text-green-600 font-black uppercase tracking-tighter">Zero Accident Achieved</div>
-              </div>
-              <div className="bg-green-100 p-3 rounded-xl">
-                <ShieldCheck className="h-6 w-6 text-green-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <Card className="border-none shadow-sm rounded-2xl bg-white"><CardContent className="p-6"><div className="flex justify-between items-start"><div className="space-y-2"><p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Karyawan</p><h3 className="text-3xl font-bold">124</h3></div><div className="bg-primary/10 p-3 rounded-xl"><Users className="h-6 w-6 text-primary" /></div></div></CardContent></Card>
+        <Card className="border-none shadow-sm rounded-2xl bg-white"><CardContent className="p-6"><div className="flex justify-between items-start"><div className="space-y-2"><p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Health Index</p><h3 className="text-3xl font-bold text-primary">88%</h3></div><div className="bg-blue-100 p-3 rounded-xl"><Activity className="h-6 w-6 text-blue-600" /></div></div></CardContent></Card>
+        <Card className="border-none shadow-sm rounded-2xl bg-white"><CardContent className="p-6"><div className="flex justify-between items-start"><div className="space-y-2"><p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Concerns</p><h3 className="text-3xl font-bold text-accent">12</h3></div><div className="bg-accent/10 p-3 rounded-xl"><AlertTriangle className="h-6 w-6 text-accent" /></div></div></CardContent></Card>
+        <Card className="border-none shadow-sm rounded-2xl bg-white"><CardContent className="p-6"><div className="flex justify-between items-start"><div className="space-y-2"><p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Accidents</p><h3 className="text-3xl font-bold text-green-600">0</h3></div><div className="bg-green-100 p-3 rounded-xl"><ShieldCheck className="h-6 w-6 text-green-600" /></div></div></CardContent></Card>
       </div>
 
-      {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="border-none shadow-sm overflow-hidden rounded-2xl">
-          <CardHeader className="bg-muted/30 border-b">
-            <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center">
-              <TrendingUp className="h-5 w-5 mr-2 text-primary" />
-              Tren Leading Indicator 2024
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={leadingData}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 12, fontWeight: 'bold'}} />
-                  <YAxis axisLine={false} tickLine={false} tick={{fontSize: 12}} />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                  />
-                  <Legend verticalAlign="top" height={36} wrapperStyle={{paddingBottom: '20px', fontWeight: 'bold'}} />
-                  <Line 
-                    type="monotone" 
-                    dataKey="safety" 
-                    stroke="#2273C3" 
-                    strokeWidth={4} 
-                    dot={{ r: 6, fill: '#2273C3', strokeWidth: 2, stroke: '#fff' }} 
-                    activeDot={{ r: 8 }}
-                    name="Safety Index"
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="health" 
-                    stroke="#10b981" 
-                    strokeWidth={4} 
-                    dot={{ r: 6, fill: '#10b981', strokeWidth: 2, stroke: '#fff' }} 
-                    name="Health Index"
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
+        <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
+          <CardHeader className="bg-muted/30 border-b"><CardTitle className="text-lg font-black uppercase tracking-tight">Tren Leading Indicator 2024</CardTitle></CardHeader>
+          <CardContent className="pt-6"><div className="h-[300px] w-full"><ResponsiveContainer width="100%" height="100%"><LineChart data={leadingData}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" /><XAxis dataKey="name" axisLine={false} tickLine={false} /><YAxis axisLine={false} tickLine={false} /><Tooltip contentStyle={{ borderRadius: '16px', border: 'none' }} /><Legend verticalAlign="top" /><Line type="monotone" dataKey="safety" stroke="#2273C3" strokeWidth={4} /><Line type="monotone" dataKey="health" stroke="#10b981" strokeWidth={4} /></LineChart></ResponsiveContainer></div></CardContent>
         </Card>
-
-        <Card className="border-none shadow-sm overflow-hidden rounded-2xl">
-          <CardHeader className="bg-muted/30 border-b">
-            <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center">
-              <AlertTriangle className="h-5 w-5 mr-2 text-accent" />
-              Safety Concerns per Departement
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={deptData}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 11, fontWeight: 'bold'}} />
-                  <YAxis axisLine={false} tickLine={false} tick={{fontSize: 12}} />
-                  <Tooltip 
-                    cursor={{ fill: 'transparent' }}
-                    contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                  />
-                  <Bar dataKey="value" name="Total Concerns" radius={[8, 8, 0, 0]} barSize={40}>
-                    {deptData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={index === 0 ? '#E6801A' : '#2273C3'} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
+        <Card className="border-none shadow-sm rounded-2xl overflow-hidden bg-white">
+          <CardHeader className="bg-muted/30 border-b"><CardTitle className="text-lg font-black uppercase tracking-tight text-accent">Concerns per Departement</CardTitle></CardHeader>
+          <CardContent className="pt-6"><div className="h-[300px] w-full"><ResponsiveContainer width="100%" height="100%"><BarChart data={deptData}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" /><XAxis dataKey="name" axisLine={false} tickLine={false} /><YAxis axisLine={false} tickLine={false} /><Tooltip cursor={{ fill: 'transparent' }} /><Bar dataKey="value" name="Total Concerns" radius={[8, 8, 0, 0]} barSize={40}>{deptData.map((e, i) => (<Cell key={`cell-${i}`} fill={i === 0 ? '#E6801A' : '#2273C3'} />))}</Bar></BarChart></ResponsiveContainer></div></CardContent>
         </Card>
       </div>
     </div>

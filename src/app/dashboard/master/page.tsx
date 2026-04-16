@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useMemo, useEffect } from 'react';
@@ -46,19 +45,13 @@ import {
   User,
   Activity,
   AlertTriangle,
-  Target,
-  TrendingUp,
   FileUp,
   FileSpreadsheet,
-  Scale,
-  Dumbbell,
-  Cigarette,
   HeartPulse,
   Users,
   HardHat,
   Database,
-  Lightbulb,
-  Briefcase
+  Lightbulb
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -81,14 +74,12 @@ interface EmployeeSafety {
   dept: string;
   jabatan: string;
   kategori: KategoriKaryawan;
-  // Lagging
   absenTarget: string;
   absenAktual: string;
   absenAchieve: string;
   injuryTarget: string;
   injuryAktual: string;
   injuryAchieve: string;
-  // Leading Safety (Shared/Custom)
   yellowCardTarget: string;
   yellowCardAktual: string;
   yellowCardAchieve: string;
@@ -104,7 +95,6 @@ interface EmployeeSafety {
   pelanggaranTarget: string;
   pelanggaranAktual: string;
   pelanggaranAchieve: string;
-  // HSE Officer Specific
   pk2bTarget: string;
   pk2bAktual: string;
   pk2bAchieve: string;
@@ -114,7 +104,6 @@ interface EmployeeSafety {
   rccsTarget: string;
   rccsAktual: string;
   rccsAchieve: string;
-  // Leading Health
   bmiTarget: string;
   bmiAktual: string;
   bmiAchieve: string;
@@ -124,11 +113,9 @@ interface EmployeeSafety {
   smokeTarget: string;
   smokeAktual: string;
   smokeAchieve: string;
-  // Concern
   catatanKejadian: string;
   catatanAchieve: string;
   catatanKeterangan: string;
-  // Dev
   devPelatihan: string;
   devCoaching: string;
   bulan: string;
@@ -221,9 +208,8 @@ export default function MasterDataPage() {
   });
 
   const employeesQuery = useMemoFirebase(() => {
-    if (!user) return null;
     return query(collection(db, 'employees'), orderBy('nik', 'asc'));
-  }, [db, user]);
+  }, [db]);
 
   const { data: employeesData, isLoading: isDataLoading } = useCollection<EmployeeSafety>(employeesQuery);
 
@@ -259,7 +245,7 @@ export default function MasterDataPage() {
   const handleDeleteAllCategory = () => {
     const dataToDelete = filteredByCategory;
     if (dataToDelete.length === 0) return;
-    const confirmDelete = window.confirm(`PERINGATAN: Hapus SELURUH data (${dataToDelete.length}) pada kategori ${activeTab}?`);
+    const confirmDelete = window.confirm(`Hapus SELURUH data (${dataToDelete.length}) pada kategori ${activeTab}?`);
     if (confirmDelete) {
       dataToDelete.forEach(item => { if (item.id) deleteDocumentNonBlocking(doc(db, 'employees', item.id)); });
       toast({ title: "Selesai", description: `Data kategori ${activeTab} telah dibersihkan.` });
@@ -318,9 +304,7 @@ export default function MasterDataPage() {
 
   const handleDownloadTemplate = async () => {
     const XLSX = await import('xlsx');
-    let headers = STAF_HEADERS;
-    if (activeTab === 'Non Staf') headers = NON_STAF_HEADERS;
-    if (activeTab === 'HSE Officer') headers = HSE_OFFICER_HEADERS;
+    let headers = activeTab === 'Non Staf' ? NON_STAF_HEADERS : activeTab === 'HSE Officer' ? HSE_OFFICER_HEADERS : STAF_HEADERS;
     const ws = XLSX.utils.aoa_to_sheet([headers]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Template");
@@ -392,7 +376,7 @@ export default function MasterDataPage() {
           }
           addDocumentNonBlocking(collection(db, 'employees'), mapped);
         });
-        toast({ title: "Selesai", description: `Impor data Excel untuk ${activeTab} berhasil.` });
+        toast({ title: "Selesai", description: `Impor data Excel berhasil.` });
       } catch (err) { toast({ title: "Gagal", description: "Format file tidak valid.", variant: "destructive" }); }
       finally { setIsImporting(false); }
     };
@@ -407,30 +391,22 @@ export default function MasterDataPage() {
           <h1 className="text-2xl font-black font-headline text-primary uppercase tracking-tight flex items-center gap-2">
             <Database className="h-6 w-6" /> Manajemen Data HSE
           </h1>
-          <p className="text-sm text-muted-foreground italic font-medium">Kelola indikator keselamatan berdasarkan kategori peran karyawan.</p>
+          <p className="text-sm text-muted-foreground italic font-medium">Kelola indikator keselamatan berdasarkan kategori.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Cari NIK atau Nama..." className="pl-10 w-[240px] rounded-xl" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+          <div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Cari..." className="pl-10 w-[240px] rounded-xl" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
           <Button variant="outline" className="rounded-xl" onClick={handleDownloadTemplate}><FileSpreadsheet className="h-4 w-4 mr-2" /> Template</Button>
-          <Button variant="outline" className="rounded-xl" onClick={() => fileInputRef.current?.click()} disabled={isImporting}>{isImporting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <FileUp className="h-4 w-4 mr-2" />} Impor</Button>
+          <Button variant="outline" className="rounded-xl" onClick={() => fileInputRef.current?.click()} disabled={isImporting}><FileUp className="h-4 w-4 mr-2" /> Impor</Button>
           <Button variant="destructive" className="rounded-xl font-bold" onClick={handleDeleteAllCategory}><Trash2 className="h-4 w-4 mr-2" /> Hapus Tab</Button>
           <Dialog open={isAddOpen} onOpenChange={(val) => { setIsAddOpen(val); if(!val) resetForm(); }}>
-            <DialogTrigger asChild><Button className="rounded-xl shadow-lg font-bold"><Plus className="h-4 w-4 mr-2" /> Tambah Data {activeTab}</Button></DialogTrigger>
+            <DialogTrigger asChild><Button className="rounded-xl shadow-lg font-bold"><Plus className="h-4 w-4 mr-2" /> Tambah Data</Button></DialogTrigger>
             <DialogContent className="max-w-5xl max-h-[90vh] overflow-auto">
-              <DialogHeader>
-                <DialogTitle className="text-xl font-black uppercase tracking-tight">Input Rapor HSE: {activeTab}</DialogTitle>
-                <DialogDescription>Masukkan detail performa K3L untuk kategori {activeTab}.</DialogDescription>
-              </DialogHeader>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 py-4">
-                <div className="md:col-span-12 border-b pb-6">
-                  <h3 className="font-black text-primary flex items-center gap-2 text-base uppercase mb-4"><User className="h-4 w-4" /> Personal Data</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">NIK</Label><Input className="rounded-xl" value={formData.nik} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">Nama</Label><Input className="rounded-xl" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">Dept</Label><Input className="rounded-xl" value={formData.dept} onChange={e => setFormData({...formData, dept: e.target.value})} /></div>
-                    <div className="space-y-2"><Label className="text-xs font-bold uppercase">Jabatan</Label><Input className="rounded-xl" value={formData.jabatan} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
-                  </div>
-                </div>
+              <DialogHeader><DialogTitle className="text-xl font-black uppercase">Input Rapor HSE: {activeTab}</DialogTitle></DialogHeader>
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-4">
+                <div className="space-y-2"><Label className="text-xs font-bold uppercase">NIK</Label><Input className="rounded-xl" value={formData.nik} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
+                <div className="space-y-2"><Label className="text-xs font-bold uppercase">Nama</Label><Input className="rounded-xl" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
+                <div className="space-y-2"><Label className="text-xs font-bold uppercase">Dept</Label><Input className="rounded-xl" value={formData.dept} onChange={e => setFormData({...formData, dept: e.target.value})} /></div>
+                <div className="space-y-2"><Label className="text-xs font-bold uppercase">Jabatan</Label><Input className="rounded-xl" value={formData.jabatan} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
               </div>
               <DialogFooter><Button variant="outline" onClick={() => setIsAddOpen(false)}>Batal</Button><Button className="font-bold px-10" onClick={handleSave}>Simpan Data</Button></DialogFooter>
             </DialogContent>
@@ -438,19 +414,19 @@ export default function MasterDataPage() {
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as KategoriKaryawan)} className="w-full">
+      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as KategoriKaryawan)}>
         <TabsList className="grid w-full grid-cols-3 h-14 bg-muted/50 p-1.5 rounded-2xl mb-6">
-          <TabsTrigger value="Staf" className="rounded-xl font-black uppercase text-xs tracking-widest"><Users className="h-4 w-4 mr-2" /> Kategori Staf</TabsTrigger>
-          <TabsTrigger value="Non Staf" className="rounded-xl font-black uppercase text-xs tracking-widest"><HardHat className="h-4 w-4 mr-2" /> Kategori Non Staf</TabsTrigger>
-          <TabsTrigger value="HSE Officer" className="rounded-xl font-black uppercase text-xs tracking-widest"><ShieldCheck className="h-4 w-4 mr-2" /> HSE Officer</TabsTrigger>
+          <TabsTrigger value="Staf" className="rounded-xl font-black uppercase text-xs"><Users className="h-4 w-4 mr-2" /> Kategori Staf</TabsTrigger>
+          <TabsTrigger value="Non Staf" className="rounded-xl font-black uppercase text-xs"><HardHat className="h-4 w-4 mr-2" /> Kategori Non Staf</TabsTrigger>
+          <TabsTrigger value="HSE Officer" className="rounded-xl font-black uppercase text-xs"><ShieldCheck className="h-4 w-4 mr-2" /> HSE Officer</TabsTrigger>
         </TabsList>
 
         <TabsContent value={activeTab} className="bg-white rounded-2xl shadow-sm border overflow-hidden">
-          <div className="overflow-x-auto relative scrollbar-thin">
+          <div className="overflow-x-auto relative">
             <Table className={activeTab === 'Non Staf' ? "min-w-[4200px]" : activeTab === 'HSE Officer' ? "min-w-[3800px]" : "min-w-[2800px]"}>
               <TableHeader className="bg-muted/30">
-                <TableRow className="text-[10px] font-black uppercase border-b">
-                  <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95 backdrop-blur-sm">Aksi</TableHead>
+                <TableRow className="text-[10px] font-black uppercase">
+                  <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95">Aksi</TableHead>
                   {(activeTab === 'Non Staf' ? NON_STAF_HEADERS : activeTab === 'HSE Officer' ? HSE_OFFICER_HEADERS : STAF_HEADERS).map((h, i) => (
                     <TableHead key={i}>{h}</TableHead>
                   ))}
@@ -460,8 +436,8 @@ export default function MasterDataPage() {
                 {isDataLoading ? (
                   <TableRow><TableCell colSpan={50} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
                 ) : filteredData.map((item) => (
-                  <TableRow key={item.id} className="text-[11px] hover:bg-muted/10">
-                    <TableCell className="border-r text-center bg-muted/5 sticky left-0 z-10 backdrop-blur-sm">
+                  <TableRow key={item.id} className="text-[11px]">
+                    <TableCell className="border-r text-center bg-muted/5 sticky left-0 z-10">
                       <div className="flex justify-center gap-1">
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setSelectedReport(item); setIsReportOpen(true); }}><FileText className="h-4 w-4" /></Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600" onClick={() => { setFormData(item); setIsAddOpen(true); }}><Edit2 className="h-4 w-4" /></Button>
@@ -525,15 +501,11 @@ export default function MasterDataPage() {
       </Tabs>
 
       <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
-        <DialogContent className="max-w-[900px] max-h-[95vh] overflow-auto p-0 bg-white shadow-none border-none">
-          <div className="sr-only">
-            <DialogHeader>
-              <DialogTitle>Pratinjau Rapor HSE</DialogTitle>
-              <DialogDescription>Visualisasi dokumen rapor kinerja HSE</DialogDescription>
-            </DialogHeader>
-          </div>
+        <DialogContent className="max-w-[900px] max-h-[95vh] overflow-auto p-0 bg-white">
+          <div className="sr-only"><DialogHeader><DialogTitle>Pratinjau Rapor</DialogTitle></DialogHeader></div>
           <div className="flex flex-col items-center p-6 bg-muted/20">
             <div ref={reportRef} className="bg-white p-8 w-[210mm] min-h-[297mm] shadow-xl border-[6px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col" style={{ boxSizing: 'border-box' }}>
+              {/* Header Rapor */}
               <div className="flex items-start justify-between border-b-4 border-primary pb-3 mb-6">
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg overflow-hidden shrink-0">
@@ -547,7 +519,7 @@ export default function MasterDataPage() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="bg-primary text-white px-4 py-1.5 rounded-lg font-black text-xs uppercase tracking-widest mb-1">RAPOR KINERJA HSE</div>
+                  <div className="bg-primary text-white px-4 py-1.5 rounded-lg font-black text-xs uppercase tracking-widest mb-1 shadow-md">RAPOR KINERJA HSE</div>
                   <p className="text-[11px] font-black uppercase text-muted-foreground italic">Periode: {selectedReport?.bulan} {selectedReport?.tahun}</p>
                 </div>
               </div>
@@ -571,6 +543,7 @@ export default function MasterDataPage() {
                       <TableBody className="font-bold">
                         <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Absensi Sakit</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenAktual}</TableCell><TableCell className="py-0 h-8 text-blue-600">{selectedReport?.absenAchieve}</TableCell></TableRow>
                         <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Injury / Damage</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryAktual}</TableCell><TableCell className="py-0 h-8 text-red-600">{selectedReport?.injuryAchieve}</TableCell></TableRow>
+                        
                         {selectedReport?.kategori === 'Non Staf' && (
                           <>
                             <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
@@ -640,23 +613,23 @@ export default function MasterDataPage() {
               <div className="mt-auto pt-8 border-t-2 grid grid-cols-3 gap-6 text-center">
                 <div>
                   <p className="text-[10px] font-black uppercase mb-14 italic">Disusun Oleh:</p>
-                  <p className="text-[11px] font-black underline uppercase">{settingsData?.preparedByName || 'Alya Sekar'}</p>
+                  <p className="text-[11px] font-black underline uppercase">{settingsData?.preparedByName || '-'}</p>
                   <p className="text-[9px] font-bold text-muted-foreground uppercase">{settingsData?.preparedByTitle || 'HSE Officer'}</p>
                 </div>
                 <div>
                   <p className="text-[10px] font-black uppercase mb-14 italic">Diketahui:</p>
-                  <p className="text-[11px] font-black underline uppercase">{settingsData?.acknowledgedByName || 'Prasetya Arif W'}</p>
+                  <p className="text-[11px] font-black underline uppercase">{settingsData?.acknowledgedByName || '-'}</p>
                   <p className="text-[9px] font-bold text-muted-foreground uppercase">{settingsData?.acknowledgedByTitle || 'HSE Superintendent'}</p>
                 </div>
                 <div>
                   <p className="text-[10px] font-black uppercase mb-14 italic">Disetujui:</p>
-                  <p className="text-[11px] font-black underline uppercase">{settingsData?.approvedByName || 'Syaiful Anwar'}</p>
+                  <p className="text-[11px] font-black underline uppercase">{settingsData?.approvedByName || '-'}</p>
                   <p className="text-[9px] font-bold text-muted-foreground uppercase">{settingsData?.approvedByTitle || 'Project Manager'}</p>
                 </div>
               </div>
             </div>
             <div className="mt-6 flex gap-4">
-              <Button variant="outline" size="lg" className="bg-white" onClick={() => setIsReportOpen(false)}>Batal</Button>
+              <Button variant="outline" size="lg" onClick={() => setIsReportOpen(false)}>Tutup</Button>
               <Button size="lg" onClick={handleDownloadPDF} disabled={isDownloading}>
                 {isDownloading ? <Loader2 className="animate-spin mr-2" /> : <Download className="mr-2" />} Unduh PDF
               </Button>
