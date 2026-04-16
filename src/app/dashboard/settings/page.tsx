@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { doc, collection } from 'firebase/firestore';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -21,8 +22,10 @@ import {
   UserCheck,
   Mail,
   ExternalLink,
-  AlertCircle,
-  Info
+  Info,
+  PenTool,
+  User as UserIcon,
+  Briefcase
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -46,53 +49,53 @@ export default function SettingsPage() {
   }, [db, currentUser]);
   const { data: settingsData, isLoading } = useDoc(settingsRef);
 
-  // Data User & Admin
   const usersQuery = useMemoFirebase(() => collection(db, 'users'), [db]);
   const { data: allUsers } = useCollection(usersQuery);
 
   const adminQuery = useMemoFirebase(() => collection(db, 'roles_admin'), [db]);
   const { data: admins } = useCollection(adminQuery);
 
+  // Signatory States
+  const [signatories, setSignatories] = useState({
+    preparedByName: '',
+    preparedByTitle: 'HSE Officer',
+    acknowledgedByName: '',
+    acknowledgedByTitle: 'HSE Superintendent',
+    approvedByName: '',
+    approvedByTitle: 'Project Manager'
+  });
+
   const [localCompanyName, setLocalCompanyName] = useState('');
   const [localLogoUrl, setLocalLogoUrl] = useState('');
   const [testLogoError, setTestLogoError] = useState(false);
   
-  // State untuk penautan NIK
   const [selectedUserForNik, setSelectedUserForNik] = useState('');
   const [nikInput, setNikInput] = useState('');
 
-  const companyName = localCompanyName || settingsData?.companyName || 'HSE Guardian';
-  const logoUrl = localLogoUrl || settingsData?.companyLogoUrl || '';
+  useEffect(() => {
+    if (settingsData) {
+      setLocalCompanyName(settingsData.companyName || '');
+      setLocalLogoUrl(settingsData.companyLogoUrl || '');
+      setSignatories({
+        preparedByName: settingsData.preparedByName || '',
+        preparedByTitle: settingsData.preparedByTitle || 'HSE Officer',
+        acknowledgedByName: settingsData.acknowledgedByName || '',
+        acknowledgedByTitle: settingsData.acknowledgedByTitle || 'HSE Superintendent',
+        approvedByName: settingsData.approvedByName || '',
+        approvedByTitle: settingsData.approvedByTitle || 'Project Manager'
+      });
+    }
+  }, [settingsData]);
 
-  const handleSaveProfile = () => {
+  const handleSaveAll = () => {
     if (!settingsRef) return;
     setDocumentNonBlocking(settingsRef, {
-      companyName,
-      companyLogoUrl: logoUrl,
+      companyName: localCompanyName || settingsData?.companyName || 'HSE Guardian',
+      companyLogoUrl: localLogoUrl || settingsData?.companyLogoUrl || '',
+      ...signatories,
       updatedAt: new Date().toISOString()
     }, { merge: true });
-    toast({ title: "Tersimpan", description: "Profil perusahaan diperbarui." });
-  };
-
-  const handleAddAdmin = (uid: string) => {
-    const userToMakeAdmin = allUsers?.find(u => u.id === uid);
-    if (!userToMakeAdmin) return;
-    setDocumentNonBlocking(doc(db, 'roles_admin', uid), {
-      email: userToMakeAdmin.email,
-      displayName: userToMakeAdmin.displayName || '',
-      addedAt: new Date().toISOString()
-    }, { merge: true });
-    toast({ title: "Admin Ditambahkan", description: `${userToMakeAdmin.email} sekarang memiliki akses admin.` });
-    setSelectedUserForNik('');
-  };
-
-  const handleRemoveAdmin = (uid: string) => {
-    if (uid === currentUser?.uid) {
-      toast({ title: "Gagal", description: "Anda tidak bisa menghapus diri sendiri.", variant: "destructive" });
-      return;
-    }
-    deleteDocumentNonBlocking(doc(db, 'roles_admin', uid));
-    toast({ title: "Akses Dicabut", description: "Email tersebut sekarang berstatus sebagai karyawan biasa." });
+    toast({ title: "Tersimpan", description: "Seluruh konfigurasi sistem telah diperbarui." });
   };
 
   const handleUpdateNik = () => {
@@ -105,20 +108,40 @@ export default function SettingsPage() {
     setNikInput('');
   };
 
+  const handleAddAdmin = (uid: string) => {
+    const userToMakeAdmin = allUsers?.find(u => u.id === uid);
+    if (!userToMakeAdmin) return;
+    setDocumentNonBlocking(doc(db, 'roles_admin', uid), {
+      email: userToMakeAdmin.email,
+      displayName: userToMakeAdmin.displayName || '',
+      addedAt: new Date().toISOString()
+    }, { merge: true });
+    toast({ title: "Admin Ditambahkan", description: `${userToMakeAdmin.email} sekarang memiliki akses admin.` });
+  };
+
+  const handleRemoveAdmin = (uid: string) => {
+    if (uid === currentUser?.uid) {
+      toast({ title: "Gagal", description: "Anda tidak bisa menghapus diri sendiri.", variant: "destructive" });
+      return;
+    }
+    deleteDocumentNonBlocking(doc(db, 'roles_admin', uid));
+    toast({ title: "Akses Dicabut", description: "Email tersebut sekarang berstatus sebagai karyawan biasa." });
+  };
+
   if (isLoading) return <div className="flex justify-center p-20"><Loader2 className="animate-spin" /></div>;
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20">
       <div className="flex flex-col space-y-2 mb-4">
         <h1 className="text-3xl font-black font-headline tracking-tight uppercase text-primary">Konfigurasi Sistem</h1>
-        <p className="text-muted-foreground italic font-medium">Kelola profil perusahaan, otorisasi admin, dan akses rapor karyawan.</p>
+        <p className="text-muted-foreground italic font-medium">Kelola profil perusahaan, penandatangan rapor, dan otorisasi admin.</p>
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
         <TabsList className="grid w-full grid-cols-4 mb-8 h-12 rounded-xl bg-muted/50 p-1">
-          <TabsTrigger value="profile" className="rounded-lg font-bold">Profil Perusahaan</TabsTrigger>
-          <TabsTrigger value="waiting" className="rounded-lg font-bold">Ruang Tunggu</TabsTrigger>
-          <TabsTrigger value="admins" className="rounded-lg font-bold">Manajemen Admin</TabsTrigger>
+          <TabsTrigger value="profile" className="rounded-lg font-bold">Profil & Logo</TabsTrigger>
+          <TabsTrigger value="signatories" className="rounded-lg font-bold">Penandatangan</TabsTrigger>
+          <TabsTrigger value="admins" className="rounded-lg font-bold">Admin & Waiting</TabsTrigger>
           <TabsTrigger value="users" className="rounded-lg font-bold">Akses Rapor</TabsTrigger>
         </TabsList>
 
@@ -139,7 +162,7 @@ export default function SettingsPage() {
               <div className="space-y-4">
                 <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Nama Perusahaan / Site</Label>
                 <Input 
-                  value={companyName} 
+                  value={localCompanyName} 
                   onChange={e => setLocalCompanyName(e.target.value)} 
                   className="h-12 text-lg font-bold rounded-xl" 
                   placeholder="Contoh: PT. MANDIRI HSE"
@@ -149,12 +172,11 @@ export default function SettingsPage() {
               <div className="space-y-4">
                 <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Logo Digital Perusahaan</Label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Preview Section */}
                   <div className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed bg-muted/20">
                     <div className="w-32 h-32 bg-white rounded-xl border-2 flex items-center justify-center overflow-hidden mb-4 shadow-sm">
-                      {logoUrl && !testLogoError ? (
+                      {localLogoUrl && !testLogoError ? (
                         <img 
-                          src={logoUrl} 
+                          src={localLogoUrl} 
                           alt="Preview" 
                           className="w-full h-full object-cover" 
                           crossOrigin="anonymous"
@@ -164,272 +186,148 @@ export default function SettingsPage() {
                         <ImageIcon className="text-muted-foreground h-12 w-12" />
                       )}
                     </div>
-                    <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Pratinjau Logo</p>
                   </div>
-
-                  {/* Link Image Section */}
-                  <div className="p-6 rounded-2xl border bg-muted/10 space-y-6 flex flex-col justify-center">
-                    <div className="space-y-3">
+                  <div className="p-6 rounded-2xl border bg-muted/10 flex flex-col justify-center space-y-4">
+                    <div className="space-y-2">
                       <Label className="text-xs font-black uppercase flex items-center gap-2 text-primary">
-                        <LinkIcon className="h-4 w-4" /> Link Gambar (Direct Link)
+                        <LinkIcon className="h-4 w-4" /> Link Gambar Langsung
                       </Label>
                       <Input 
                         placeholder="https://example.com/logo.png" 
-                        value={localLogoUrl || settingsData?.companyLogoUrl || ''} 
-                        onChange={(e) => {
-                          setLocalLogoUrl(e.target.value);
-                          setTestLogoError(false);
-                        }}
-                        className="rounded-xl h-12 font-medium"
+                        value={localLogoUrl} 
+                        onChange={(e) => { setLocalLogoUrl(e.target.value); setTestLogoError(false); }}
+                        className="rounded-xl h-11"
                       />
-                      <div className="bg-white/80 p-4 rounded-xl border space-y-3">
-                        <p className="text-[10px] text-blue-800 font-black uppercase flex items-center gap-1.5">
-                          <Info className="w-3 h-3" /> Penting: Gunakan Direct Link
-                        </p>
-                        <div className="space-y-2">
-                          <p className="text-[10px] text-muted-foreground font-medium leading-relaxed">
-                            <span className="font-bold text-gray-800">ImgBB:</span> Pilih "Direct Links" di menu dropdown setelah upload. Link harus berakhir dengan <span className="text-blue-600">.png</span> atau <span className="text-blue-600">.jpg</span>.
-                          </p>
-                          <p className="text-[10px] text-muted-foreground font-medium leading-relaxed">
-                            <span className="font-bold text-gray-800">Google Drive:</span> Link <span className="italic">/view</span> tidak akan muncul. Gunakan format: <br/>
-                            <code className="bg-blue-50 px-1 py-0.5 rounded text-blue-700">https://drive.google.com/uc?export=view&id=ID_FILE</code>
-                          </p>
-                        </div>
-                      </div>
                     </div>
-                    <div className="flex items-center gap-3 bg-white/80 p-3 rounded-xl border text-[11px] font-bold text-blue-700">
-                      <ExternalLink className="h-4 w-4" />
-                      <span>Pastikan link bisa dibuka langsung di browser</span>
+                    <div className="bg-white/80 p-3 rounded-xl border text-[10px] text-muted-foreground leading-tight italic">
+                      Gunakan link yang berakhir dengan .png, .jpg, atau .jpeg. Jika menggunakan Google Drive, gunakan format: https://drive.google.com/uc?export=view&id=FILE_ID
                     </div>
                   </div>
                 </div>
               </div>
-
-              <div className="flex justify-end pt-4">
-                <Button size="lg" className="rounded-xl font-black px-12 h-12 shadow-lg shadow-primary/20" onClick={handleSaveProfile}>
-                  <Save className="mr-2 h-5 w-5" /> Simpan Konfigurasi
-                </Button>
-              </div>
+              <div className="flex justify-end"><Button size="lg" className="rounded-xl font-black px-12" onClick={handleSaveAll}><Save className="mr-2" /> Simpan Perubahan</Button></div>
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="waiting">
+        <TabsContent value="signatories">
           <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
-            <CardHeader className="bg-yellow-50/50 border-b">
+            <CardHeader className="bg-accent/5">
               <div className="flex items-center space-x-4">
-                <div className="p-3 bg-white rounded-xl shadow-sm border text-yellow-600">
-                  <Clock className="h-8 w-8" />
+                <div className="p-3 bg-white rounded-xl shadow-sm border text-accent">
+                  <PenTool className="h-8 w-8" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl font-black uppercase tracking-tight">Ruang Tunggu Pendaftaran</CardTitle>
-                  <CardDescription>Daftar seluruh akun yang baru mendaftar dan menunggu penautan data.</CardDescription>
+                  <CardTitle className="text-xl font-black uppercase tracking-tight">Penandatangan Rapor</CardTitle>
+                  <CardDescription>Kelola nama dan jabatan pejabat yang akan tercantum di bagian bawah laporan PDF.</CardDescription>
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-muted/50 border-b text-[10px] font-black uppercase tracking-wider">
-                      <th className="text-left p-4">Info Pengguna</th>
-                      <th className="text-center p-4">Status Peran</th>
-                      <th className="text-center p-4">Tautan NIK</th>
-                      <th className="text-center p-4">Waktu Daftar</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {allUsers?.map(u => {
-                      const isAdmin = !!admins?.find(a => a.id === u.id);
-                      return (
-                        <tr key={u.id} className="border-b hover:bg-muted/10 transition-colors">
-                          <td className="p-4">
-                            <div className="flex flex-col">
-                              <span className="font-bold text-gray-900">{u.displayName || 'Tanpa Nama'}</span>
-                              <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                <Mail className="w-3 h-3" /> {u.email}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="p-4 text-center">
-                            {isAdmin ? (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-primary/10 text-primary uppercase border border-primary/20">
-                                Administrator
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-muted text-muted-foreground uppercase border">
-                                Karyawan
-                              </span>
-                            )}
-                          </td>
-                          <td className="p-4 text-center">
-                            {u.nik ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-green-50 text-green-700 uppercase border border-green-200">
-                                <UserCheck className="w-3 h-3" /> {u.nik}
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-50 text-red-600 uppercase border border-red-100 italic">
-                                Belum Ditautkan
-                              </span>
-                            )}
-                          </td>
-                          <td className="p-4 text-center text-xs text-muted-foreground font-medium">
-                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID') : '-'}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                    {(!allUsers || allUsers.length === 0) && (
-                      <tr>
-                        <td colSpan={4} className="p-10 text-center text-muted-foreground italic">Belum ada akun yang mendaftar.</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+            <CardContent className="p-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {/* Prepared By */}
+                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed">
+                  <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">1. Disusun Oleh</h3>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label>
+                    <div className="relative"><UserIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-10" value={signatories.preparedByName} onChange={e => setSignatories({...signatories, preparedByName: e.target.value})} /></div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase">Jabatan</Label>
+                    <div className="relative"><Briefcase className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-10" value={signatories.preparedByTitle} onChange={e => setSignatories({...signatories, preparedByTitle: e.target.value})} /></div>
+                  </div>
+                </div>
+
+                {/* Acknowledged By */}
+                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed">
+                  <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">2. Diketahui</h3>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label>
+                    <div className="relative"><UserIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-10" value={signatories.acknowledgedByName} onChange={e => setSignatories({...signatories, acknowledgedByName: e.target.value})} /></div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase">Jabatan</Label>
+                    <div className="relative"><Briefcase className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-10" value={signatories.acknowledgedByTitle} onChange={e => setSignatories({...signatories, acknowledgedByTitle: e.target.value})} /></div>
+                  </div>
+                </div>
+
+                {/* Approved By */}
+                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed">
+                  <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">3. Disetujui</h3>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label>
+                    <div className="relative"><UserIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-10" value={signatories.approvedByName} onChange={e => setSignatories({...signatories, approvedByName: e.target.value})} /></div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase">Jabatan</Label>
+                    <div className="relative"><Briefcase className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input className="pl-10" value={signatories.approvedByTitle} onChange={e => setSignatories({...signatories, approvedByTitle: e.target.value})} /></div>
+                  </div>
+                </div>
               </div>
+              <div className="flex justify-end mt-8"><Button size="lg" className="rounded-xl font-black px-12" onClick={handleSaveAll}><Save className="mr-2" /> Simpan Nama Pejabat</Button></div>
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="admins">
-          <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
-            <CardHeader className="bg-accent/5">
-              <div className="flex items-center space-x-4">
-                <div className="p-3 bg-white rounded-xl shadow-sm border">
-                  <ShieldAlert className="h-8 w-8 text-accent" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl font-black uppercase tracking-tight">Otorisasi Administrator</CardTitle>
-                  <CardDescription>Tentukan email mana saja yang memiliki hak akses penuh untuk mengelola data master.</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="space-y-6">
-                <div className="bg-muted/30 p-4 rounded-xl space-y-4">
-                  <Label className="text-xs font-black uppercase">Angkat Admin Baru dari User Terdaftar</Label>
-                  <div className="flex gap-2">
-                    <select 
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                      value={selectedUserForNik}
-                      onChange={e => setSelectedUserForNik(e.target.value)}
-                    >
-                      <option value="">Pilih akun dari Ruang Tunggu...</option>
-                      {allUsers?.filter(u => !admins?.find(a => a.id === u.id)).map(u => (
-                        <option key={u.id} value={u.id}>{u.email} ({u.displayName})</option>
-                      ))}
-                    </select>
-                    <Button disabled={!selectedUserForNik} onClick={() => handleAddAdmin(selectedUserForNik)} className="rounded-xl px-6">
-                      <UserPlus className="mr-2 h-4 w-4" /> Angkat Admin
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="border rounded-xl">
+          {/* Waiting List & Admin Management Combined */}
+          <div className="space-y-6">
+            <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
+              <CardHeader className="bg-yellow-50/50">
+                <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><Clock className="h-6 w-6 text-yellow-600" /> Ruang Tunggu & Otorisasi</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
                   <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-muted/50 border-b">
-                        <th className="text-left p-4 font-black uppercase text-[10px]">Email Administrator</th>
-                        <th className="text-center p-4 font-black uppercase text-[10px]">Peran</th>
-                        <th className="text-right p-4 font-black uppercase text-[10px]">Aksi</th>
-                      </tr>
-                    </thead>
+                    <thead><tr className="bg-muted/50 text-[10px] font-black uppercase"><th className="text-left p-4">Info User</th><th className="text-center p-4">Status Peran</th><th className="text-center p-4">Waktu Daftar</th><th className="text-right p-4">Aksi Admin</th></tr></thead>
                     <tbody>
-                      {admins?.map(admin => (
-                        <tr key={admin.id} className="border-b">
-                          <td className="p-4 font-bold">{admin.email}</td>
-                          <td className="p-4 text-center">
-                            <span className="text-[10px] bg-accent/10 text-accent px-2 py-1 rounded-full font-bold uppercase tracking-wider">Administrator</span>
-                          </td>
-                          <td className="p-4 text-right">
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="text-red-500 hover:bg-red-50 rounded-lg font-bold"
-                              onClick={() => handleRemoveAdmin(admin.id)}
-                              disabled={admin.id === currentUser?.uid}
-                            >
-                              <ArrowRightLeft className="h-4 w-4 mr-2" /> Jadikan Karyawan
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
+                      {allUsers?.map(u => {
+                        const isAdmin = !!admins?.find(a => a.id === u.id);
+                        return (
+                          <tr key={u.id} className="border-b hover:bg-muted/5 transition-colors">
+                            <td className="p-4"><div className="flex flex-col"><span className="font-bold">{u.displayName}</span><span className="text-xs text-muted-foreground">{u.email}</span></div></td>
+                            <td className="p-4 text-center">
+                              <Badge variant={isAdmin ? "default" : "secondary"} className="uppercase font-black text-[9px]">{isAdmin ? 'Administrator' : 'Karyawan'}</Badge>
+                            </td>
+                            <td className="p-4 text-center text-xs text-muted-foreground">{u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID') : '-'}</td>
+                            <td className="p-4 text-right">
+                              {isAdmin ? (
+                                <Button variant="ghost" size="sm" className="text-red-500 hover:bg-red-50 font-bold" onClick={() => handleRemoveAdmin(u.id)} disabled={u.id === currentUser?.uid}>Cabut Akses</Button>
+                              ) : (
+                                <Button variant="outline" size="sm" className="font-bold rounded-lg" onClick={() => handleAddAdmin(u.id)}>Angkat Admin</Button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="users">
           <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
             <CardHeader className="bg-blue-50/50">
-              <div className="flex items-center space-x-4">
-                <div className="p-3 bg-white rounded-xl shadow-sm border">
-                  <Users className="h-8 w-8 text-blue-600" />
-                </div>
-                <div>
-                  <CardTitle className="text-xl font-black uppercase tracking-tight">Penautan Akun Peserta</CardTitle>
-                  <CardDescription>Tautkan email login ke NIK Karyawan agar mereka dapat melihat Rapor K3 secara mandiri.</CardDescription>
-                </div>
-              </div>
+              <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><LinkIcon className="h-6 w-6 text-blue-600" /> Penautan Akun ke NIK</CardTitle>
             </CardHeader>
-            <CardContent className="p-6">
-              <div className="space-y-6">
-                <div className="bg-blue-50 border border-blue-100 p-5 rounded-xl space-y-4">
-                  <h3 className="text-sm font-black text-blue-900 uppercase">Input Link NIK</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] uppercase font-bold text-blue-900/70">Pilih User Login</Label>
-                      <select 
-                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                        value={selectedUserForNik}
-                        onChange={e => setSelectedUserForNik(e.target.value)}
-                      >
-                        <option value="">Pilih akun dari Ruang Tunggu...</option>
-                        {allUsers?.map(u => (
-                          <option key={u.id} value={u.id}>{u.email} {u.nik ? `(NIK: ${u.nik})` : '(Belum Taut)'}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-[10px] uppercase font-bold text-blue-900/70">Nomor Induk Karyawan (NIK)</Label>
-                      <div className="flex gap-2">
-                        <Input placeholder="Tulis NIK yang sesuai..." value={nikInput} onChange={e => setNikInput(e.target.value)} />
-                        <Button className="bg-blue-600 hover:bg-blue-700 rounded-xl px-6" onClick={handleUpdateNik}>
-                          <LinkIcon className="mr-2 h-4 w-4" /> Simpan Tautan
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
+            <CardContent className="p-8 space-y-6">
+              <div className="bg-blue-50 border border-blue-100 p-6 rounded-2xl grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-xs font-black uppercase">Pilih User Login</Label>
+                  <select className="flex h-11 w-full rounded-xl border bg-background px-3 py-2 text-sm" value={selectedUserForNik} onChange={e => setSelectedUserForNik(e.target.value)}>
+                    <option value="">-- Pilih Akun --</option>
+                    {allUsers?.map(u => (<option key={u.id} value={u.id}>{u.email} {u.nik ? `(NIK: ${u.nik})` : ''}</option>))}
+                  </select>
                 </div>
-
-                <div className="border rounded-xl">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-muted/50 border-b text-[10px] font-black uppercase">
-                        <th className="text-left p-4">Email Karyawan</th>
-                        <th className="text-left p-4">NIK Terhubung</th>
-                        <th className="text-center p-4">Status Akses</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {allUsers?.map(u => (
-                        <tr key={u.id} className="border-b">
-                          <td className="p-4 font-medium">{u.email}</td>
-                          <td className="p-4 font-black text-blue-700">{u.nik || '-'}</td>
-                          <td className="p-4 text-center">
-                            {admins?.find(a => a.id === u.id) ? (
-                              <span className="text-[9px] bg-accent/10 text-accent px-2 py-0.5 rounded-full font-bold uppercase tracking-widest border border-accent/20">ADMIN</span>
-                            ) : (
-                              <span className="text-[9px] bg-green-50 text-green-600 px-2 py-0.5 rounded-full font-bold uppercase tracking-widest border border-green-200">KARYAWAN</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="space-y-2">
+                  <Label className="text-xs font-black uppercase">Masukkan NIK Karyawan</Label>
+                  <div className="flex gap-2">
+                    <Input placeholder="Tulis NIK..." value={nikInput} onChange={e => setNikInput(e.target.value)} className="rounded-xl h-11" />
+                    <Button className="rounded-xl px-8 h-11 font-black" onClick={handleUpdateNik}>Tautkan</Button>
+                  </div>
                 </div>
               </div>
             </CardContent>

@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Company": {
@@ -8,118 +9,70 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Company entity. (Expected to be a singleton, e.g., 'company-profile')."
+          "description": "Unique identifier for the Company entity."
         },
         "companyName": {
           "type": "string",
-          "description": "The official name of the company using the application."
+          "description": "The official name of the company."
         },
         "companyLogoUrl": {
           "type": "string",
-          "description": "URL to the company's logo image.",
-          "format": "uri"
-        }
+          "description": "URL to the company's logo image."
+        },
+        "preparedByName": { "type": "string" },
+        "preparedByTitle": { "type": "string" },
+        "acknowledgedByName": { "type": "string" },
+        "acknowledgedByTitle": { "type": "string" },
+        "approvedByName": { "type": "string" },
+        "approvedByTitle": { "type": "string" }
       },
       "required": [
         "id",
         "companyName"
       ]
     },
-    "Department": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Department",
-      "type": "object",
-      "description": "Represents a department or division within the company, used for categorization of employees and safety concerns.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Department entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the department (e.g., 'Produksi', 'Logistik', 'HSE')."
-        }
-      },
-      "required": [
-        "id",
-        "name"
-      ]
-    },
     "Employee": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Employee",
       "type": "object",
-      "description": "Stores fundamental information about an employee within the company, often linked to their safety performance reports.",
+      "description": "Stores detailed safety performance data for an employee.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Employee entity, typically the Employee's NIK (Nomor Induk Karyawan)."
-        },
-        "name": {
-          "type": "string",
-          "description": "The full name of the employee."
-        },
-        "departmentId": {
-          "type": "string",
-          "description": "Reference to the Department this employee belongs to. (Relationship: Department 1:N Employee)"
-        },
-        "position": {
-          "type": "string",
-          "description": "The job title or position held by the employee."
-        },
-        "kategori": {
-          "type": "string",
-          "enum": ["Staf", "Non Staf", "HSE Officer"],
-          "description": "The category of the employee."
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "departmentId",
-        "position",
-        "kategori"
-      ]
-    },
-    "SafetyReport": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "SafetyReport",
-      "type": "object",
-      "description": "Records an individual employee's safety and health performance over a specific reporting period, including concerns and recommendations.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the SafetyReport entity."
-        },
-        "employeeId": {
-          "type": "string",
-          "description": "Reference to the Employee this safety report pertains to. (Relationship: Employee 1:N SafetyReport)"
-        },
-        "reportDate": {
-          "type": "string",
-          "description": "The date and time when this safety report was generated or last updated.",
-          "format": "date-time"
-        },
-        "periodMonth": {
-          "type": "string",
-          "description": "The month for which this safety report's data is applicable (e.g., 'Januari')."
-        },
-        "periodYear": {
-          "type": "number",
-          "description": "The year for which this safety report's data is applicable (e.g., 2024)."
-        },
-        "laggingIndicatorScore": {
-          "type": "number",
-          "description": "A numerical score representing lagging safety indicators."
-        },
-        "leadingSafetyScore": {
-          "type": "number",
-          "description": "A percentage score (0-100) representing leading safety indicators."
-        },
-        "leadingHealthScore": {
-          "type": "number",
-          "description": "A percentage score (0-100) representing leading health indicators."
-        },
+        "id": { "type": "string" },
+        "nik": { "type": "string" },
+        "nama": { "type": "string" },
+        "dept": { "type": "string" },
+        "jabatan": { "type": "string" },
+        "kategori": { "type": "string", "enum": ["Staf", "Non Staf", "HSE Officer"] },
+        "absenTarget": { "type": "string" },
+        "absenAktual": { "type": "string" },
+        "absenAchieve": { "type": "string" },
+        "injuryTarget": { "type": "string" },
+        "injuryAktual": { "type": "string" },
+        "injuryAchieve": { "type": "string" },
+        "yellowCardTarget": { "type": "string" },
+        "yellowCardAktual": { "type": "string" },
+        "yellowCardAchieve": { "type": "string" },
+        "sapTarget": { "type": "string" },
+        "sapAktual": { "type": "string" },
+        "sapAchieve": { "type": "string" },
+        "p5mTarget": { "type": "string" },
+        "p5mAktual": { "type": "string" },
+        "p5mAchieve": { "type": "string" },
+        "coachingTarget": { "type": "string" },
+        "coachingAktual": { "type": "string" },
+        "coachingAchieve": { "type": "string" },
+        "pelanggaranTarget": { "type": "string" },
+        "pelanggaranAktual": { "type": "string" },
+        "pelanggaranAchieve": { "type": "string" },
+        "pk2bTarget": { "type": "string" },
+        "pk2bAktual": { "type": "string" },
+        "pk2bAchieve": { "type": "string" },
+        "safetyTalkTarget": { "type": "string" },
+        "safetyTalkAktual": { "type": "string" },
+        "safetyTalkAchieve": { "type": "string" },
+        "rccsTarget": { "type": "string" },
+        "rccsAktual": { "type": "string" },
+        "rccsAchieve": { "type": "string" },
         "bmiTarget": { "type": "string" },
         "bmiAktual": { "type": "string" },
         "bmiAchieve": { "type": "string" },
@@ -128,21 +81,21 @@
         "sportAchieve": { "type": "string" },
         "smokeTarget": { "type": "string" },
         "smokeAktual": { "type": "string" },
-        "smokeAchieve": { "type": "string" }
-      },
-      "required": [
-        "id",
-        "employeeId",
-        "reportDate",
-        "periodMonth",
-        "periodYear"
-      ]
+        "smokeAchieve": { "type": "string" },
+        "catatanKejadian": { "type": "string" },
+        "catatanAchieve": { "type": "string" },
+        "catatanKeterangan": { "type": "string" },
+        "devPelatihan": { "type": "string" },
+        "devCoaching": { "type": "string" },
+        "bulan": { "type": "string" },
+        "tahun": { "type": "string" }
+      }
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "google.com"
     ]
   },
   "firestore": {
@@ -154,27 +107,7 @@
           "schema": {
             "$ref": "#/backend/entities/Company"
           },
-          "description": "A singleton document storing global company settings."
-        }
-      },
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores basic profile information for each user."
-        }
-      },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "AdminRole",
-          "schema": {
-            "$ref": "#/backend/entities/AdminRole"
-          },
-          "description": "Signifies that the user is an administrator."
+          "description": "Company profile and signatories."
         }
       },
       {
@@ -184,7 +117,7 @@
           "schema": {
             "$ref": "#/backend/entities/Employee"
           },
-          "description": "Stores details for each employee."
+          "description": "Safety reports for employees."
         }
       }
     ]
