@@ -6,7 +6,6 @@ import {
   ShieldCheck, 
   User, 
   Activity, 
-  Target, 
   TrendingUp, 
   AlertTriangle, 
   Lightbulb, 
@@ -14,10 +13,7 @@ import {
   Loader2,
   FileSearch,
   AlertCircle,
-  HeartPulse,
-  Scale,
-  Dumbbell,
-  Cigarette
+  HeartPulse
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -73,6 +72,12 @@ export default function SettingsPage() {
   
   const [selectedUserForNik, setSelectedUserForNik] = useState('');
   const [nikInput, setNikInput] = useState('');
+
+  // Hydration fix for dates
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (settingsData) {

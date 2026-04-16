@@ -8,7 +8,6 @@ import {
   AlertTriangle, 
   ShieldCheck, 
   TrendingUp,
-  ArrowUpRight,
   ShieldAlert,
   Loader2,
   CheckCircle,
@@ -32,6 +31,7 @@ import {
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { useUser, useFirestore, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';

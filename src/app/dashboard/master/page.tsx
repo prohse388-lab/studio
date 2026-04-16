@@ -502,7 +502,12 @@ export default function MasterDataPage() {
 
       <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
         <DialogContent className="max-w-[900px] max-h-[95vh] overflow-auto p-0 bg-white">
-          <div className="sr-only"><DialogHeader><DialogTitle>Pratinjau Rapor</DialogTitle></DialogHeader></div>
+          <div className="sr-only">
+            <DialogHeader>
+              <DialogTitle>Pratinjau Rapor</DialogTitle>
+              <DialogDescription>Menampilkan detail performa keselamatan kerja karyawan.</DialogDescription>
+            </DialogHeader>
+          </div>
           <div className="flex flex-col items-center p-6 bg-muted/20">
             <div ref={reportRef} className="bg-white p-8 w-[210mm] min-h-[297mm] shadow-xl border-[6px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col" style={{ boxSizing: 'border-box' }}>
               {/* Header Rapor */}
