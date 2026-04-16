@@ -52,14 +52,14 @@ import {
   HardHat,
   Database,
   Lightbulb,
-  Target
+  Target,
+  BadgeCheck
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
   useFirestore, 
   useCollection, 
   useMemoFirebase,
-  useUser,
   useDoc,
   addDocumentNonBlocking,
   updateDocumentNonBlocking,
@@ -149,6 +149,7 @@ const NON_STAF_HEADERS = [
   "AktualCoaching", "TargetCoaching", "AchieveCoaching",
   "AktualPelanggaran", "TargetPelanggaran", "AchievePelanggaran",
   "AktualBMI", "TargetBMI", "AchieveBMI",
+  "AktualSport", "TargetBMI", "AchieveBMI",
   "AktualSport", "TargetSport", "AchieveSport",
   "AktualSmoke", "TargetSmoke", "AchieveSmoke",
   "Kejadian", "Achieve Kejadian", "Keterangan Kejadian",
@@ -547,33 +548,33 @@ export default function MasterDataPage() {
                   <h3 className="text-[10px] font-black uppercase text-accent mb-2 tracking-widest flex items-center gap-2"><Activity className="w-4 h-4" /> PERFORMANCE INDICATORS</h3>
                   <div className="border rounded-xl overflow-hidden shadow-sm">
                     <Table className="text-[10px] text-center">
-                      <TableHeader className="bg-muted/50"><TableRow className="h-8"><TableHead className="text-left py-0 h-8">Indikator</TableHead><TableHead className="text-center py-0 h-8">Target</TableHead><TableHead className="text-center py-0 h-8">Aktual</TableHead><TableHead className="text-center py-0 h-8 font-black">Achieve</TableHead></TableRow></TableHeader>
+                      <TableHeader className="bg-muted/50"><TableRow className="h-8"><TableHead className="text-left py-0 h-8 px-4">Indikator Keselamatan</TableHead><TableHead className="text-center py-0 h-8">Target</TableHead><TableHead className="text-center py-0 h-8">Aktual</TableHead><TableHead className="text-center py-0 h-8 font-black">Achieve</TableHead></TableRow></TableHeader>
                       <TableBody className="font-bold">
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Absensi Sakit</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenAktual}</TableCell><TableCell className="py-0 h-8 text-blue-600">{selectedReport?.absenAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Injury / Damage</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryAktual}</TableCell><TableCell className="py-0 h-8 text-red-600">{selectedReport?.injuryAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Absensi Sakit</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenAktual}</TableCell><TableCell className="py-0 h-8 text-blue-600">{selectedReport?.absenAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Injury / Damage</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryAktual}</TableCell><TableCell className="py-0 h-8 text-red-600">{selectedReport?.injuryAchieve}</TableCell></TableRow>
                         
                         {selectedReport?.kategori === 'Non Staf' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.coachingAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.coachingAchieve}</TableCell></TableRow>
                           </>
                         )}
                         {selectedReport?.kategori === 'HSE Officer' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">PK2B</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.pk2bAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Safety Talk</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.safetyTalkAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">RCCS</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.rccsAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">PK2B</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.pk2bAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Safety Talk</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.safetyTalkAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">RCCS</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.rccsAchieve}</TableCell></TableRow>
                           </>
                         )}
                         {selectedReport?.kategori === 'Staf' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">SAP</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.sapAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">SAP</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.sapAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
                           </>
                         )}
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Pelanggaran</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className="py-0 h-8 text-red-700">{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Pelanggaran</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className="py-0 h-8 text-red-700">{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
                       </TableBody>
                     </Table>
                   </div>

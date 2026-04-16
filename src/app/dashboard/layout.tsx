@@ -59,11 +59,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   
   const settings = settingsData || { companyName: 'HSE Guardian', companyLogoUrl: '' };
 
-  // Reset error logo jika URL berubah
-  useEffect(() => {
-    setLogoError(false);
-  }, [settings.companyLogoUrl]);
-
   // Menu navigasi dinamis
   const getNavItems = () => {
     if (isAdmin) {
@@ -74,7 +69,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       ];
     }
     
-    // Jika belum ada NIK, tampilkan Ruang Tunggu (Waiting Room)
+    // Ruang Tunggu jika belum ada NIK
     if (!userData?.nik) {
       return [
         { label: 'Ruang Tunggu', href: '/dashboard', icon: Clock },
@@ -159,7 +154,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <LogOut className="w-5 h-5 mr-3" />
             Keluar
           </Button>
-          <p className="text-[10px] text-sidebar-foreground/40 text-center mt-4">v1.1 HSE Guardian</p>
         </div>
       </aside>
 
@@ -216,7 +210,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <Button
                   key={item.href}
                   variant={pathname === item.href ? "secondary" : "ghost"}
-                  className="w-full justify-start"
+                  className="w-full justify-start text-white"
                   onClick={() => { router.push(item.href); setIsMobileMenuOpen(false); }}
                 >
                   <item.icon className="w-5 h-5 mr-3" />
