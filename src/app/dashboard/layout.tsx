@@ -64,7 +64,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setLogoError(false);
   }, [settings.companyLogoUrl]);
 
-  // Menu navigasi
+  // Menu navigasi dinamis
   const getNavItems = () => {
     if (isAdmin) {
       return [
@@ -74,7 +74,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       ];
     }
     
-    // Jika belum ada NIK, tampilkan Ruang Tunggu
+    // Jika belum ada NIK, tampilkan Ruang Tunggu (Waiting Room)
     if (!userData?.nik) {
       return [
         { label: 'Ruang Tunggu', href: '/dashboard', icon: Clock },

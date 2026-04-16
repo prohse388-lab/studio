@@ -73,7 +73,7 @@ export default function SettingsPage() {
   const [selectedUserForNik, setSelectedUserForNik] = useState('');
   const [nikInput, setNikInput] = useState('');
 
-  // Hydration fix for dates
+  // Hydration fix
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
@@ -279,7 +279,7 @@ export default function SettingsPage() {
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead><tr className="bg-muted/50 text-[10px] font-black uppercase"><th className="text-left p-4">User</th><th className="text-center p-4">Role</th><th className="text-right p-4">Aksi</th></tr></thead>
+                  <thead><tr className="bg-muted/50 text-[10px] font-black uppercase"><th className="text-left p-4">User</th><th className="text-center p-4">Role</th><th className="text-center p-4">Terdaftar</th><th className="text-right p-4">Aksi</th></tr></thead>
                   <tbody>
                     {allUsers?.map(u => {
                       const isAdmin = !!admins?.find(a => a.id === u.id);
@@ -289,6 +289,7 @@ export default function SettingsPage() {
                           <td className="p-4 text-center">
                             <Badge variant={isAdmin ? "default" : "secondary"} className="uppercase font-black text-[9px]">{isAdmin ? 'Administrator' : 'Karyawan'}</Badge>
                           </td>
+                          <td className="p-4 text-center text-xs text-muted-foreground">{u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID') : '-'}</td>
                           <td className="p-4 text-right">
                             {isAdmin ? (
                               <Button variant="ghost" size="sm" className="text-red-500 font-bold" onClick={() => handleRemoveAdmin(u.id)} disabled={u.id === currentUser?.uid}>Cabut Admin</Button>

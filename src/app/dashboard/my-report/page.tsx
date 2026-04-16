@@ -13,7 +13,8 @@ import {
   Loader2,
   FileSearch,
   AlertCircle,
-  HeartPulse
+  HeartPulse,
+  Target
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -175,7 +176,7 @@ export default function MyReportPage() {
             </div>
           </div>
 
-          {/* Personal Data */}
+          {/* Data Personal */}
           <section className="mb-6">
             <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-3 py-1 font-black text-[11px] uppercase mb-4 flex items-center gap-2"><User className="w-4 h-4" /> DATA PERSONAL</h2>
             <div className="grid grid-cols-2 gap-x-12 gap-y-2 px-6">
@@ -224,6 +225,7 @@ export default function MyReportPage() {
               </div>
             </div>
 
+            {/* Health Indicators */}
             <div>
               <h3 className="text-[10px] font-black uppercase text-blue-700 mb-2 tracking-widest flex items-center gap-2"><HeartPulse className="w-4 h-4" /> HEALTH INDICATORS</h3>
               <div className="border rounded-xl overflow-hidden shadow-sm">
@@ -239,7 +241,7 @@ export default function MyReportPage() {
             </div>
           </section>
 
-          {/* Concern */}
+          {/* Concern & Observation */}
           <section className="mb-6">
             <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-3 py-1 font-black text-[11px] uppercase mb-3 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> CONCERN & OBSERVASI</h2>
             <div className="grid grid-cols-12 gap-4 bg-red-50/10 p-4 rounded-xl border border-red-100">
@@ -256,16 +258,22 @@ export default function MyReportPage() {
             </div>
           </section>
 
-          {/* Development */}
+          {/* Program Pengembangan */}
           <section className="mb-8">
             <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-1 font-black text-[11px] uppercase mb-3 flex items-center gap-2"><Lightbulb className="w-4 h-4" /> PROGRAM PENGEMBANGAN</h2>
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 border rounded-xl bg-blue-50/20"><p className="text-[9px] font-black uppercase text-blue-900 mb-1">Pelatihan</p><p className="text-[11px] font-bold">{selectedReport.devPelatihan || '-'}</p></div>
-              <div className="p-4 border rounded-xl bg-blue-50/20"><p className="text-[9px] font-black uppercase text-blue-900 mb-1">Coaching Development</p><p className="text-[11px] font-bold">{selectedReport.devCoaching || '-'}</p></div>
+              <div className="p-4 border rounded-xl bg-blue-50/20">
+                <p className="text-[9px] font-black uppercase text-blue-900 mb-1 flex items-center gap-1"><Target className="w-3 h-3" /> Pelatihan</p>
+                <p className="text-[11px] font-bold">{selectedReport.devPelatihan || '-'}</p>
+              </div>
+              <div className="p-4 border rounded-xl bg-blue-50/20">
+                <p className="text-[9px] font-black uppercase text-blue-900 mb-1 flex items-center gap-1"><Target className="w-3 h-3" /> Coaching Development</p>
+                <p className="text-[11px] font-bold">{selectedReport.devCoaching || '-'}</p>
+              </div>
             </div>
           </section>
 
-          {/* Signatories */}
+          {/* Tanda Tangan */}
           <div className="mt-auto pt-8 border-t-2 grid grid-cols-3 gap-6 text-center">
             <div>
               <p className="text-[10px] font-black uppercase mb-14 italic">Disusun Oleh:</p>

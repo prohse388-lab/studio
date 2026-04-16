@@ -51,7 +51,8 @@ import {
   Users,
   HardHat,
   Database,
-  Lightbulb
+  Lightbulb,
+  Target
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -122,6 +123,23 @@ interface EmployeeSafety {
   tahun: string;
 }
 
+const STAF_HEADERS = [
+  "NIK", "Nama", "Departemen", "Jabatan",
+  "Absen Target", "Absen Aktual", "Absen Achieve",
+  "Injury Target", "Injury Aktual", "Injury Achieve",
+  "Yellow Card Target", "Yellow Card Aktual", "Yellow Card Achieve",
+  "SAP Target", "SAP Aktual", "SAP Achieve",
+  "P5M Target", "P5M Aktual", "P5M Achieve",
+  "Coaching Target", "Coaching Aktual", "Coaching Achieve",
+  "Pelanggaran Target", "Pelanggaran Aktual", "Pelanggaran Achieve",
+  "BMI Target", "BMI Aktual", "BMI Achieve",
+  "Sport Target", "Sport Aktual", "Sport Achieve",
+  "Smoke Target", "Smoke Aktual", "Smoke Achieve",
+  "Kejadian", "Achieve Kejadian", "Keterangan Kejadian",
+  "Pelatihan", "Coaching Dev",
+  "Bulan", "Tahun"
+];
+
 const NON_STAF_HEADERS = [
   "NIK", "Nama", "Departemen", "Jabatan", 
   "AbsenTarget", "Absen Aktual", "Absen Achieve",
@@ -154,26 +172,8 @@ const HSE_OFFICER_HEADERS = [
   "Bulan", "Tahun"
 ];
 
-const STAF_HEADERS = [
-  "NIK", "Nama", "Departemen", "Jabatan",
-  "Absen Target", "Absen Aktual", "Absen Achieve",
-  "Injury Target", "Injury Aktual", "Injury Achieve",
-  "Yellow Card Target", "Yellow Card Aktual", "Yellow Card Achieve",
-  "SAP Target", "SAP Aktual", "SAP Achieve",
-  "P5M Target", "P5M Aktual", "P5M Achieve",
-  "Coaching Target", "Coaching Aktual", "Coaching Achieve",
-  "Pelanggaran Target", "Pelanggaran Aktual", "Pelanggaran Achieve",
-  "BMI Target", "BMI Aktual", "BMI Achieve",
-  "Sport Target", "Sport Aktual", "Sport Achieve",
-  "Smoke Target", "Smoke Aktual", "Smoke Achieve",
-  "Kejadian", "Achieve Kejadian", "Keterangan Kejadian",
-  "Pelatihan", "Coaching Dev",
-  "Bulan", "Tahun"
-];
-
 export default function MasterDataPage() {
   const db = useFirestore();
-  const { user } = useUser();
   const { toast } = useToast();
   const reportRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -401,7 +401,10 @@ export default function MasterDataPage() {
           <Dialog open={isAddOpen} onOpenChange={(val) => { setIsAddOpen(val); if(!val) resetForm(); }}>
             <DialogTrigger asChild><Button className="rounded-xl shadow-lg font-bold"><Plus className="h-4 w-4 mr-2" /> Tambah Data</Button></DialogTrigger>
             <DialogContent className="max-w-5xl max-h-[90vh] overflow-auto">
-              <DialogHeader><DialogTitle className="text-xl font-black uppercase">Input Rapor HSE: {activeTab}</DialogTitle></DialogHeader>
+              <DialogHeader>
+                <DialogTitle className="text-xl font-black uppercase">Input Rapor HSE: {activeTab}</DialogTitle>
+                <DialogDescription>Masukkan data performa HSE secara manual untuk kategori {activeTab}.</DialogDescription>
+              </DialogHeader>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-4">
                 <div className="space-y-2"><Label className="text-xs font-bold uppercase">NIK</Label><Input className="rounded-xl" value={formData.nik} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
                 <div className="space-y-2"><Label className="text-xs font-bold uppercase">Nama</Label><Input className="rounded-xl" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
@@ -502,12 +505,10 @@ export default function MasterDataPage() {
 
       <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
         <DialogContent className="max-w-[900px] max-h-[95vh] overflow-auto p-0 bg-white">
-          <div className="sr-only">
-            <DialogHeader>
-              <DialogTitle>Pratinjau Rapor</DialogTitle>
-              <DialogDescription>Menampilkan detail performa keselamatan kerja karyawan.</DialogDescription>
-            </DialogHeader>
-          </div>
+          <DialogHeader className="sr-only">
+            <DialogTitle>Pratinjau Rapor HSE</DialogTitle>
+            <DialogDescription>Detail performa kesehatan dan keselamatan kerja karyawan.</DialogDescription>
+          </DialogHeader>
           <div className="flex flex-col items-center p-6 bg-muted/20">
             <div ref={reportRef} className="bg-white p-8 w-[210mm] min-h-[297mm] shadow-xl border-[6px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col" style={{ boxSizing: 'border-box' }}>
               {/* Header Rapor */}
@@ -529,6 +530,7 @@ export default function MasterDataPage() {
                 </div>
               </div>
 
+              {/* Data Personal */}
               <section className="mb-6">
                 <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-3 py-1 font-black text-[11px] uppercase mb-4 flex items-center gap-2"><User className="w-4 h-4" /> DATA PERSONAL</h2>
                 <div className="grid grid-cols-2 gap-x-12 gap-y-2 px-6">
@@ -539,6 +541,7 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
+              {/* Performance Indicators */}
               <section className="mb-6 grid grid-cols-1 gap-6">
                 <div>
                   <h3 className="text-[10px] font-black uppercase text-accent mb-2 tracking-widest flex items-center gap-2"><Activity className="w-4 h-4" /> PERFORMANCE INDICATORS</h3>
@@ -576,6 +579,7 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
+                {/* Health Indicators */}
                 <div>
                   <h3 className="text-[10px] font-black uppercase text-blue-700 mb-2 tracking-widest flex items-center gap-2"><HeartPulse className="w-4 h-4" /> HEALTH INDICATORS</h3>
                   <div className="border rounded-xl overflow-hidden shadow-sm">
@@ -591,6 +595,7 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
+              {/* Concern & Observasi */}
               <section className="mb-6">
                 <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-3 py-1 font-black text-[11px] uppercase mb-3 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> CONCERN & OBSERVASI</h2>
                 <div className="grid grid-cols-12 gap-4 bg-red-50/10 p-4 rounded-xl border border-red-100">
@@ -607,14 +612,22 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
+              {/* Program Pengembangan */}
               <section className="mb-8">
                 <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-1 font-black text-[11px] uppercase mb-3 flex items-center gap-2"><Lightbulb className="w-4 h-4" /> PROGRAM PENGEMBANGAN</h2>
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 border rounded-xl bg-blue-50/20"><p className="text-[9px] font-black uppercase text-blue-900 mb-1">Pelatihan</p><p className="text-[11px] font-bold">{selectedReport?.devPelatihan || '-'}</p></div>
-                  <div className="p-4 border rounded-xl bg-blue-50/20"><p className="text-[9px] font-black uppercase text-blue-900 mb-1">Coaching Development</p><p className="text-[11px] font-bold">{selectedReport?.devCoaching || '-'}</p></div>
+                  <div className="p-4 border rounded-xl bg-blue-50/20">
+                    <p className="text-[9px] font-black uppercase text-blue-900 mb-1 flex items-center gap-1"><Target className="w-3 h-3" /> Pelatihan</p>
+                    <p className="text-[11px] font-bold">{selectedReport?.devPelatihan || '-'}</p>
+                  </div>
+                  <div className="p-4 border rounded-xl bg-blue-50/20">
+                    <p className="text-[9px] font-black uppercase text-blue-900 mb-1 flex items-center gap-1"><Target className="w-3 h-3" /> Coaching Development</p>
+                    <p className="text-[11px] font-bold">{selectedReport?.devCoaching || '-'}</p>
+                  </div>
                 </div>
               </section>
 
+              {/* Tanda Tangan */}
               <div className="mt-auto pt-8 border-t-2 grid grid-cols-3 gap-6 text-center">
                 <div>
                   <p className="text-[10px] font-black uppercase mb-14 italic">Disusun Oleh:</p>
