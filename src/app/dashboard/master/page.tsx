@@ -168,7 +168,7 @@ const HSE_OFFICER_HEADERS = [
 ];
 
 const STAF_HEADERS = [
-  "NIK", "Nama", "Departemen", "Jabatan", "Kategori",
+  "NIK", "Nama", "Departemen", "Jabatan",
   "Absen Target", "Absen Aktual", "Absen Achieve",
   "Injury Target", "Injury Aktual", "Injury Achieve",
   "Yellow Card Target", "Yellow Card Aktual", "Yellow Card Achieve",
@@ -376,18 +376,18 @@ export default function MasterDataPage() {
           } else {
             mapped = {
               nik: String(row[0] || ''), nama: String(row[1] || ''), dept: String(row[2] || ''), jabatan: String(row[3] || ''), kategori: 'Staf',
-              absenTarget: String(row[5] || '0'), absenAktual: String(row[6] || '0'), absenAchieve: String(row[7] || '100%'),
-              injuryTarget: String(row[8] || '0'), injuryAktual: String(row[9] || '0'), injuryAchieve: String(row[10] || '100%'),
-              yellowCardTarget: String(row[11] || '0'), yellowCardAktual: String(row[12] || '0'), yellowCardAchieve: String(row[13] || '100%'),
-              sapTarget: String(row[14] || '0'), sapAktual: String(row[15] || '0'), sapAchieve: String(row[16] || '100%'),
-              p5mTarget: String(row[17] || '0'), p5mAktual: String(row[18] || '0'), p5mAchieve: String(row[19] || '100%'),
-              coachingTarget: String(row[20] || '0'), coachingAktual: String(row[21] || '0'), coachingAchieve: String(row[22] || '100%'),
-              pelanggaranTarget: String(row[23] || '0'), pelanggaranAktual: String(row[24] || '0'), pelanggaranAchieve: String(row[25] || '100%'),
-              bmiTarget: String(row[26] || 'Normal'), bmiAktual: String(row[27] || '22'), bmiAchieve: String(row[28] || '100%'),
-              sportTarget: String(row[29] || '12'), sportAktual: String(row[30] || '12'), sportAchieve: String(row[31] || '100%'),
-              smokeTarget: String(row[32] || 'Tidak'), smokeAktual: String(row[33] || 'Tidak'), smokeAchieve: String(row[34] || '100%'),
-              catatanKejadian: String(row[35] || ''), catatanAchieve: String(row[36] || ''), catatanKeterangan: String(row[37] || ''),
-              devPelatihan: String(row[38] || ''), devCoaching: String(row[39] || ''), bulan: String(row[40] || ''), tahun: String(row[41] || '')
+              absenTarget: String(row[4] || '0'), absenAktual: String(row[5] || '0'), absenAchieve: String(row[6] || '100%'),
+              injuryTarget: String(row[7] || '0'), injuryAktual: String(row[8] || '0'), injuryAchieve: String(row[9] || '100%'),
+              yellowCardTarget: String(row[10] || '0'), yellowCardAktual: String(row[11] || '0'), yellowCardAchieve: String(row[12] || '100%'),
+              sapTarget: String(row[13] || '0'), sapAktual: String(row[14] || '0'), sapAchieve: String(row[15] || '100%'),
+              p5mTarget: String(row[16] || '0'), p5mAktual: String(row[17] || '0'), p5mAchieve: String(row[18] || '100%'),
+              coachingTarget: String(row[19] || '0'), coachingAktual: String(row[20] || '0'), coachingAchieve: String(row[21] || '100%'),
+              pelanggaranTarget: String(row[22] || '0'), pelanggaranAktual: String(row[23] || '0'), pelanggaranAchieve: String(row[24] || '100%'),
+              bmiTarget: String(row[25] || 'Normal'), bmiAktual: String(row[26] || '22'), bmiAchieve: String(row[27] || '100%'),
+              sportTarget: String(row[28] || '12'), sportAktual: String(row[29] || '12'), sportAchieve: String(row[30] || '100%'),
+              smokeTarget: String(row[31] || 'Tidak'), smokeAktual: String(row[32] || 'Tidak'), smokeAchieve: String(row[33] || '100%'),
+              catatanKejadian: String(row[34] || ''), catatanAchieve: String(row[35] || ''), catatanKeterangan: String(row[36] || ''),
+              devPelatihan: String(row[37] || ''), devCoaching: String(row[38] || ''), bulan: String(row[39] || ''), tahun: String(row[40] || '')
             };
           }
           addDocumentNonBlocking(collection(db, 'employees'), mapped);
@@ -404,7 +404,9 @@ export default function MasterDataPage() {
       <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx" onChange={handleImportExcel} />
       <div className="bg-white rounded-2xl shadow-sm border p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-black font-headline text-primary uppercase flex items-center gap-2"><Database className="h-6 w-6" /> Manajemen Data HSE</h1>
+          <h1 className="text-2xl font-black font-headline text-primary uppercase tracking-tight flex items-center gap-2">
+            <Database className="h-6 w-6" /> Manajemen Data HSE
+          </h1>
           <p className="text-sm text-muted-foreground italic font-medium">Kelola indikator keselamatan berdasarkan kategori peran karyawan.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -415,7 +417,10 @@ export default function MasterDataPage() {
           <Dialog open={isAddOpen} onOpenChange={(val) => { setIsAddOpen(val); if(!val) resetForm(); }}>
             <DialogTrigger asChild><Button className="rounded-xl shadow-lg font-bold"><Plus className="h-4 w-4 mr-2" /> Tambah Data {activeTab}</Button></DialogTrigger>
             <DialogContent className="max-w-5xl max-h-[90vh] overflow-auto">
-              <DialogHeader><DialogTitle className="text-xl font-black uppercase tracking-tight">Input Rapor HSE: {activeTab}</DialogTitle><DialogDescription>Masukkan detail performa K3L untuk kategori {activeTab}.</DialogDescription></DialogHeader>
+              <DialogHeader>
+                <DialogTitle className="text-xl font-black uppercase tracking-tight">Input Rapor HSE: {activeTab}</DialogTitle>
+                <DialogDescription>Masukkan detail performa K3L untuk kategori {activeTab}.</DialogDescription>
+              </DialogHeader>
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 py-4">
                 <div className="md:col-span-12 border-b pb-6">
                   <h3 className="font-black text-primary flex items-center gap-2 text-base uppercase mb-4"><User className="h-4 w-4" /> Personal Data</h3>
@@ -426,8 +431,6 @@ export default function MasterDataPage() {
                     <div className="space-y-2"><Label className="text-xs font-bold uppercase">Jabatan</Label><Input className="rounded-xl" value={formData.jabatan} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
                   </div>
                 </div>
-                {/* Specific Sections for Input (BMI, Leading, Lagging) - Shortened for brevity */}
-                <div className="md:col-span-12"><h3 className="font-black text-accent flex items-center gap-2 text-base uppercase mb-4"><Activity className="h-4 w-4" /> Lagging & Leading Indicators</h3><p className="text-xs text-muted-foreground italic">Gunakan grid di bawah untuk melengkapi data performa periode ini.</p></div>
               </div>
               <DialogFooter><Button variant="outline" onClick={() => setIsAddOpen(false)}>Batal</Button><Button className="font-bold px-10" onClick={handleSave}>Simpan Data</Button></DialogFooter>
             </DialogContent>
@@ -465,7 +468,6 @@ export default function MasterDataPage() {
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-red-600" onClick={() => handleDelete(item.id)}><Trash2 className="h-4 w-4" /></Button>
                       </div>
                     </TableCell>
-                    {/* Render Cells based on activeTab logic */}
                     <TableCell className="font-black text-primary">{item.nik}</TableCell>
                     <TableCell className="font-bold">{item.nama}</TableCell>
                     <TableCell>{item.dept}</TableCell>
@@ -484,8 +486,35 @@ export default function MasterDataPage() {
                         <TableCell>{item.catatanKejadian}</TableCell><TableCell className="text-center font-bold">{item.catatanAchieve}</TableCell><TableCell className="italic text-[10px]">{item.catatanKeterangan}</TableCell>
                         <TableCell>{item.devPelatihan}</TableCell><TableCell>{item.devCoaching}</TableCell><TableCell className="font-bold">{item.bulan}</TableCell><TableCell className="font-black">{item.tahun}</TableCell>
                       </>
+                    ) : activeTab === 'HSE Officer' ? (
+                      <>
+                        <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center font-black text-blue-600">{item.absenAchieve}</TableCell>
+                        <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center font-black text-red-600">{item.injuryAchieve}</TableCell>
+                        <TableCell className="text-center">{item.pk2bTarget}</TableCell><TableCell className="text-center">{item.pk2bAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.pk2bAchieve}</TableCell>
+                        <TableCell className="text-center">{item.safetyTalkTarget}</TableCell><TableCell className="text-center">{item.safetyTalkAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.safetyTalkAchieve}</TableCell>
+                        <TableCell className="text-center">{item.rccsTarget}</TableCell><TableCell className="text-center">{item.rccsAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.rccsAchieve}</TableCell>
+                        <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center font-black text-red-700">{item.pelanggaranAchieve}</TableCell>
+                        <TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.bmiAchieve}</TableCell>
+                        <TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.sportAchieve}</TableCell>
+                        <TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.smokeAchieve}</TableCell>
+                        <TableCell>{item.catatanKejadian}</TableCell><TableCell className="text-center font-bold">{item.catatanAchieve}</TableCell><TableCell className="italic text-[10px]">{item.catatanKeterangan}</TableCell>
+                        <TableCell>{item.devPelatihan}</TableCell><TableCell>{item.devCoaching}</TableCell><TableCell className="font-bold">{item.bulan}</TableCell><TableCell className="font-black">{item.tahun}</TableCell>
+                      </>
                     ) : (
-                      <TableCell colSpan={40} className="italic text-muted-foreground">Detail lainnya ditampilkan sesuai kategori...</TableCell>
+                      <>
+                        <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center font-black text-blue-600">{item.absenAchieve}</TableCell>
+                        <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center font-black text-red-600">{item.injuryAchieve}</TableCell>
+                        <TableCell className="text-center">{item.yellowCardTarget}</TableCell><TableCell className="text-center">{item.yellowCardAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.yellowCardAchieve}</TableCell>
+                        <TableCell className="text-center">{item.sapTarget}</TableCell><TableCell className="text-center">{item.sapAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.sapAchieve}</TableCell>
+                        <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.p5mAchieve}</TableCell>
+                        <TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.coachingAchieve}</TableCell>
+                        <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center font-black text-red-700">{item.pelanggaranAchieve}</TableCell>
+                        <TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.bmiAchieve}</TableCell>
+                        <TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.sportAchieve}</TableCell>
+                        <TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.smokeAchieve}</TableCell>
+                        <TableCell>{item.catatanKejadian}</TableCell><TableCell className="text-center font-bold">{item.catatanAchieve}</TableCell><TableCell className="italic text-[10px]">{item.catatanKeterangan}</TableCell>
+                        <TableCell>{item.devPelatihan}</TableCell><TableCell>{item.devCoaching}</TableCell><TableCell className="font-bold">{item.bulan}</TableCell><TableCell className="font-black">{item.tahun}</TableCell>
+                      </>
                     )}
                   </TableRow>
                 ))}
@@ -497,7 +526,12 @@ export default function MasterDataPage() {
 
       <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
         <DialogContent className="max-w-[900px] max-h-[95vh] overflow-auto p-0 bg-white shadow-none border-none">
-          <div className="sr-only"><DialogHeader><DialogTitle>Pratinjau Rapor HSE</DialogTitle><DialogDescription>Visualisasi dokumen rapor kinerja HSE</DialogDescription></DialogHeader></div>
+          <div className="sr-only">
+            <DialogHeader>
+              <DialogTitle>Pratinjau Rapor HSE</DialogTitle>
+              <DialogDescription>Visualisasi dokumen rapor kinerja HSE</DialogDescription>
+            </DialogHeader>
+          </div>
           <div className="flex flex-col items-center p-6 bg-muted/20">
             <div ref={reportRef} className="bg-white p-8 w-[210mm] min-h-[297mm] shadow-xl border-[6px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col" style={{ boxSizing: 'border-box' }}>
               <div className="flex items-start justify-between border-b-4 border-primary pb-3 mb-6">
@@ -528,7 +562,6 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Dynamic Tables Based on Category */}
               <section className="mb-6 grid grid-cols-1 gap-6">
                 <div>
                   <h3 className="text-[10px] font-black uppercase text-accent mb-2 tracking-widest flex items-center gap-2"><Activity className="w-4 h-4" /> PERFORMANCE INDICATORS</h3>
@@ -549,6 +582,14 @@ export default function MasterDataPage() {
                           <>
                             <TableRow className="h-8"><TableCell className="text-left py-0 h-8">PK2B</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.pk2bAchieve}</TableCell></TableRow>
                             <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Safety Talk</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.safetyTalkAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">RCCS</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.rccsAchieve}</TableCell></TableRow>
+                          </>
+                        )}
+                        {selectedReport?.kategori === 'Staf' && (
+                          <>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">SAP</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.sapAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
                           </>
                         )}
                         <TableRow className="h-8"><TableCell className="text-left py-0 h-8">Pelanggaran</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className="py-0 h-8 text-red-700">{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
@@ -610,7 +651,7 @@ export default function MasterDataPage() {
                 <div>
                   <p className="text-[10px] font-black uppercase mb-14 italic">Disetujui:</p>
                   <p className="text-[11px] font-black underline uppercase">{settingsData?.approvedByName || 'Syaiful Anwar'}</p>
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase">{settingsData?.approvedByTitle || 'PJO / Project Manager'}</p>
+                  <p className="text-[9px] font-bold text-muted-foreground uppercase">{settingsData?.approvedByTitle || 'Project Manager'}</p>
                 </div>
               </div>
             </div>
