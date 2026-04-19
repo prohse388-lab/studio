@@ -21,10 +21,13 @@
         },
         "preparedByName": { "type": "string" },
         "preparedByTitle": { "type": "string" },
+        "preparedBySignUrl": { "type": "string" },
         "acknowledgedByName": { "type": "string" },
         "acknowledgedByTitle": { "type": "string" },
+        "acknowledgedBySignUrl": { "type": "string" },
         "approvedByName": { "type": "string" },
-        "approvedByTitle": { "type": "string" }
+        "approvedByTitle": { "type": "string" },
+        "approvedBySignUrl": { "type": "string" }
       },
       "required": [
         "id",

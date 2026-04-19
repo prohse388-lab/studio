@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useMemo, useEffect } from 'react';
@@ -6,7 +7,6 @@ import {
   ShieldCheck, 
   User, 
   Activity, 
-  TrendingUp, 
   AlertTriangle, 
   Lightbulb, 
   Download,
@@ -269,18 +269,33 @@ export default function MyReportPage() {
 
           {/* Tanda Tangan */}
           <div className="mt-auto pt-8 border-t-2 grid grid-cols-3 gap-6 text-center">
-            <div>
-              <p className="text-[10px] font-black uppercase mb-14 italic">Disusun Oleh:</p>
+            <div className="flex flex-col items-center">
+              <p className="text-[10px] font-black uppercase mb-1 italic">Disusun Oleh:</p>
+              <div className="h-16 flex items-center justify-center mb-1">
+                {settingsData?.preparedBySignUrl && (
+                  <img src={settingsData.preparedBySignUrl} alt="TTD" className="max-h-full object-contain" crossOrigin="anonymous" />
+                )}
+              </div>
               <p className="text-[11px] font-black underline uppercase">{settingsData?.preparedByName || '-'}</p>
               <p className="text-[9px] font-bold text-muted-foreground uppercase">{settingsData?.preparedByTitle || 'HSE Officer'}</p>
             </div>
-            <div>
-              <p className="text-[10px] font-black uppercase mb-14 italic">Diketahui:</p>
+            <div className="flex flex-col items-center">
+              <p className="text-[10px] font-black uppercase mb-1 italic">Diketahui:</p>
+              <div className="h-16 flex items-center justify-center mb-1">
+                {settingsData?.acknowledgedBySignUrl && (
+                  <img src={settingsData.acknowledgedBySignUrl} alt="TTD" className="max-h-full object-contain" crossOrigin="anonymous" />
+                )}
+              </div>
               <p className="text-[11px] font-black underline uppercase">{settingsData?.acknowledgedByName || '-'}</p>
               <p className="text-[9px] font-bold text-muted-foreground uppercase">{settingsData?.acknowledgedByTitle || 'HSE Superintendent'}</p>
             </div>
-            <div>
-              <p className="text-[10px] font-black uppercase mb-14 italic">Disetujui:</p>
+            <div className="flex flex-col items-center">
+              <p className="text-[10px] font-black uppercase mb-1 italic">Disetujui:</p>
+              <div className="h-16 flex items-center justify-center mb-1">
+                {settingsData?.approvedBySignUrl && (
+                  <img src={settingsData.approvedBySignUrl} alt="TTD" className="max-h-full object-contain" crossOrigin="anonymous" />
+                )}
+              </div>
               <p className="text-[11px] font-black underline uppercase">{settingsData?.approvedByName || '-'}</p>
               <p className="text-[9px] font-bold text-muted-foreground uppercase">{settingsData?.approvedByTitle || 'Project Manager'}</p>
             </div>

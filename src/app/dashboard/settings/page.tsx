@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -24,13 +25,13 @@ import {
   Users, 
   Link as LinkIcon,
   ShieldAlert,
-  Clock,
   Edit2,
   Trash2,
   Settings2,
   User as UserIcon,
   Database,
-  PenTool
+  PenTool,
+  Fingerprint
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -69,10 +70,13 @@ export default function SettingsPage() {
   const [signatories, setSignatories] = useState({
     preparedByName: '',
     preparedByTitle: 'HSE Officer',
+    preparedBySignUrl: '',
     acknowledgedByName: '',
     acknowledgedByTitle: 'HSE Superintendent',
+    acknowledgedBySignUrl: '',
     approvedByName: '',
-    approvedByTitle: 'Project Manager'
+    approvedByTitle: 'Project Manager',
+    approvedBySignUrl: ''
   });
 
   const [localCompanyName, setLocalCompanyName] = useState('');
@@ -89,10 +93,13 @@ export default function SettingsPage() {
       setSignatories({
         preparedByName: settingsData.preparedByName || '',
         preparedByTitle: settingsData.preparedByTitle || 'HSE Officer',
+        preparedBySignUrl: settingsData.preparedBySignUrl || '',
         acknowledgedByName: settingsData.acknowledgedByName || '',
         acknowledgedByTitle: settingsData.acknowledgedByTitle || 'HSE Superintendent',
+        acknowledgedBySignUrl: settingsData.acknowledgedBySignUrl || '',
         approvedByName: settingsData.approvedByName || '',
-        approvedByTitle: settingsData.approvedByTitle || 'Project Manager'
+        approvedByTitle: settingsData.approvedByTitle || 'Project Manager',
+        approvedBySignUrl: settingsData.approvedBySignUrl || ''
       });
     }
   }, [settingsData]);
@@ -160,9 +167,7 @@ export default function SettingsPage() {
     }
     const confirmDelete = window.confirm("Hapus pengguna ini dari database? Tindakan ini tidak dapat dibatalkan.");
     if (confirmDelete) {
-      // Hapus dari koleksi users
       deleteDocumentNonBlocking(doc(db, 'users', uid));
-      // Hapus dari koleksi roles_admin jika ada
       deleteDocumentNonBlocking(doc(db, 'roles_admin', uid));
       toast({ title: "Berhasil", description: "Data pengguna telah dihapus dari sistem." });
     }
@@ -239,13 +244,6 @@ export default function SettingsPage() {
                         className="rounded-xl h-11"
                       />
                     </div>
-                    <div className="bg-white/80 p-3 rounded-xl border space-y-2">
-                      <p className="text-[10px] font-bold text-blue-700 uppercase">Tips Direct Link:</p>
-                      <ul className="text-[9px] text-muted-foreground space-y-1 list-disc pl-3">
-                        <li><b>ImgBB:</b> Pilih "Direct Link" setelah upload.</li>
-                        <li><b>Drive:</b> Gunakan format <code>https://drive.google.com/uc?id=FILE_ID</code></li>
-                      </ul>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -263,12 +261,13 @@ export default function SettingsPage() {
                 </div>
                 <div>
                   <CardTitle className="text-xl font-black uppercase tracking-tight">Penandatangan Rapor</CardTitle>
-                  <CardDescription>Kelola nama dan jabatan yang akan tercantum di bagian bawah laporan PDF.</CardDescription>
+                  <CardDescription>Kelola nama, jabatan, dan link tanda tangan digital.</CardDescription>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-8">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {/* Disusun Oleh */}
                 <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
                   <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">Disusun Oleh</h3>
                   <div className="space-y-2">
@@ -279,7 +278,12 @@ export default function SettingsPage() {
                     <Label className="text-[10px] font-bold uppercase">Jabatan</Label>
                     <Input className="rounded-xl" value={signatories.preparedByTitle} onChange={e => setSignatories({...signatories, preparedByTitle: e.target.value})} />
                   </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase flex items-center gap-1"><Fingerprint className="w-3 h-3" /> Link Tanda Tangan</Label>
+                    <Input className="rounded-xl text-xs" placeholder="URL Gambar TTD" value={signatories.preparedBySignUrl} onChange={e => setSignatories({...signatories, preparedBySignUrl: e.target.value})} />
+                  </div>
                 </div>
+                {/* Diketahui */}
                 <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
                   <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">Diketahui</h3>
                   <div className="space-y-2">
@@ -290,7 +294,12 @@ export default function SettingsPage() {
                     <Label className="text-[10px] font-bold uppercase">Jabatan</Label>
                     <Input className="rounded-xl" value={signatories.acknowledgedByTitle} onChange={e => setSignatories({...signatories, acknowledgedByTitle: e.target.value})} />
                   </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase flex items-center gap-1"><Fingerprint className="w-3 h-3" /> Link Tanda Tangan</Label>
+                    <Input className="rounded-xl text-xs" placeholder="URL Gambar TTD" value={signatories.acknowledgedBySignUrl} onChange={e => setSignatories({...signatories, acknowledgedBySignUrl: e.target.value})} />
+                  </div>
                 </div>
+                {/* Disetujui */}
                 <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
                   <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">Disetujui</h3>
                   <div className="space-y-2">
@@ -300,6 +309,10 @@ export default function SettingsPage() {
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase">Jabatan</Label>
                     <Input className="rounded-xl" value={signatories.approvedByTitle} onChange={e => setSignatories({...signatories, approvedByTitle: e.target.value})} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-bold uppercase flex items-center gap-1"><Fingerprint className="w-3 h-3" /> Link Tanda Tangan</Label>
+                    <Input className="rounded-xl text-xs" placeholder="URL Gambar TTD" value={signatories.approvedBySignUrl} onChange={e => setSignatories({...signatories, approvedBySignUrl: e.target.value})} />
                   </div>
                 </div>
               </div>
