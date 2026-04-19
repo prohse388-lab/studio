@@ -9,6 +9,14 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from '@/components/ui/badge';
 import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from '@/components/ui/dialog';
+import { 
   ImageIcon, 
   Loader2, 
   Save, 
@@ -26,7 +34,10 @@ import {
   PenTool,
   User as UserIcon,
   Briefcase,
-  Database
+  Database,
+  Edit2,
+  Trash2,
+  Settings2
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -36,7 +47,8 @@ import {
   useMemoFirebase, 
   useUser,
   setDocumentNonBlocking,
-  deleteDocumentNonBlocking
+  deleteDocumentNonBlocking,
+  updateDocumentNonBlocking
 } from '@/firebase';
 
 export default function SettingsPage() {
@@ -56,6 +68,10 @@ export default function SettingsPage() {
   const adminQuery = useMemoFirebase(() => collection(db, 'roles_admin'), [db]);
   const { data: admins } = useCollection(adminQuery);
 
+  // States for Edit User Dialog
+  const [isEditUserOpen, setIsEditUserOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<any>(null);
+
   // Signatory States
   const [signatories, setSignatories] = useState({
     preparedByName: '',
@@ -72,12 +88,6 @@ export default function SettingsPage() {
   
   const [selectedUserForNik, setSelectedUserForNik] = useState('');
   const [nikInput, setNikInput] = useState('');
-
-  // Hydration fix
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (settingsData) {
@@ -135,7 +145,36 @@ export default function SettingsPage() {
     toast({ title: "Akses Dicabut", description: "Email tersebut sekarang berstatus sebagai karyawan biasa." });
   };
 
-  if (isLoading) return <div className="flex justify-center p-20"><Loader2 className="animate-spin" /></div>;
+  const handleEditUser = (user: any) => {
+    setEditingUser({ ...user });
+    setIsEditUserOpen(true);
+  };
+
+  const handleSaveUserEdit = () => {
+    if (!editingUser?.id) return;
+    updateDocumentNonBlocking(doc(db, 'users', editingUser.id), {
+      displayName: editingUser.displayName,
+      nik: editingUser.nik
+    });
+    toast({ title: "Berhasil", description: "Profil pengguna telah diperbarui." });
+    setIsEditUserOpen(false);
+  };
+
+  const handleDeleteUser = (uid: string) => {
+    if (uid === currentUser?.uid) {
+      toast({ title: "Gagal", description: "Anda tidak bisa menghapus akun Anda sendiri.", variant: "destructive" });
+      return;
+    }
+    const confirmDelete = window.confirm("Hapus pengguna ini dari sistem? Akses masuk akan dicabut.");
+    if (confirmDelete) {
+      deleteDocumentNonBlocking(doc(db, 'users', uid));
+      // Jika dia admin, hapus juga dari roles_admin
+      deleteDocumentNonBlocking(doc(db, 'roles_admin', uid));
+      toast({ title: "Berhasil", description: "Pengguna telah dihapus dari sistem." });
+    }
+  };
+
+  if (isLoading) return <div className="flex justify-center p-20"><Loader2 className="animate-spin text-primary h-10 w-10" /></div>;
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-20">
@@ -177,7 +216,7 @@ export default function SettingsPage() {
               </div>
               
               <div className="space-y-4">
-                <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Logo Digital Perusahaan</Label>
+                <Label className="text-sm font-black uppercase tracking-widest text-muted-foreground">Logo Digital Perusahaan (Link URL)</Label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed bg-muted/20">
                     <div className="w-32 h-32 bg-white rounded-xl border-2 flex items-center justify-center overflow-hidden mb-4 shadow-sm">
@@ -206,13 +245,17 @@ export default function SettingsPage() {
                         className="rounded-xl h-11"
                       />
                     </div>
-                    <div className="bg-white/80 p-3 rounded-xl border text-[10px] text-muted-foreground leading-tight italic">
-                      Gunakan link yang berakhir dengan .png, .jpg, atau .jpeg.
+                    <div className="bg-white/80 p-3 rounded-xl border space-y-2">
+                      <p className="text-[10px] font-bold text-blue-700 uppercase">Tips Direct Link:</p>
+                      <ul className="text-[9px] text-muted-foreground space-y-1 list-disc pl-3">
+                        <li><b>ImgBB:</b> Pilih "Direct Link" setelah upload.</li>
+                        <li><b>Drive:</b> Gunakan format <code>https://drive.google.com/uc?id=FILE_ID</code></li>
+                      </ul>
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="flex justify-end"><Button size="lg" className="rounded-xl font-black px-12" onClick={handleSaveAll}><Save className="mr-2" /> Simpan Perubahan</Button></div>
+              <div className="flex justify-end"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2" /> Simpan Perubahan</Button></div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -232,41 +275,41 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="p-8">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed">
+                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
                   <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">Disusun Oleh</h3>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label>
-                    <Input value={signatories.preparedByName} onChange={e => setSignatories({...signatories, preparedByName: e.target.value})} />
+                    <Input className="rounded-xl" value={signatories.preparedByName} onChange={e => setSignatories({...signatories, preparedByName: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase">Jabatan</Label>
-                    <Input value={signatories.preparedByTitle} onChange={e => setSignatories({...signatories, preparedByTitle: e.target.value})} />
+                    <Input className="rounded-xl" value={signatories.preparedByTitle} onChange={e => setSignatories({...signatories, preparedByTitle: e.target.value})} />
                   </div>
                 </div>
-                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed">
+                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
                   <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">Diketahui</h3>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label>
-                    <Input value={signatories.acknowledgedByName} onChange={e => setSignatories({...signatories, acknowledgedByName: e.target.value})} />
+                    <Input className="rounded-xl" value={signatories.acknowledgedByName} onChange={e => setSignatories({...signatories, acknowledgedByName: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase">Jabatan</Label>
-                    <Input value={signatories.acknowledgedByTitle} onChange={e => setSignatories({...signatories, acknowledgedByTitle: e.target.value})} />
+                    <Input className="rounded-xl" value={signatories.acknowledgedByTitle} onChange={e => setSignatories({...signatories, acknowledgedByTitle: e.target.value})} />
                   </div>
                 </div>
-                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed">
+                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
                   <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">Disetujui</h3>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label>
-                    <Input value={signatories.approvedByName} onChange={e => setSignatories({...signatories, approvedByName: e.target.value})} />
+                    <Input className="rounded-xl" value={signatories.approvedByName} onChange={e => setSignatories({...signatories, approvedByName: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-[10px] font-bold uppercase">Jabatan</Label>
-                    <Input value={signatories.approvedByTitle} onChange={e => setSignatories({...signatories, approvedByTitle: e.target.value})} />
+                    <Input className="rounded-xl" value={signatories.approvedByTitle} onChange={e => setSignatories({...signatories, approvedByTitle: e.target.value})} />
                   </div>
                 </div>
               </div>
-              <div className="flex justify-end mt-8"><Button size="lg" className="rounded-xl font-black px-12" onClick={handleSaveAll}><Save className="mr-2" /> Simpan Penandatangan</Button></div>
+              <div className="flex justify-end mt-8"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2" /> Simpan Penandatangan</Button></div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -274,28 +317,68 @@ export default function SettingsPage() {
         <TabsContent value="admins">
           <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
             <CardHeader className="bg-yellow-50/50">
-              <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><Clock className="h-6 w-6 text-yellow-600" /> Daftar Pengguna & Akses</CardTitle>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><Clock className="h-6 w-6 text-yellow-600" /> Manajemen Akun Pengguna</CardTitle>
+                  <CardDescription>Kelola hak akses admin dan integritas profil seluruh pengguna terdaftar.</CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead><tr className="bg-muted/50 text-[10px] font-black uppercase"><th className="text-left p-4">User</th><th className="text-center p-4">Role</th><th className="text-center p-4">Terdaftar</th><th className="text-right p-4">Aksi</th></tr></thead>
+                  <thead><tr className="bg-muted/50 text-[10px] font-black uppercase"><th className="text-left p-4">Info User</th><th className="text-center p-4">Status NIK</th><th className="text-center p-4">Akses Sistem</th><th className="text-center p-4">Terdaftar</th><th className="text-right p-4">Aksi Kontrol</th></tr></thead>
                   <tbody>
                     {allUsers?.map(u => {
                       const isAdmin = !!admins?.find(a => a.id === u.id);
                       return (
                         <tr key={u.id} className="border-b hover:bg-muted/5 transition-colors">
-                          <td className="p-4"><div className="flex flex-col"><span className="font-bold">{u.displayName}</span><span className="text-xs text-muted-foreground">{u.email}</span></div></td>
-                          <td className="p-4 text-center">
-                            <Badge variant={isAdmin ? "default" : "secondary"} className="uppercase font-black text-[9px]">{isAdmin ? 'Administrator' : 'Karyawan'}</Badge>
+                          <td className="p-4">
+                            <div className="flex items-center gap-3">
+                              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-xs uppercase">
+                                {u.displayName?.[0] || 'U'}
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="font-bold text-gray-900">{u.displayName}</span>
+                                <span className="text-xs text-muted-foreground italic">{u.email}</span>
+                              </div>
+                            </div>
                           </td>
-                          <td className="p-4 text-center text-xs text-muted-foreground">{u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID') : '-'}</td>
-                          <td className="p-4 text-right">
-                            {isAdmin ? (
-                              <Button variant="ghost" size="sm" className="text-red-500 font-bold" onClick={() => handleRemoveAdmin(u.id)} disabled={u.id === currentUser?.uid}>Cabut Admin</Button>
+                          <td className="p-4 text-center">
+                            {u.nik ? (
+                              <Badge variant="outline" className="border-green-200 text-green-700 bg-green-50 font-bold font-mono">{u.nik}</Badge>
                             ) : (
-                              <Button variant="outline" size="sm" className="font-bold" onClick={() => handleAddAdmin(u.id)}>Jadikan Admin</Button>
+                              <Badge variant="secondary" className="bg-red-50 text-red-500 font-bold">BELUM TAUT</Badge>
                             )}
+                          </td>
+                          <td className="p-4 text-center">
+                            <Badge variant={isAdmin ? "default" : "secondary"} className="uppercase font-black text-[9px] px-2 py-0.5">
+                              {isAdmin ? 'Administrator' : 'Karyawan'}
+                            </Badge>
+                          </td>
+                          <td className="p-4 text-center text-[11px] text-muted-foreground font-medium">
+                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID') : '-'}
+                          </td>
+                          <td className="p-4 text-right">
+                            <div className="flex justify-end gap-1">
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600 hover:bg-blue-50" title="Edit Profil" onClick={() => handleEditUser(u)}>
+                                <Edit2 className="h-4 w-4" />
+                              </Button>
+                              
+                              {isAdmin ? (
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-yellow-600 hover:bg-yellow-50" title="Cabut Akses Admin" onClick={() => handleRemoveAdmin(u.id)} disabled={u.id === currentUser?.uid}>
+                                  <ShieldAlert className="h-4 w-4" />
+                                </Button>
+                              ) : (
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-primary hover:bg-primary/5" title="Jadikan Admin" onClick={() => handleAddAdmin(u.id)}>
+                                  <ShieldCheck className="h-4 w-4" />
+                                </Button>
+                              )}
+
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-50" title="Hapus User" onClick={() => handleDeleteUser(u.id)} disabled={u.id === currentUser?.uid}>
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -311,21 +394,26 @@ export default function SettingsPage() {
           <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
             <CardHeader className="bg-blue-50/50">
               <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><LinkIcon className="h-6 w-6 text-blue-600" /> Penautan Akun ke NIK</CardTitle>
+              <CardDescription>Sinkronkan akun login dengan NIK Karyawan dari Data Master untuk mengaktifkan fitur laporan.</CardDescription>
             </CardHeader>
             <CardContent className="p-8 space-y-6">
-              <div className="bg-blue-50 border border-blue-100 p-6 rounded-2xl grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase">User Login</Label>
-                  <select className="flex h-11 w-full rounded-xl border bg-background px-3 py-2 text-sm" value={selectedUserForNik} onChange={e => setSelectedUserForNik(e.target.value)}>
-                    <option value="">-- Pilih Akun --</option>
+              <div className="bg-blue-50 border border-blue-100 p-8 rounded-2xl grid grid-cols-1 md:grid-cols-2 gap-8 shadow-inner">
+                <div className="space-y-3">
+                  <Label className="text-xs font-black uppercase tracking-wider flex items-center gap-2"><UserIcon className="h-4 w-4" /> Pilih Akun Pengguna</Label>
+                  <select 
+                    className="flex h-12 w-full rounded-xl border bg-background px-4 py-2 text-sm font-bold shadow-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all" 
+                    value={selectedUserForNik} 
+                    onChange={e => setSelectedUserForNik(e.target.value)}
+                  >
+                    <option value="">-- Cari Akun --</option>
                     {allUsers?.map(u => (<option key={u.id} value={u.id}>{u.email} {u.nik ? `(NIK: ${u.nik})` : ''}</option>))}
                   </select>
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-xs font-black uppercase">NIK Karyawan</Label>
+                <div className="space-y-3">
+                  <Label className="text-xs font-black uppercase tracking-wider flex items-center gap-2"><Database className="h-4 w-4" /> NIK Karyawan (Data Master)</Label>
                   <div className="flex gap-2">
-                    <Input placeholder="Tulis NIK..." value={nikInput} onChange={e => setNikInput(e.target.value)} className="rounded-xl h-11" />
-                    <Button className="rounded-xl px-8 h-11 font-black" onClick={handleUpdateNik}>Tautkan</Button>
+                    <Input placeholder="Masukkan NIK..." value={nikInput} onChange={e => setNikInput(e.target.value)} className="rounded-xl h-12 font-mono font-bold" />
+                    <Button className="rounded-xl px-10 h-12 font-black shadow-lg shadow-primary/10" onClick={handleUpdateNik}>TAUTKAN</Button>
                   </div>
                 </div>
               </div>
@@ -333,6 +421,41 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Edit User Dialog */}
+      <Dialog open={isEditUserOpen} onOpenChange={setIsEditUserOpen}>
+        <DialogContent className="rounded-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-black uppercase flex items-center gap-2 text-primary">
+              <Settings2 className="h-6 w-6" /> Edit Profil Pengguna
+            </DialogTitle>
+            <DialogDescription>Perbarui informasi dasar untuk akun {editingUser?.email}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-muted-foreground">Nama Lengkap</Label>
+              <Input 
+                className="rounded-xl h-11 font-bold"
+                value={editingUser?.displayName || ''} 
+                onChange={e => setEditingUser({...editingUser, displayName: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase text-muted-foreground">NIK Karyawan</Label>
+              <Input 
+                className="rounded-xl h-11 font-mono font-bold"
+                value={editingUser?.nik || ''} 
+                onChange={e => setEditingUser({...editingUser, nik: e.target.value})}
+                placeholder="Belum tertaut"
+              />
+            </div>
+          </div>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="ghost" className="rounded-xl font-bold" onClick={() => setIsEditUserOpen(false)}>Batal</Button>
+            <Button className="rounded-xl font-black px-8" onClick={handleSaveUserEdit}>Simpan Perubahan</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
