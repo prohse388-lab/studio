@@ -22,22 +22,15 @@ import {
   Save, 
   ShieldCheck, 
   Users, 
-  UserPlus, 
   Link as LinkIcon,
   ShieldAlert,
-  ArrowRightLeft,
   Clock,
-  UserCheck,
-  Mail,
-  ExternalLink,
-  Info,
-  PenTool,
-  User as UserIcon,
-  Briefcase,
-  Database,
   Edit2,
   Trash2,
-  Settings2
+  Settings2,
+  User as UserIcon,
+  Database,
+  PenTool
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -138,11 +131,11 @@ export default function SettingsPage() {
 
   const handleRemoveAdmin = (uid: string) => {
     if (uid === currentUser?.uid) {
-      toast({ title: "Gagal", description: "Anda tidak bisa menghapus diri sendiri.", variant: "destructive" });
+      toast({ title: "Gagal", description: "Anda tidak bisa menghapus status admin diri sendiri.", variant: "destructive" });
       return;
     }
     deleteDocumentNonBlocking(doc(db, 'roles_admin', uid));
-    toast({ title: "Akses Dicabut", description: "Email tersebut sekarang berstatus sebagai karyawan biasa." });
+    toast({ title: "Akses Dicabut", description: "Status administrator telah dicabut." });
   };
 
   const handleEditUser = (user: any) => {
@@ -165,12 +158,13 @@ export default function SettingsPage() {
       toast({ title: "Gagal", description: "Anda tidak bisa menghapus akun Anda sendiri.", variant: "destructive" });
       return;
     }
-    const confirmDelete = window.confirm("Hapus pengguna ini dari sistem? Akses masuk akan dicabut.");
+    const confirmDelete = window.confirm("Hapus pengguna ini dari database? Tindakan ini tidak dapat dibatalkan.");
     if (confirmDelete) {
+      // Hapus dari koleksi users
       deleteDocumentNonBlocking(doc(db, 'users', uid));
-      // Jika dia admin, hapus juga dari roles_admin
+      // Hapus dari koleksi roles_admin jika ada
       deleteDocumentNonBlocking(doc(db, 'roles_admin', uid));
-      toast({ title: "Berhasil", description: "Pengguna telah dihapus dari sistem." });
+      toast({ title: "Berhasil", description: "Data pengguna telah dihapus dari sistem." });
     }
   };
 
@@ -255,7 +249,7 @@ export default function SettingsPage() {
                   </div>
                 </div>
               </div>
-              <div className="flex justify-end"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2" /> Simpan Perubahan</Button></div>
+              <div className="flex justify-end"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2 h-4 w-4" /> Simpan Perubahan</Button></div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -309,18 +303,18 @@ export default function SettingsPage() {
                   </div>
                 </div>
               </div>
-              <div className="flex justify-end mt-8"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2" /> Simpan Penandatangan</Button></div>
+              <div className="flex justify-end mt-8"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2 h-4 w-4" /> Simpan Penandatangan</Button></div>
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="admins">
           <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
-            <CardHeader className="bg-yellow-50/50">
+            <CardHeader className="bg-muted/30">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><Clock className="h-6 w-6 text-yellow-600" /> Manajemen Akun Pengguna</CardTitle>
-                  <CardDescription>Kelola hak akses admin dan integritas profil seluruh pengguna terdaftar.</CardDescription>
+                  <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><Users className="h-6 w-6 text-primary" /> Manajemen Akun Pengguna</CardTitle>
+                  <CardDescription>Kelola profil seluruh pengguna terdaftar dan otorisasi administrator.</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -352,9 +346,13 @@ export default function SettingsPage() {
                             )}
                           </td>
                           <td className="p-4 text-center">
-                            <Badge variant={isAdmin ? "default" : "secondary"} className="uppercase font-black text-[9px] px-2 py-0.5">
-                              {isAdmin ? 'Administrator' : 'Karyawan'}
-                            </Badge>
+                            {isAdmin ? (
+                              <Badge variant="default" className="bg-primary text-white uppercase font-black text-[9px] px-2 py-0.5 flex items-center justify-center gap-1 mx-auto w-fit">
+                                <ShieldCheck className="h-3 w-3" /> Administrator
+                              </Badge>
+                            ) : (
+                              <Badge variant="secondary" className="uppercase font-bold text-[9px] px-2 py-0.5 mx-auto w-fit">Karyawan</Badge>
+                            )}
                           </td>
                           <td className="p-4 text-center text-[11px] text-muted-foreground font-medium">
                             {u.createdAt ? new Date(u.createdAt).toLocaleDateString('id-ID') : '-'}
@@ -375,7 +373,14 @@ export default function SettingsPage() {
                                 </Button>
                               )}
 
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500 hover:bg-red-50" title="Hapus User" onClick={() => handleDeleteUser(u.id)} disabled={u.id === currentUser?.uid}>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-8 w-8 text-red-500 hover:bg-red-50" 
+                                title="Hapus User" 
+                                onClick={() => handleDeleteUser(u.id)} 
+                                disabled={u.id === currentUser?.uid}
+                              >
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             </div>
