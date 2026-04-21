@@ -18,7 +18,8 @@ import {
   Filter,
   ArrowUpRight,
   ArrowDownRight,
-  Scale
+  Scale,
+  BarChart3
 } from 'lucide-react';
 import { 
   LineChart, 
@@ -110,22 +111,24 @@ export default function DashboardPage() {
     };
   }, [filteredEmployees]);
 
-  // Chart Data: Pencapaian (Tercapai vs Tidak Tercapai) & BMI Bulanan
+  // Chart Data: Rata-rata SAP & BMI Bulanan
   const chartData = useMemo(() => {
     if (!filteredEmployees.length) return [];
 
-    const monthlyMap: Record<string, { month: string, year: string, tercapai: number, tidakTercapai: number, totalBmi: number, countBmi: number }> = {};
+    const monthlyMap: Record<string, { month: string, year: string, totalSap: number, countSap: number, totalBmi: number, countBmi: number }> = {};
 
     filteredEmployees.forEach(e => {
       const key = `${e.bulan}-${e.tahun}`;
       if (!monthlyMap[key]) {
-        monthlyMap[key] = { month: e.bulan, year: e.tahun, tercapai: 0, tidakTercapai: 0, totalBmi: 0, countBmi: 0 };
+        monthlyMap[key] = { month: e.bulan, year: e.tahun, totalSap: 0, countSap: 0, totalBmi: 0, countBmi: 0 };
       }
 
-      // Logic Pencapaian
-      const isTercapai = (e.catatanAchieve || '').toUpperCase().includes('TERCAPAI') || (e.catatanAchieve || '').includes('100%');
-      if (isTercapai) monthlyMap[key].tercapai += 1;
-      else monthlyMap[key].tidakTercapai += 1;
+      // Logic SAP (Safety Accountability Program)
+      const sapVal = parseFloat(e.sapAktual);
+      if (!isNaN(sapVal)) {
+        monthlyMap[key].totalSap += sapVal;
+        monthlyMap[key].countSap += 1;
+      }
 
       // Logic BMI
       const bmiVal = parseFloat(e.bmiAktual);
@@ -143,8 +146,7 @@ export default function DashboardPage() {
       })
       .map(d => ({
         name: `${d.month.substring(0, 3)} ${d.year}`,
-        tercapai: d.tercapai,
-        tidakTercapai: d.tidakTercapai,
+        avgSap: d.countSap > 0 ? parseFloat((d.totalSap / d.countSap).toFixed(1)) : 0,
         avgBmi: d.countBmi > 0 ? parseFloat((d.totalBmi / d.countBmi).toFixed(1)) : 0
       }));
   }, [filteredEmployees]);
@@ -361,14 +363,14 @@ export default function DashboardPage() {
 
       {/* Main Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Leading Indicator Chart: Tercapai vs Tidak Tercapai */}
+        {/* SAP Achievement Chart */}
         <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white">
           <CardHeader className="bg-muted/30 border-b pb-6">
             <CardTitle className="text-lg font-black uppercase tracking-tight flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-primary" />
-              Tren Pencapaian Target HSE
+              <BarChart3 className="h-5 w-5 text-primary" />
+              Pencapaian Rata-rata SAP Setiap Bulan
             </CardTitle>
-            <CardDescription className="text-xs font-medium italic">Perbandingan jumlah laporan Tercapai vs Tidak Tercapai per bulan.</CardDescription>
+            <CardDescription className="text-xs font-medium italic">Pemantauan aktivitas observasi keselamatan (Safety Accountability Program) bulanan.</CardDescription>
           </CardHeader>
           <CardContent className="pt-8">
             <div className="h-[350px] w-full">
@@ -382,8 +384,7 @@ export default function DashboardPage() {
                     cursor={{ fill: 'rgba(0,0,0,0.05)' }}
                   />
                   <Legend verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase' }} />
-                  <Bar dataKey="tercapai" name="Tercapai" fill="#10b981" radius={[6, 6, 0, 0]} />
-                  <Bar dataKey="tidakTercapai" name="Tidak Tercapai" fill="#ef4444" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="avgSap" name="Rata-rata SAP" fill="#2273C3" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
