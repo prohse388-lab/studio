@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -96,8 +95,11 @@ export default function SettingsPage() {
   }, [allUsers]);
 
   const adminList = useMemo(() => {
-    return verifiedUsers.filter(u => !!admins?.find(a => a.id === u.id));
-  }, [verifiedUsers, admins]);
+    return (admins || []).map(admin => {
+      const userDetails = allUsers?.find(u => u.id === admin.id);
+      return { ...admin, ...userDetails };
+    });
+  }, [admins, allUsers]);
 
   const nonAdminList = useMemo(() => {
     return verifiedUsers.filter(u => !admins?.find(a => a.id === u.id));
@@ -133,9 +135,9 @@ export default function SettingsPage() {
   };
 
   const handleVerifyUser = (uid: string) => {
-    setDocumentNonBlocking(doc(db, 'users', uid), {
+    updateDocumentNonBlocking(doc(db, 'users', uid), {
       verified: true
-    }, { merge: true });
+    });
     toast({ title: "Verifikasi Berhasil", description: "Akun telah diaktifkan dan dipindahkan ke daftar pengguna aktif." });
   };
 
@@ -278,7 +280,7 @@ export default function SettingsPage() {
                   <CardDescription>Kelola nama, jabatan, dan link tanda tangan digital.</CardDescription>
                 </div>
               </div>
-            </Header>
+            </CardHeader>
             <CardContent className="p-8">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
