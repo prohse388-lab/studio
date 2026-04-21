@@ -39,7 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { data: adminData, isLoading: isAdminLoading } = useDoc(adminRef);
   const isAdmin = !!adminData;
 
-  // Cek Data User (untuk NIK)
+  // Cek Data User (untuk Verifikasi NIK)
   const userRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(db, 'users', user.uid);
@@ -70,17 +70,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       ];
     }
     
-    // Prioritaskan Ruang Tunggu jika belum terverifikasi (tidak ada NIK)
-    if (!isUserDataLoading && !userData?.nik) {
+    // Tampilkan Ruang Tunggu jika akun belum diverifikasi oleh admin (verified !== true)
+    if (!isUserDataLoading && userData && userData.verified !== true) {
       return [
         { label: 'Ruang Tunggu', href: '/dashboard', icon: Clock },
       ];
     }
 
-    return [
-      { label: 'Statistik Performa', href: '/dashboard/profile', icon: UserCircle },
-      { label: 'Rapor Saya', href: '/dashboard/my-report', icon: FileUser },
-    ];
+    // Hanya tampilkan Rapor jika sudah diverifikasi
+    if (!isUserDataLoading && userData && userData.verified === true) {
+      return [
+        { label: 'Statistik Performa', href: '/dashboard/profile', icon: UserCircle },
+        { label: 'Rapor Saya', href: '/dashboard/my-report', icon: FileUser },
+      ];
+    }
+
+    return [];
   };
 
   const navItems = getNavItems();
@@ -143,7 +148,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="bg-primary/10 rounded-lg p-3 border border-primary/20">
               <p className="text-[10px] uppercase font-bold text-primary/70 tracking-wider">Akses Sebagai</p>
               <p className="text-sm font-black text-primary">
-                {isAdmin ? 'ADMINISTRATOR' : !userData?.nik ? 'CALON KARYAWAN' : 'KARYAWAN'}
+                {isAdmin ? 'ADMINISTRATOR' : userData?.verified !== true ? 'PENDING VERIFIKASI' : 'KARYAWAN'}
               </p>
             </div>
           </div>

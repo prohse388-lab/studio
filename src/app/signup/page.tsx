@@ -1,10 +1,11 @@
+
 'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { doc } from 'firebase/firestore';
-import { ShieldCheck, UserPlus, Mail, Lock, User, Chrome } from 'lucide-react';
+import { ShieldCheck, UserPlus, Mail, Lock, User, Chrome, Fingerprint } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +17,7 @@ import Link from 'next/link';
 export default function SignupPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [nik, setNik] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -35,23 +37,32 @@ export default function SignupPage() {
       });
     }
 
+    if (!nik) {
+      return toast({
+        title: "NIK Wajib Diisi",
+        description: "Silakan masukkan NIK Anda sesuai data perusahaan.",
+        variant: "destructive",
+      });
+    }
+
     setLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, { displayName: name });
       
-      // Buat dokumen user di Firestore agar muncul di Ruang Tunggu Admin
+      // Buat dokumen user di Firestore dengan status verified: false
       setDocumentNonBlocking(doc(db, 'users', userCredential.user.uid), {
         email: email,
         displayName: name,
+        nik: nik,
+        verified: false,
         createdAt: new Date().toISOString(),
-        role: 'karyawan',
-        nik: ''
+        role: 'karyawan'
       }, { merge: true });
 
       toast({
         title: "Akun Berhasil Dibuat",
-        description: "Selamat datang di HSE Guardian! Silakan tunggu admin menautkan NIK Anda.",
+        description: "Pendaftaran sukses! Silakan tunggu admin memverifikasi NIK Anda.",
       });
       router.push('/dashboard');
     } catch (error: any) {
@@ -70,12 +81,13 @@ export default function SignupPage() {
     try {
       const result = await signInWithPopup(auth, provider);
       
-      // Pastikan data user tersimpan di Firestore
+      // Untuk Google Login, NIK mungkin perlu diupdate nanti oleh admin atau input manual
       setDocumentNonBlocking(doc(db, 'users', result.user.uid), {
         email: result.user.email,
         displayName: result.user.displayName,
         createdAt: new Date().toISOString(),
-        role: 'karyawan'
+        role: 'karyawan',
+        verified: false
       }, { merge: true });
 
       router.push('/dashboard');
@@ -111,9 +123,23 @@ export default function SignupPage() {
                 <Input 
                   id="name" 
                   placeholder="Nama sesuai identitas" 
-                  className="pl-10 h-11" 
+                  className="pl-10 h-11 rounded-xl" 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="nik">NIK Karyawan</Label>
+              <div className="relative">
+                <Fingerprint className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Input 
+                  id="nik" 
+                  placeholder="Masukkan NIK Anda" 
+                  className="pl-10 h-11 rounded-xl font-mono" 
+                  value={nik}
+                  onChange={(e) => setNik(e.target.value)}
                   required
                 />
               </div>
@@ -126,7 +152,7 @@ export default function SignupPage() {
                   id="email" 
                   type="email" 
                   placeholder="name@company.com" 
-                  className="pl-10 h-11" 
+                  className="pl-10 h-11 rounded-xl" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -140,7 +166,7 @@ export default function SignupPage() {
                 <Input 
                   id="password" 
                   type="password" 
-                  className="pl-10 h-11"
+                  className="pl-10 h-11 rounded-xl"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -154,7 +180,7 @@ export default function SignupPage() {
                 <Input 
                   id="confirmPassword" 
                   type="password" 
-                  className="pl-10 h-11"
+                  className="pl-10 h-11 rounded-xl"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
