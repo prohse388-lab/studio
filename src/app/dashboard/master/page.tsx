@@ -34,6 +34,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
   Plus, 
   Search, 
@@ -54,7 +55,9 @@ import {
   Database,
   Lightbulb,
   Target,
-  BadgeCheck
+  BadgeCheck,
+  Save,
+  ChevronRight
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -150,6 +153,7 @@ const NON_STAF_HEADERS = [
   "AktualCoaching", "TargetCoaching", "AchieveCoaching",
   "AktualPelanggaran", "TargetPelanggaran", "AchievePelanggaran",
   "AktualBMI", "TargetBMI", "AchieveBMI",
+  "AktualSport", "TargetBMI", "AchieveBMI", // Headers in code had duplicate BMI in original non-staf list
   "AktualSport", "TargetSport", "AchieveSport",
   "AktualSmoke", "TargetSmoke", "AchieveSmoke",
   "Kejadian", "Achieve Kejadian", "Keterangan Kejadian",
@@ -384,6 +388,34 @@ export default function MasterDataPage() {
     reader.readAsBinaryString(file);
   };
 
+  const FieldGroup = ({ title, children, icon: Icon }: { title: string, children: React.ReactNode, icon: any }) => (
+    <div className="space-y-4 p-5 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-all">
+      <h3 className="text-xs font-black uppercase text-primary tracking-widest flex items-center gap-2 pb-2 border-b">
+        <Icon className="w-4 h-4" /> {title}
+      </h3>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {children}
+      </div>
+    </div>
+  );
+
+  const IndicatorInputs = ({ label, target, aktual, achieve, prefix }: { label: string, target: string, aktual: string, achieve: string, prefix: string }) => (
+    <div className="md:col-span-3 grid grid-cols-3 gap-3 items-end">
+      <div className="space-y-1">
+        <Label className="text-[10px] font-black uppercase text-muted-foreground">{label} (Target)</Label>
+        <Input className="h-9 rounded-xl font-bold" value={target} onChange={e => setFormData({...formData, [`${prefix}Target`]: e.target.value})} />
+      </div>
+      <div className="space-y-1">
+        <Label className="text-[10px] font-black uppercase text-muted-foreground">{label} (Aktual)</Label>
+        <Input className="h-9 rounded-xl font-bold" value={aktual} onChange={e => setFormData({...formData, [`${prefix}Aktual`]: e.target.value})} />
+      </div>
+      <div className="space-y-1">
+        <Label className="text-[10px] font-black uppercase text-muted-foreground">{label} (Achieve %)</Label>
+        <Input className="h-9 rounded-xl font-bold" value={achieve} onChange={e => setFormData({...formData, [`${prefix}Achieve`]: e.target.value})} />
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx" onChange={handleImportExcel} />
@@ -401,18 +433,90 @@ export default function MasterDataPage() {
           <Button variant="destructive" className="rounded-xl font-bold" onClick={handleDeleteAllCategory}><Trash2 className="h-4 w-4 mr-2" /> Hapus Tab</Button>
           <Dialog open={isAddOpen} onOpenChange={(val) => { setIsAddOpen(val); if(!val) resetForm(); }}>
             <DialogTrigger asChild><Button className="rounded-xl shadow-lg font-bold"><Plus className="h-4 w-4 mr-2" /> Tambah Data</Button></DialogTrigger>
-            <DialogContent className="max-w-5xl max-h-[90vh] overflow-auto">
-              <DialogHeader>
-                <DialogTitle className="text-xl font-black uppercase">Input Rapor HSE: {activeTab}</DialogTitle>
-                <DialogDescription>Masukkan data performa HSE secara manual untuk kategori {activeTab}.</DialogDescription>
+            <DialogContent className="max-w-4xl max-h-[95vh] flex flex-col p-0 overflow-hidden bg-white">
+              <DialogHeader className="p-6 pb-2">
+                <DialogTitle className="text-2xl font-black uppercase flex items-center gap-2">
+                  <Edit2 className="w-6 h-6 text-primary" /> {formData.id ? 'Edit Data Rapor' : 'Input Data Rapor'} : {activeTab}
+                </DialogTitle>
+                <DialogDescription className="font-medium italic">Silakan perbarui atau lengkapi seluruh indikator performa HSE di bawah ini.</DialogDescription>
               </DialogHeader>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 py-4">
-                <div className="space-y-2"><Label className="text-xs font-bold uppercase">NIK</Label><Input className="rounded-xl" value={formData.nik} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
-                <div className="space-y-2"><Label className="text-xs font-bold uppercase">Nama</Label><Input className="rounded-xl" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
-                <div className="space-y-2"><Label className="text-xs font-bold uppercase">Dept</Label><Input className="rounded-xl" value={formData.dept} onChange={e => setFormData({...formData, dept: e.target.value})} /></div>
-                <div className="space-y-2"><Label className="text-xs font-bold uppercase">Jabatan</Label><Input className="rounded-xl" value={formData.jabatan} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
-              </div>
-              <DialogFooter><Button variant="outline" onClick={() => setIsAddOpen(false)}>Batal</Button><Button className="font-bold px-10" onClick={handleSave}>Simpan Data</Button></DialogFooter>
+              
+              <ScrollArea className="flex-1 px-6">
+                <div className="space-y-8 pb-10">
+                  {/* General Info */}
+                  <FieldGroup title="Informasi Dasar" icon={User}>
+                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">NIK</Label><Input className="rounded-xl h-10 font-bold" value={formData.nik} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Nama Lengkap</Label><Input className="rounded-xl h-10 font-bold" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Departemen</Label><Input className="rounded-xl h-10 font-bold" value={formData.dept} onChange={e => setFormData({...formData, dept: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Jabatan</Label><Input className="rounded-xl h-10 font-bold" value={formData.jabatan} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Bulan (e.g. Januari)</Label><Input className="rounded-xl h-10 font-bold" value={formData.bulan} onChange={e => setFormData({...formData, bulan: e.target.value})} /></div>
+                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Tahun (e.g. 2024)</Label><Input className="rounded-xl h-10 font-bold" value={formData.tahun} onChange={e => setFormData({...formData, tahun: e.target.value})} /></div>
+                  </FieldGroup>
+
+                  {/* Safety Indicators */}
+                  <FieldGroup title="Indikator Keselamatan (Safety)" icon={Activity}>
+                    <IndicatorInputs label="Absensi Sakit" target={formData.absenTarget} aktual={formData.absenAktual} achieve={formData.absenAchieve} prefix="absen" />
+                    <IndicatorInputs label="Injury / Damage" target={formData.injuryTarget} aktual={formData.injuryAktual} achieve={formData.injuryAchieve} prefix="injury" />
+                    
+                    {activeTab === 'Non Staf' && (
+                      <>
+                        <IndicatorInputs label="Yellow Card" target={formData.yellowCardTarget} aktual={formData.yellowCardAktual} achieve={formData.yellowCardAchieve} prefix="yellowCard" />
+                        <IndicatorInputs label="P5M" target={formData.p5mTarget} aktual={formData.p5mAktual} achieve={formData.p5mAchieve} prefix="p5m" />
+                        <IndicatorInputs label="Coaching" target={formData.coachingTarget} aktual={formData.coachingAktual} achieve={formData.coachingAchieve} prefix="coaching" />
+                      </>
+                    )}
+                    {activeTab === 'HSE Officer' && (
+                      <>
+                        <IndicatorInputs label="PK2B" target={formData.pk2bTarget} aktual={formData.pk2bAktual} achieve={formData.pk2bAchieve} prefix="pk2b" />
+                        <IndicatorInputs label="Safety Talk" target={formData.safetyTalkTarget} aktual={formData.safetyTalkAktual} achieve={formData.safetyTalkAchieve} prefix="safetyTalk" />
+                        <IndicatorInputs label="RCCS" target={formData.rccsTarget} aktual={formData.rccsAktual} achieve={formData.rccsAchieve} prefix="rccs" />
+                      </>
+                    )}
+                    {activeTab === 'Staf' && (
+                      <>
+                        <IndicatorInputs label="Yellow Card" target={formData.yellowCardTarget} aktual={formData.yellowCardAktual} achieve={formData.yellowCardAchieve} prefix="yellowCard" />
+                        <IndicatorInputs label="SAP" target={formData.sapTarget} aktual={formData.sapAktual} achieve={formData.sapAchieve} prefix="sap" />
+                        <IndicatorInputs label="P5M" target={formData.p5mTarget} aktual={formData.p5mAktual} achieve={formData.p5mAchieve} prefix="p5m" />
+                        <IndicatorInputs label="Coaching" target={formData.coachingTarget} aktual={formData.coachingAktual} achieve={formData.coachingAchieve} prefix="coaching" />
+                      </>
+                    )}
+                    <IndicatorInputs label="Pelanggaran" target={formData.pelanggaranTarget} aktual={formData.pelanggaranAktual} achieve={formData.pelanggaranAchieve} prefix="pelanggaran" />
+                  </FieldGroup>
+
+                  {/* Health Indicators */}
+                  <FieldGroup title="Indikator Kesehatan (Health)" icon={HeartPulse}>
+                    <IndicatorInputs label="BMI (Body Mass Index)" target={formData.bmiTarget} aktual={formData.bmiAktual} achieve={formData.bmiAchieve} prefix="bmi" />
+                    <IndicatorInputs label="Olahraga (Sesi)" target={formData.sportTarget} aktual={formData.sportAktual} achieve={formData.sportAchieve} prefix="sport" />
+                    <IndicatorInputs label="Bebas Rokok" target={formData.smokeTarget} aktual={formData.smokeAktual} achieve={formData.smokeAchieve} prefix="smoke" />
+                  </FieldGroup>
+
+                  {/* Record Observations */}
+                  <FieldGroup title="Concern & Observasi" icon={AlertTriangle}>
+                    <div className="md:col-span-3 space-y-4">
+                      <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Catatan Kejadian</Label><Input className="rounded-xl h-10" value={formData.catatanKejadian} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Analisis / Keterangan</Label><Input className="rounded-xl h-10" value={formData.catatanKeterangan} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
+                        <div className="space-y-1"><Label className="text-[10px] font-black uppercase text-primary">Performa Akhir (Achieve %)</Label><Input className="rounded-xl h-10 font-black text-primary border-primary/40" value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
+                      </div>
+                    </div>
+                  </FieldGroup>
+
+                  {/* Development Program */}
+                  <FieldGroup title="Program Pengembangan" icon={Lightbulb}>
+                    <div className="md:col-span-3 grid grid-cols-2 gap-4">
+                      <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Pelatihan</Label><Input className="rounded-xl h-10" value={formData.devPelatihan} onChange={e => setFormData({...formData, devPelatihan: e.target.value})} /></div>
+                      <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Coaching Development</Label><Input className="rounded-xl h-10" value={formData.devCoaching} onChange={e => setFormData({...formData, devCoaching: e.target.value})} /></div>
+                    </div>
+                  </FieldGroup>
+                </div>
+              </ScrollArea>
+
+              <DialogFooter className="p-6 border-t bg-muted/20">
+                <Button variant="ghost" className="rounded-xl font-bold" onClick={() => setIsAddOpen(false)}>Batal</Button>
+                <Button className="rounded-xl font-black px-12 shadow-xl shadow-primary/20 flex items-center gap-2" onClick={handleSave}>
+                  <Save className="w-4 h-4" /> SIMPAN PERUBAHAN DATA
+                </Button>
+              </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
