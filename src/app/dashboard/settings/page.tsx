@@ -322,7 +322,7 @@ export default function SettingsPage() {
                     <CardDescription>Pengguna dengan hak akses kontrol penuh terhadap sistem.</CardDescription>
                   </div>
                 </div>
-              </Header>
+              </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
