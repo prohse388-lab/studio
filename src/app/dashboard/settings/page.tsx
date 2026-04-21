@@ -34,7 +34,8 @@ import {
   Fingerprint,
   CheckCircle2,
   UserPlus,
-  Shield
+  Shield,
+  FileSignature
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -132,7 +133,7 @@ export default function SettingsPage() {
       ...signatories,
       updatedAt: new Date().toISOString()
     }, { merge: true });
-    toast({ title: "Tersimpan", description: "Seluruh konfigurasi sistem telah diperbarui." });
+    toast({ title: "Tersimpan", description: "Seluruh konfigurasi sistem telah diperbarui secara global." });
   };
 
   const handleVerifyUser = (uid: string) => {
@@ -185,11 +186,8 @@ export default function SettingsPage() {
     }
     const confirmDelete = window.confirm("Hapus pengguna ini secara permanen dari database? Akun dan status adminnya akan dihilangkan.");
     if (confirmDelete) {
-      // Hapus dari koleksi users
       deleteDocumentNonBlocking(doc(db, 'users', uid));
-      // Hapus dari koleksi roles_admin jika ada
       deleteDocumentNonBlocking(doc(db, 'roles_admin', uid));
-      
       toast({ title: "Terhapus", description: "Data pengguna telah dihapus dari sistem secara permanen." });
     }
   };
@@ -213,7 +211,7 @@ export default function SettingsPage() {
 
         <TabsContent value="profile">
           <Card className="border-none shadow-xl overflow-hidden rounded-2xl">
-            <CardHeader className="bg-primary/5 pb-8">
+            <CardHeader className="bg-primary/5 pb-8 border-b">
               <div className="flex items-center space-x-4">
                 <div className="p-3 bg-white rounded-xl shadow-sm border">
                   <ShieldCheck className="h-8 w-8 text-primary" />
@@ -252,6 +250,7 @@ export default function SettingsPage() {
                         <ImageIcon className="text-muted-foreground h-12 w-12" />
                       )}
                     </div>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase">Pratinjau Logo</p>
                   </div>
                   <div className="p-6 rounded-2xl border bg-muted/10 flex flex-col justify-center space-y-4">
                     <div className="space-y-2">
@@ -268,46 +267,81 @@ export default function SettingsPage() {
                   </div>
                 </div>
               </div>
-              <div className="flex justify-end"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2 h-4 w-4" /> Simpan Perubahan</Button></div>
+              <div className="flex justify-end pt-4 border-t"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2 h-4 w-4" /> Simpan Perubahan</Button></div>
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="signatories">
           <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
-            <CardHeader className="bg-accent/5">
+            <CardHeader className="bg-accent/5 border-b">
               <div className="flex items-center space-x-4">
                 <div className="p-3 bg-white rounded-xl shadow-sm border text-accent">
                   <PenTool className="h-8 w-8" />
                 </div>
                 <div>
                   <CardTitle className="text-xl font-black uppercase tracking-tight">Penandatangan Rapor</CardTitle>
-                  <CardDescription>Kelola nama, jabatan, dan link tanda tangan digital.</CardDescription>
+                  <CardDescription>Kelola nama, jabatan, dan link tanda tangan digital untuk validasi rapor.</CardDescription>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-8">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
-                  <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">Disusun Oleh</h3>
-                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label><Input className="rounded-xl" value={signatories.preparedByName} onChange={e => setSignatories({...signatories, preparedByName: e.target.value})} /></div>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Penyusun */}
+                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors flex flex-col">
+                  <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4 flex items-center gap-2">
+                    <FileSignature className="w-4 h-4" /> Disusun Oleh
+                  </h3>
+                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label><Input className="rounded-xl font-bold" value={signatories.preparedByName} onChange={e => setSignatories({...signatories, preparedByName: e.target.value})} /></div>
                   <div className="space-y-2"><Label className="text-[10px] font-bold uppercase">Jabatan</Label><Input className="rounded-xl" value={signatories.preparedByTitle} onChange={e => setSignatories({...signatories, preparedByTitle: e.target.value})} /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase flex items-center gap-1"><Fingerprint className="w-3 h-3" /> Link Tanda Tangan</Label><Input className="rounded-xl text-xs" placeholder="URL TTD" value={signatories.preparedBySignUrl} onChange={e => setSignatories({...signatories, preparedBySignUrl: e.target.value})} /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase flex items-center gap-1"><LinkIcon className="w-3 h-3" /> Link Tanda Tangan</Label><Input className="rounded-xl text-xs" placeholder="https://.../sign.png" value={signatories.preparedBySignUrl} onChange={e => setSignatories({...signatories, preparedBySignUrl: e.target.value})} /></div>
+                  <div className="mt-4 flex-1 flex flex-col items-center justify-center p-4 bg-white rounded-xl border border-dashed">
+                    {signatories.preparedBySignUrl ? (
+                      <img src={signatories.preparedBySignUrl} alt="Sign Preview" className="max-h-20 object-contain" crossOrigin="anonymous" />
+                    ) : (
+                      <Fingerprint className="text-muted-foreground/30 h-10 w-10" />
+                    )}
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase mt-2">Pratinjau TTD</p>
+                  </div>
                 </div>
-                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
-                  <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">Diketahui</h3>
-                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label><Input className="rounded-xl" value={signatories.acknowledgedByName} onChange={e => setSignatories({...signatories, acknowledgedByName: e.target.value})} /></div>
+
+                {/* Diketahui */}
+                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors flex flex-col">
+                  <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4 flex items-center gap-2">
+                    <FileSignature className="w-4 h-4" /> Diketahui
+                  </h3>
+                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label><Input className="rounded-xl font-bold" value={signatories.acknowledgedByName} onChange={e => setSignatories({...signatories, acknowledgedByName: e.target.value})} /></div>
                   <div className="space-y-2"><Label className="text-[10px] font-bold uppercase">Jabatan</Label><Input className="rounded-xl" value={signatories.acknowledgedByTitle} onChange={e => setSignatories({...signatories, acknowledgedByTitle: e.target.value})} /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase flex items-center gap-1"><Fingerprint className="w-3 h-3" /> Link Tanda Tangan</Label><Input className="rounded-xl text-xs" placeholder="URL TTD" value={signatories.acknowledgedBySignUrl} onChange={e => setSignatories({...signatories, acknowledgedBySignUrl: e.target.value})} /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase flex items-center gap-1"><LinkIcon className="w-3 h-3" /> Link Tanda Tangan</Label><Input className="rounded-xl text-xs" placeholder="https://.../sign.png" value={signatories.acknowledgedBySignUrl} onChange={e => setSignatories({...signatories, acknowledgedBySignUrl: e.target.value})} /></div>
+                  <div className="mt-4 flex-1 flex flex-col items-center justify-center p-4 bg-white rounded-xl border border-dashed">
+                    {signatories.acknowledgedBySignUrl ? (
+                      <img src={signatories.acknowledgedBySignUrl} alt="Sign Preview" className="max-h-20 object-contain" crossOrigin="anonymous" />
+                    ) : (
+                      <Fingerprint className="text-muted-foreground/30 h-10 w-10" />
+                    )}
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase mt-2">Pratinjau TTD</p>
+                  </div>
                 </div>
-                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
-                  <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4">Disetujui</h3>
-                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label><Input className="rounded-xl" value={signatories.approvedByName} onChange={e => setSignatories({...signatories, approvedByName: e.target.value})} /></div>
+
+                {/* Disetujui */}
+                <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors flex flex-col">
+                  <h3 className="text-xs font-black uppercase text-primary tracking-widest border-b pb-2 mb-4 flex items-center gap-2">
+                    <FileSignature className="w-4 h-4" /> Disetujui
+                  </h3>
+                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase">Nama Lengkap</Label><Input className="rounded-xl font-bold" value={signatories.approvedByName} onChange={e => setSignatories({...signatories, approvedByName: e.target.value})} /></div>
                   <div className="space-y-2"><Label className="text-[10px] font-bold uppercase">Jabatan</Label><Input className="rounded-xl" value={signatories.approvedByTitle} onChange={e => setSignatories({...signatories, approvedByTitle: e.target.value})} /></div>
-                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase flex items-center gap-1"><Fingerprint className="w-3 h-3" /> Link Tanda Tangan</Label><Input className="rounded-xl text-xs" placeholder="URL TTD" value={signatories.approvedBySignUrl} onChange={e => setSignatories({...signatories, approvedBySignUrl: e.target.value})} /></div>
+                  <div className="space-y-2"><Label className="text-[10px] font-bold uppercase flex items-center gap-1"><LinkIcon className="w-3 h-3" /> Link Tanda Tangan</Label><Input className="rounded-xl text-xs" placeholder="https://.../sign.png" value={signatories.approvedBySignUrl} onChange={e => setSignatories({...signatories, approvedBySignUrl: e.target.value})} /></div>
+                  <div className="mt-4 flex-1 flex flex-col items-center justify-center p-4 bg-white rounded-xl border border-dashed">
+                    {signatories.approvedBySignUrl ? (
+                      <img src={signatories.approvedBySignUrl} alt="Sign Preview" className="max-h-20 object-contain" crossOrigin="anonymous" />
+                    ) : (
+                      <Fingerprint className="text-muted-foreground/30 h-10 w-10" />
+                    )}
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase mt-2">Pratinjau TTD</p>
+                  </div>
                 </div>
               </div>
-              <div className="flex justify-end mt-8"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2 h-4 w-4" /> Simpan Penandatangan</Button></div>
+              <div className="flex justify-end mt-8 pt-4 border-t"><Button size="lg" className="rounded-xl font-black px-12 shadow-lg shadow-primary/20" onClick={handleSaveAll}><Save className="mr-2 h-4 w-4" /> Simpan Penandatangan</Button></div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -396,7 +430,7 @@ export default function SettingsPage() {
 
         <TabsContent value="linking">
           <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
-            <CardHeader className="bg-blue-50/50">
+            <CardHeader className="bg-blue-50/50 border-b">
               <div className="flex items-center space-x-4">
                 <div className="p-3 bg-white rounded-xl shadow-sm border text-blue-600">
                   <UserPlus className="h-8 w-8" />
