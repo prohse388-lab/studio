@@ -56,7 +56,10 @@ import {
   Target,
   BadgeCheck,
   Save,
-  ChevronRight
+  ChevronRight,
+  ClipboardCheck,
+  Zap,
+  ArrowRightLeft
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -145,17 +148,17 @@ const STAF_HEADERS = [
 
 const NON_STAF_HEADERS = [
   "NIK", "Nama", "Departemen", "Jabatan", 
-  "AbsenTarget", "Absen Aktual", "Absen Achieve",
-  "Target Injury/PD", "Aktual Injury/PD", "Achieve Injury/PD",
-  "TargetYellow Card", "AktualYellow Card", "Achieve Yellow Card",
-  "TargetP5M", "AktualP5M", "AchieveP5M",
-  "AktualCoaching", "TargetCoaching", "AchieveCoaching",
-  "AktualPelanggaran", "TargetPelanggaran", "AchievePelanggaran",
-  "AktualBMI", "TargetBMI", "AchieveBMI",
-  "AktualSport", "TargetSport", "AchieveSport",
-  "AktualSmoke", "TargetSmoke", "AchieveSmoke",
+  "Absen Target", "Absen Aktual", "Absen Achieve",
+  "Injury Target", "Injury Aktual", "Injury Achieve",
+  "Yellow Card Target", "Yellow Card Aktual", "Yellow Card Achieve",
+  "P5M Target", "P5M Aktual", "P5M Achieve",
+  "Coaching Target", "Coaching Aktual", "Coaching Achieve",
+  "Pelanggaran Target", "Pelanggaran Aktual", "Pelanggaran Achieve",
+  "BMI Target", "BMI Aktual", "BMI Achieve",
+  "Sport Target", "Sport Aktual", "Sport Achieve",
+  "Smoke Target", "Smoke Aktual", "Smoke Achieve",
   "Kejadian", "Achieve Kejadian", "Keterangan Kejadian",
-  "Pelatihan", "coaching Development",
+  "Pelatihan", "Coaching Dev",
   "Bulan", "Tahun"
 ];
 
@@ -337,11 +340,11 @@ export default function MasterDataPage() {
               injuryTarget: String(row[7] || '0'), injuryAktual: String(row[8] || '0'), injuryAchieve: String(row[9] || '100%'),
               yellowCardTarget: String(row[10] || '0'), yellowCardAktual: String(row[11] || '0'), yellowCardAchieve: String(row[12] || '100%'),
               p5mTarget: String(row[13] || '0'), p5mAktual: String(row[14] || '0'), p5mAchieve: String(row[15] || '100%'),
-              coachingAktual: String(row[16] || '0'), coachingTarget: String(row[17] || '0'), coachingAchieve: String(row[18] || '100%'),
-              pelanggaranAktual: String(row[19] || '0'), pelanggaranTarget: String(row[20] || '0'), pelanggaranAchieve: String(row[21] || '100%'),
-              bmiAktual: String(row[22] || '22'), bmiTarget: String(row[23] || 'Normal'), bmiAchieve: String(row[24] || '100%'),
-              sportAktual: String(row[25] || '12'), sportTarget: String(row[26] || '12'), sportAchieve: String(row[27] || '100%'),
-              smokeAktual: String(row[28] || 'Tidak'), smokeTarget: String(row[29] || 'Tidak'), smokeAchieve: String(row[30] || '100%'),
+              coachingTarget: String(row[16] || '0'), coachingAktual: String(row[17] || '0'), coachingAchieve: String(row[18] || '100%'),
+              pelanggaranTarget: String(row[19] || '0'), pelanggaranAktual: String(row[20] || '0'), pelanggaranAchieve: String(row[21] || '100%'),
+              bmiTarget: String(row[22] || 'Normal'), bmiAktual: String(row[23] || '22'), bmiAchieve: String(row[24] || '100%'),
+              sportTarget: String(row[25] || '12'), sportAktual: String(row[26] || '12'), sportAchieve: String(row[27] || '100%'),
+              smokeTarget: String(row[28] || 'Tidak'), smokeAktual: String(row[29] || 'Tidak'), smokeAchieve: String(row[30] || '100%'),
               catatanKejadian: String(row[31] || ''), catatanAchieve: String(row[32] || ''), catatanKeterangan: String(row[33] || ''),
               devPelatihan: String(row[34] || ''), devCoaching: String(row[35] || ''), bulan: String(row[36] || ''), tahun: String(row[37] || '')
             };
@@ -566,11 +569,11 @@ export default function MasterDataPage() {
                         <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.injuryAchieve))}>{item.injuryAchieve}</TableCell>
                         <TableCell className="text-center">{item.yellowCardTarget}</TableCell><TableCell className="text-center">{item.yellowCardAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.yellowCardAchieve))}>{item.yellowCardAchieve}</TableCell>
                         <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.p5mAchieve))}>{item.p5mAchieve}</TableCell>
-                        <TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.coachingAchieve))}>{item.coachingAchieve}</TableCell>
-                        <TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.pelanggaranAchieve))}>{item.pelanggaranAchieve}</TableCell>
-                        <TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.bmiAchieve))}>{item.bmiAchieve}</TableCell>
-                        <TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.sportAchieve))}>{item.sportAchieve}</TableCell>
-                        <TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.smokeAchieve))}>{item.smokeAchieve}</TableCell>
+                        <TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.coachingAchieve))}>{item.coachingAchieve}</TableCell>
+                        <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.pelanggaranAchieve))}>{item.pelanggaranAchieve}</TableCell>
+                        <TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.bmiAchieve))}>{item.bmiAchieve}</TableCell>
+                        <TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.sportAchieve))}>{item.sportAchieve}</TableCell>
+                        <TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.smokeAchieve))}>{item.smokeAchieve}</TableCell>
                         <TableCell>{item.catatanKejadian}</TableCell><TableCell className="text-center font-bold">{item.catatanAchieve}</TableCell><TableCell className="italic text-[10px]">{item.catatanKeterangan}</TableCell>
                         <TableCell>{item.devPelatihan}</TableCell><TableCell>{item.devCoaching}</TableCell><TableCell className="font-bold">{item.bulan}</TableCell><TableCell className="font-black">{item.tahun}</TableCell>
                       </>
