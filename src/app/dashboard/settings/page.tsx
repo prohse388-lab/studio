@@ -33,7 +33,8 @@ import {
   PenTool,
   Fingerprint,
   CheckCircle2,
-  UserPlus
+  UserPlus,
+  Shield
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { 
@@ -85,7 +86,7 @@ export default function SettingsPage() {
   const [localLogoUrl, setLocalLogoUrl] = useState('');
   const [testLogoError, setTestLogoError] = useState(false);
 
-  // Filter Users
+  // Users Filtered Lists
   const verifiedUsers = useMemo(() => {
     return (allUsers || []).filter(u => u.verified === true);
   }, [allUsers]);
@@ -93,6 +94,14 @@ export default function SettingsPage() {
   const pendingUsers = useMemo(() => {
     return (allUsers || []).filter(u => u.verified !== true);
   }, [allUsers]);
+
+  const adminList = useMemo(() => {
+    return verifiedUsers.filter(u => !!admins?.find(a => a.id === u.id));
+  }, [verifiedUsers, admins]);
+
+  const nonAdminList = useMemo(() => {
+    return verifiedUsers.filter(u => !admins?.find(a => a.id === u.id));
+  }, [verifiedUsers, admins]);
 
   useEffect(() => {
     if (settingsData) {
@@ -170,11 +179,11 @@ export default function SettingsPage() {
       toast({ title: "Gagal", description: "Anda tidak bisa menghapus akun Anda sendiri.", variant: "destructive" });
       return;
     }
-    const confirmDelete = window.confirm("Hapus pengguna ini dari database? Tindakan ini tidak dapat dibatalkan.");
+    const confirmDelete = window.confirm("Hapus pengguna ini secara permanen dari database? Akun dan status adminnya akan dihilangkan.");
     if (confirmDelete) {
       deleteDocumentNonBlocking(doc(db, 'users', uid));
       deleteDocumentNonBlocking(doc(db, 'roles_admin', uid));
-      toast({ title: "Berhasil", description: "Data pengguna telah dihapus dari sistem." });
+      toast({ title: "Terhapus", description: "Data pengguna telah dihapus dari sistem." });
     }
   };
 
@@ -269,7 +278,7 @@ export default function SettingsPage() {
                   <CardDescription>Kelola nama, jabatan, dan link tanda tangan digital.</CardDescription>
                 </div>
               </div>
-            </CardHeader>
+            </Header>
             <CardContent className="p-8">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="space-y-4 p-6 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-colors">
@@ -297,57 +306,85 @@ export default function SettingsPage() {
         </TabsContent>
 
         <TabsContent value="admins">
-          <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
-            <CardHeader className="bg-muted/30">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><Users className="h-6 w-6 text-primary" /> Manajemen Pengguna Aktif</CardTitle>
-                  <CardDescription>Daftar seluruh pengguna yang telah diverifikasi dan memiliki akses sistem.</CardDescription>
+          <div className="space-y-6">
+            <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
+              <CardHeader className="bg-primary/5 border-b">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><Shield className="h-6 w-6 text-primary" /> Daftar Administrator</CardTitle>
+                    <CardDescription>Pengguna dengan hak akses kontrol penuh terhadap sistem.</CardDescription>
+                  </div>
                 </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead><tr className="bg-muted/50 text-[10px] font-black uppercase"><th className="text-left p-4">Info User</th><th className="text-center p-4">NIK</th><th className="text-center p-4">Akses Sistem</th><th className="text-right p-4">Aksi Kontrol</th></tr></thead>
-                  <tbody>
-                    {verifiedUsers.map(u => {
-                      const isAdmin = !!admins?.find(a => a.id === u.id);
-                      return (
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead><tr className="bg-muted/50 text-[10px] font-black uppercase"><th className="text-left p-4">Admin</th><th className="text-center p-4">NIK</th><th className="text-right p-4">Kontrol</th></tr></thead>
+                    <tbody>
+                      {adminList.map(u => (
+                        <tr key={u.id} className="border-b hover:bg-primary/5 transition-colors">
+                          <td className="p-4">
+                            <div className="flex items-center gap-3">
+                              <div className="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs uppercase">{u.displayName?.[0] || 'A'}</div>
+                              <div className="flex flex-col"><span className="font-bold text-gray-900">{u.displayName}</span><span className="text-xs text-muted-foreground">{u.email}</span></div>
+                            </div>
+                          </td>
+                          <td className="p-4 text-center"><Badge variant="outline" className="font-mono font-bold border-primary text-primary bg-primary/5">{u.nik}</Badge></td>
+                          <td className="p-4 text-right">
+                            <div className="flex justify-end gap-1">
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600" onClick={() => handleEditUser(u)}><Edit2 className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-yellow-600" onClick={() => handleRemoveAdmin(u.id)} disabled={u.id === currentUser?.uid} title="Cabut Akses Admin"><ShieldAlert className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => handleDeleteUser(u.id)} disabled={u.id === currentUser?.uid} title="Hapus User"><Trash2 className="h-4 w-4" /></Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-none shadow-xl rounded-2xl overflow-hidden">
+              <CardHeader className="bg-muted/30 border-b">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-xl font-black uppercase flex items-center gap-2"><Users className="h-6 w-6 text-gray-700" /> Daftar Pengguna (Karyawan)</CardTitle>
+                    <CardDescription>Pengguna terverifikasi yang dapat mengakses rapor mereka sendiri.</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead><tr className="bg-muted/50 text-[10px] font-black uppercase"><th className="text-left p-4">User</th><th className="text-center p-4">NIK</th><th className="text-right p-4">Kontrol</th></tr></thead>
+                    <tbody>
+                      {nonAdminList.length === 0 ? (
+                        <tr><td colSpan={3} className="p-10 text-center italic text-muted-foreground">Tidak ada pengguna non-admin.</td></tr>
+                      ) : nonAdminList.map(u => (
                         <tr key={u.id} className="border-b hover:bg-muted/5 transition-colors">
                           <td className="p-4">
                             <div className="flex items-center gap-3">
-                              <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary text-xs uppercase">{u.displayName?.[0] || 'U'}</div>
+                              <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center font-bold text-xs uppercase">{u.displayName?.[0] || 'U'}</div>
                               <div className="flex flex-col"><span className="font-bold text-gray-900">{u.displayName}</span><span className="text-xs text-muted-foreground">{u.email}</span></div>
                             </div>
                           </td>
                           <td className="p-4 text-center"><Badge variant="outline" className="font-mono font-bold">{u.nik}</Badge></td>
-                          <td className="p-4 text-center">
-                            {isAdmin ? (
-                              <Badge className="bg-primary text-white uppercase font-black text-[9px] px-2 py-0.5 mx-auto w-fit flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> Admin</Badge>
-                            ) : (
-                              <Badge variant="secondary" className="uppercase font-bold text-[9px] px-2 py-0.5 mx-auto w-fit">Karyawan</Badge>
-                            )}
-                          </td>
                           <td className="p-4 text-right">
                             <div className="flex justify-end gap-1">
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600" onClick={() => handleEditUser(u)}><Edit2 className="h-4 w-4" /></Button>
-                              {isAdmin ? (
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-yellow-600" onClick={() => handleRemoveAdmin(u.id)} disabled={u.id === currentUser?.uid}><ShieldAlert className="h-4 w-4" /></Button>
-                              ) : (
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" onClick={() => handleAddAdmin(u.id)}><ShieldCheck className="h-4 w-4" /></Button>
-                              )}
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => handleDeleteUser(u.id)} disabled={u.id === currentUser?.uid}><Trash2 className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" onClick={() => handleAddAdmin(u.id)} title="Jadikan Admin"><ShieldCheck className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => handleDeleteUser(u.id)} title="Hapus User"><Trash2 className="h-4 w-4" /></Button>
                             </div>
                           </td>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="linking">
