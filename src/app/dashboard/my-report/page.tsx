@@ -151,7 +151,6 @@ export default function MyReportPage() {
 
       <div className="flex justify-center overflow-auto pb-10">
         <div ref={reportRef} className="bg-white p-8 w-[210mm] min-h-[297mm] shadow-2xl border-[6px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col" style={{ boxSizing: 'border-box' }}>
-          {/* Header Rapor Identik dengan Admin */}
           <div className="flex items-start justify-between border-b-4 border-primary pb-3 mb-6">
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg overflow-hidden shrink-0">
@@ -170,7 +169,6 @@ export default function MyReportPage() {
             </div>
           </div>
 
-          {/* Data Personal */}
           <section className="mb-6">
             <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-3 py-1 font-black text-[11px] uppercase mb-4 flex items-center gap-2"><User className="w-4 h-4" /> DATA PERSONAL</h2>
             <div className="grid grid-cols-2 gap-x-12 gap-y-2 px-6">
@@ -181,7 +179,6 @@ export default function MyReportPage() {
             </div>
           </section>
 
-          {/* Performance Indicators */}
           <section className="mb-6 grid grid-cols-1 gap-6">
             <div>
               <h3 className="text-[10px] font-black uppercase text-accent mb-2 tracking-widest flex items-center gap-2"><Activity className="w-4 h-4" /> PERFORMANCE INDICATORS</h3>
@@ -208,9 +205,9 @@ export default function MyReportPage() {
                     )}
                     {selectedReport.kategori === 'Staf' && (
                       <>
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport.yellowCardAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport.yellowCardAchieve}</TableCell></TableRow>
                         <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">SAP</TableCell><TableCell className="py-0 h-8">{selectedReport.sapTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport.sapAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport.sapAchieve}</TableCell></TableRow>
                         <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport.p5mAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport.p5mAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport.coachingAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport.coachingAchieve}</TableCell></TableRow>
                       </>
                     )}
                     <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Pelanggaran</TableCell><TableCell className="py-0 h-8">{selectedReport.pelanggaranTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport.pelanggaranAktual}</TableCell><TableCell className="py-0 h-8 text-red-700">{selectedReport.pelanggaranAchieve}</TableCell></TableRow>
@@ -219,7 +216,6 @@ export default function MyReportPage() {
               </div>
             </div>
 
-            {/* Health Indicators */}
             <div>
               <h3 className="text-[10px] font-black uppercase text-blue-700 mb-2 tracking-widest flex items-center gap-2"><HeartPulse className="w-4 h-4" /> HEALTH INDICATORS</h3>
               <div className="border rounded-xl overflow-hidden shadow-sm">
@@ -235,7 +231,6 @@ export default function MyReportPage() {
             </div>
           </section>
 
-          {/* Concern & Observation */}
           <section className="mb-6">
             <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-3 py-1 font-black text-[11px] uppercase mb-3 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> CONCERN & OBSERVASI</h2>
             <div className="grid grid-cols-12 gap-4 bg-red-50/10 p-4 rounded-xl border border-red-100">
@@ -252,7 +247,6 @@ export default function MyReportPage() {
             </div>
           </section>
 
-          {/* Program Pengembangan */}
           <section className="mb-8">
             <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-1 font-black text-[11px] uppercase mb-3 flex items-center gap-2"><Lightbulb className="w-4 h-4" /> PROGRAM PENGEMBANGAN</h2>
             <div className="grid grid-cols-2 gap-4">
@@ -267,7 +261,6 @@ export default function MyReportPage() {
             </div>
           </section>
 
-          {/* Tanda Tangan */}
           <div className="mt-auto pt-8 border-t-2 grid grid-cols-3 gap-6 text-center">
             <div className="flex flex-col items-center">
               <p className="text-[10px] font-black uppercase mb-1 italic">Disusun Oleh:</p>

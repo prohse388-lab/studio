@@ -131,7 +131,6 @@ const STAF_HEADERS = [
   "NIK", "Nama", "Departemen", "Jabatan",
   "Absen Target", "Absen Aktual", "Absen Achieve",
   "Injury Target", "Injury Aktual", "Injury Achieve",
-  "Yellow Card Target", "Yellow Card Aktual", "Yellow Card Achieve",
   "SAP Target", "SAP Aktual", "SAP Achieve",
   "P5M Target", "P5M Aktual", "P5M Achieve",
   "Coaching Target", "Coaching Aktual", "Coaching Achieve",
@@ -153,7 +152,6 @@ const NON_STAF_HEADERS = [
   "AktualCoaching", "TargetCoaching", "AchieveCoaching",
   "AktualPelanggaran", "TargetPelanggaran", "AchievePelanggaran",
   "AktualBMI", "TargetBMI", "AchieveBMI",
-  "AktualSport", "TargetBMI", "AchieveBMI", // Headers in code had duplicate BMI in original non-staf list
   "AktualSport", "TargetSport", "AchieveSport",
   "AktualSmoke", "TargetSmoke", "AchieveSmoke",
   "Kejadian", "Achieve Kejadian", "Keterangan Kejadian",
@@ -367,16 +365,15 @@ export default function MasterDataPage() {
               nik: String(row[0] || ''), nama: String(row[1] || ''), dept: String(row[2] || ''), jabatan: String(row[3] || ''), kategori: 'Staf',
               absenTarget: String(row[4] || '0'), absenAktual: String(row[5] || '0'), absenAchieve: String(row[6] || '100%'),
               injuryTarget: String(row[7] || '0'), injuryAktual: String(row[8] || '0'), injuryAchieve: String(row[9] || '100%'),
-              yellowCardTarget: String(row[10] || '0'), yellowCardAktual: String(row[11] || '0'), yellowCardAchieve: String(row[12] || '100%'),
-              sapTarget: String(row[13] || '0'), sapAktual: String(row[14] || '0'), sapAchieve: String(row[15] || '100%'),
-              p5mTarget: String(row[16] || '0'), p5mAktual: String(row[17] || '0'), p5mAchieve: String(row[18] || '100%'),
-              coachingTarget: String(row[19] || '0'), coachingAktual: String(row[20] || '0'), coachingAchieve: String(row[21] || '100%'),
-              pelanggaranTarget: String(row[22] || '0'), pelanggaranAktual: String(row[23] || '0'), pelanggaranAchieve: String(row[24] || '100%'),
-              bmiTarget: String(row[25] || 'Normal'), bmiAktual: String(row[26] || '22'), bmiAchieve: String(row[27] || '100%'),
-              sportTarget: String(row[28] || '12'), sportAktual: String(row[29] || '12'), sportAchieve: String(row[30] || '100%'),
-              smokeTarget: String(row[31] || 'Tidak'), smokeAktual: String(row[32] || 'Tidak'), smokeAchieve: String(row[33] || '100%'),
-              catatanKejadian: String(row[34] || ''), catatanAchieve: String(row[35] || ''), catatanKeterangan: String(row[36] || ''),
-              devPelatihan: String(row[37] || ''), devCoaching: String(row[38] || ''), bulan: String(row[39] || ''), tahun: String(row[40] || '')
+              sapTarget: String(row[10] || '0'), sapAktual: String(row[11] || '0'), sapAchieve: String(row[12] || '100%'),
+              p5mTarget: String(row[13] || '0'), p5mAktual: String(row[14] || '0'), p5mAchieve: String(row[15] || '100%'),
+              coachingTarget: String(row[16] || '0'), coachingAktual: String(row[17] || '0'), coachingAchieve: String(row[18] || '100%'),
+              pelanggaranTarget: String(row[19] || '0'), pelanggaranAktual: String(row[20] || '0'), pelanggaranAchieve: String(row[21] || '100%'),
+              bmiTarget: String(row[22] || 'Normal'), bmiAktual: String(row[23] || '22'), bmiAchieve: String(row[24] || '100%'),
+              sportTarget: String(row[25] || '12'), sportAktual: String(row[26] || '12'), sportAchieve: String(row[27] || '100%'),
+              smokeTarget: String(row[28] || 'Tidak'), smokeAktual: String(row[29] || 'Tidak'), smokeAchieve: String(row[30] || '100%'),
+              catatanKejadian: String(row[31] || ''), catatanAchieve: String(row[32] || ''), catatanKeterangan: String(row[33] || ''),
+              devPelatihan: String(row[34] || ''), devCoaching: String(row[35] || ''), bulan: String(row[36] || ''), tahun: String(row[37] || '')
             };
           }
           addDocumentNonBlocking(collection(db, 'employees'), mapped);
@@ -443,7 +440,6 @@ export default function MasterDataPage() {
               
               <ScrollArea className="flex-1 px-6">
                 <div className="space-y-8 pb-10">
-                  {/* General Info */}
                   <FieldGroup title="Informasi Dasar" icon={User}>
                     <div className="space-y-1"><Label className="text-[10px] font-black uppercase">NIK</Label><Input className="rounded-xl h-10 font-bold" value={formData.nik} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
                     <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Nama Lengkap</Label><Input className="rounded-xl h-10 font-bold" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
@@ -453,7 +449,6 @@ export default function MasterDataPage() {
                     <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Tahun (e.g. 2024)</Label><Input className="rounded-xl h-10 font-bold" value={formData.tahun} onChange={e => setFormData({...formData, tahun: e.target.value})} /></div>
                   </FieldGroup>
 
-                  {/* Safety Indicators */}
                   <FieldGroup title="Indikator Keselamatan (Safety)" icon={Activity}>
                     <IndicatorInputs label="Absensi Sakit" target={formData.absenTarget} aktual={formData.absenAktual} achieve={formData.absenAchieve} prefix="absen" />
                     <IndicatorInputs label="Injury / Damage" target={formData.injuryTarget} aktual={formData.injuryAktual} achieve={formData.injuryAchieve} prefix="injury" />
@@ -474,7 +469,6 @@ export default function MasterDataPage() {
                     )}
                     {activeTab === 'Staf' && (
                       <>
-                        <IndicatorInputs label="Yellow Card" target={formData.yellowCardTarget} aktual={formData.yellowCardAktual} achieve={formData.yellowCardAchieve} prefix="yellowCard" />
                         <IndicatorInputs label="SAP" target={formData.sapTarget} aktual={formData.sapAktual} achieve={formData.sapAchieve} prefix="sap" />
                         <IndicatorInputs label="P5M" target={formData.p5mTarget} aktual={formData.p5mAktual} achieve={formData.p5mAchieve} prefix="p5m" />
                         <IndicatorInputs label="Coaching" target={formData.coachingTarget} aktual={formData.coachingAktual} achieve={formData.coachingAchieve} prefix="coaching" />
@@ -483,14 +477,12 @@ export default function MasterDataPage() {
                     <IndicatorInputs label="Pelanggaran" target={formData.pelanggaranTarget} aktual={formData.pelanggaranAktual} achieve={formData.pelanggaranAchieve} prefix="pelanggaran" />
                   </FieldGroup>
 
-                  {/* Health Indicators */}
                   <FieldGroup title="Indikator Kesehatan (Health)" icon={HeartPulse}>
                     <IndicatorInputs label="BMI (Body Mass Index)" target={formData.bmiTarget} aktual={formData.bmiAktual} achieve={formData.bmiAchieve} prefix="bmi" />
                     <IndicatorInputs label="Olahraga (Sesi)" target={formData.sportTarget} aktual={formData.sportAktual} achieve={formData.sportAchieve} prefix="sport" />
                     <IndicatorInputs label="Bebas Rokok" target={formData.smokeTarget} aktual={formData.smokeAktual} achieve={formData.smokeAchieve} prefix="smoke" />
                   </FieldGroup>
 
-                  {/* Record Observations */}
                   <FieldGroup title="Concern & Observasi" icon={AlertTriangle}>
                     <div className="md:col-span-3 space-y-4">
                       <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Catatan Kejadian</Label><Input className="rounded-xl h-10" value={formData.catatanKejadian} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
@@ -501,7 +493,6 @@ export default function MasterDataPage() {
                     </div>
                   </FieldGroup>
 
-                  {/* Development Program */}
                   <FieldGroup title="Program Pengembangan" icon={Lightbulb}>
                     <div className="md:col-span-3 grid grid-cols-2 gap-4">
                       <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Pelatihan</Label><Input className="rounded-xl h-10" value={formData.devPelatihan} onChange={e => setFormData({...formData, devPelatihan: e.target.value})} /></div>
@@ -531,7 +522,7 @@ export default function MasterDataPage() {
 
         <TabsContent value={activeTab} className="bg-white rounded-2xl shadow-sm border overflow-hidden">
           <div className="overflow-x-auto relative">
-            <Table className={activeTab === 'Non Staf' ? "min-w-[4200px]" : activeTab === 'HSE Officer' ? "min-w-[3800px]" : "min-w-[2800px]"}>
+            <Table className={activeTab === 'Non Staf' ? "min-w-[4200px]" : activeTab === 'HSE Officer' ? "min-w-[3800px]" : "min-w-[2500px]"}>
               <TableHeader className="bg-muted/30">
                 <TableRow className="text-[10px] font-black uppercase">
                   <TableHead className="w-[180px] border-r text-center sticky left-0 z-20 bg-muted/95">Aksi</TableHead>
@@ -595,7 +586,6 @@ export default function MasterDataPage() {
                       <>
                         <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center font-black text-blue-600">{item.absenAchieve}</TableCell>
                         <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center font-black text-red-600">{item.injuryAchieve}</TableCell>
-                        <TableCell className="text-center">{item.yellowCardTarget}</TableCell><TableCell className="text-center">{item.yellowCardAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.yellowCardAchieve}</TableCell>
                         <TableCell className="text-center">{item.sapTarget}</TableCell><TableCell className="text-center">{item.sapAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.sapAchieve}</TableCell>
                         <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.p5mAchieve}</TableCell>
                         <TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.coachingAchieve}</TableCell>
@@ -623,7 +613,6 @@ export default function MasterDataPage() {
           </DialogHeader>
           <div className="flex flex-col items-center p-6 bg-muted/20">
             <div ref={reportRef} className="bg-white p-8 w-[210mm] min-h-[297mm] shadow-xl border-[6px] border-double border-primary/20 relative font-body text-gray-800 flex flex-col" style={{ boxSizing: 'border-box' }}>
-              {/* Header Rapor */}
               <div className="flex items-start justify-between border-b-4 border-primary pb-3 mb-6">
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 bg-primary rounded-xl flex items-center justify-center text-white shadow-lg overflow-hidden shrink-0">
@@ -642,7 +631,6 @@ export default function MasterDataPage() {
                 </div>
               </div>
 
-              {/* Data Personal */}
               <section className="mb-6">
                 <h2 className="bg-primary/5 text-primary border-l-4 border-primary px-3 py-1 font-black text-[11px] uppercase mb-4 flex items-center gap-2"><User className="w-4 h-4" /> DATA PERSONAL</h2>
                 <div className="grid grid-cols-2 gap-x-12 gap-y-2 px-6">
@@ -653,7 +641,6 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Performance Indicators */}
               <section className="mb-6 grid grid-cols-1 gap-6">
                 <div>
                   <h3 className="text-[10px] font-black uppercase text-accent mb-2 tracking-widest flex items-center gap-2"><Activity className="w-4 h-4" /> PERFORMANCE INDICATORS</h3>
@@ -680,9 +667,9 @@ export default function MasterDataPage() {
                         )}
                         {selectedReport?.kategori === 'Staf' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
                             <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">SAP</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.sapAchieve}</TableCell></TableRow>
                             <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.coachingAchieve}</TableCell></TableRow>
                           </>
                         )}
                         <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Pelanggaran</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className="py-0 h-8 text-red-700">{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
@@ -691,7 +678,6 @@ export default function MasterDataPage() {
                   </div>
                 </div>
 
-                {/* Health Indicators */}
                 <div>
                   <h3 className="text-[10px] font-black uppercase text-blue-700 mb-2 tracking-widest flex items-center gap-2"><HeartPulse className="w-4 h-4" /> HEALTH INDICATORS</h3>
                   <div className="border rounded-xl overflow-hidden shadow-sm">
@@ -707,7 +693,6 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Concern & Observasi */}
               <section className="mb-6">
                 <h2 className="bg-red-50 text-red-700 border-l-4 border-red-700 px-3 py-1 font-black text-[11px] uppercase mb-3 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> CONCERN & OBSERVASI</h2>
                 <div className="grid grid-cols-12 gap-4 bg-red-50/10 p-4 rounded-xl border border-red-100">
@@ -724,7 +709,6 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Program Pengembangan */}
               <section className="mb-8">
                 <h2 className="bg-blue-50 text-blue-700 border-l-4 border-blue-700 px-3 py-1 font-black text-[11px] uppercase mb-3 flex items-center gap-2"><Lightbulb className="w-4 h-4" /> PROGRAM PENGEMBANGAN</h2>
                 <div className="grid grid-cols-2 gap-4">
@@ -739,7 +723,6 @@ export default function MasterDataPage() {
                 </div>
               </section>
 
-              {/* Tanda Tangan */}
               <div className="mt-auto pt-8 border-t-2 grid grid-cols-3 gap-6 text-center">
                 <div className="flex flex-col items-center">
                   <p className="text-[10px] font-black uppercase mb-1 italic">Disusun Oleh:</p>
