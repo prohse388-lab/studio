@@ -173,6 +173,160 @@ const HSE_OFFICER_HEADERS = [
   "Bulan", "Tahun"
 ];
 
+const INITIAL_FORM_STATE: EmployeeSafety = {
+  nik: '', nama: '', dept: '', jabatan: '', kategori: 'Staf',
+  absenTarget: '0', absenAktual: '0', absenAchieve: '100%',
+  injuryTarget: '0', injuryAktual: '0', injuryAchieve: '100%',
+  yellowCardTarget: '0', yellowCardAktual: '0', yellowCardAchieve: '100%',
+  sapTarget: '0', sapAktual: '0', sapAchieve: '100%',
+  p5mTarget: '0', p5mAktual: '0', p5mAchieve: '100%',
+  coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
+  pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
+  pk2bTarget: '0', pk2bAktual: '0', pk2bAchieve: '100%',
+  safetyTalkTarget: '0', safetyTalkAktual: '0', safetyTalkAchieve: '100%',
+  rccsTarget: '0', rccsAktual: '0', rccsAchieve: '100%',
+  bmiTarget: 'Normal', bmiAktual: '22', bmiAchieve: '100%',
+  sportTarget: '12', sportAktual: '12', sportAchieve: '100%',
+  smokeTarget: 'Tidak', smokeAktual: 'Tidak', smokeAchieve: '100%',
+  catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
+  devPelatihan: '', devCoaching: '',
+  bulan: '', tahun: ''
+};
+
+// Sub-komponen untuk Form agar performa input lancar (tidak re-render seluruh tabel saat mengetik)
+function EmployeeEditForm({ 
+  initialData, 
+  activeTab, 
+  onSave, 
+  onCancel 
+}: { 
+  initialData: EmployeeSafety, 
+  activeTab: KategoriKaryawan,
+  onSave: (data: EmployeeSafety) => void,
+  onCancel: () => void
+}) {
+  const [localFormData, setLocalFormData] = useState<EmployeeSafety>(initialData);
+
+  const updateField = (field: keyof EmployeeSafety, value: string) => {
+    setLocalFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const FieldGroup = ({ title, children, icon: Icon }: { title: string, children: React.ReactNode, icon: any }) => (
+    <div className="space-y-4 p-5 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-all">
+      <h3 className="text-xs font-black uppercase text-primary tracking-widest flex items-center gap-2 pb-2 border-b">
+        <Icon className="w-4 h-4" /> {title}
+      </h3>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {children}
+      </div>
+    </div>
+  );
+
+  const IndicatorInputs = ({ label, target, aktual, achieve, prefix }: { label: string, target: string, aktual: string, achieve: string, prefix: string }) => (
+    <div className="md:col-span-3 grid grid-cols-3 gap-3 items-end">
+      <div className="space-y-1">
+        <Label className="text-[10px] font-black uppercase text-muted-foreground">{label} (Target)</Label>
+        <Input 
+          className="h-9 rounded-xl font-bold" 
+          value={target} 
+          onChange={e => updateField(`${prefix}Target` as keyof EmployeeSafety, e.target.value)} 
+        />
+      </div>
+      <div className="space-y-1">
+        <Label className="text-[10px] font-black uppercase text-muted-foreground">{label} (Aktual)</Label>
+        <Input 
+          className="h-9 rounded-xl font-bold" 
+          value={aktual} 
+          onChange={e => updateField(`${prefix}Aktual` as keyof EmployeeSafety, e.target.value)} 
+        />
+      </div>
+      <div className="space-y-1">
+        <Label className="text-[10px] font-black uppercase text-muted-foreground">{label} (Achieve)</Label>
+        <Input 
+          className="h-9 rounded-xl font-bold" 
+          value={achieve} 
+          onChange={e => updateField(`${prefix}Achieve` as keyof EmployeeSafety, e.target.value)} 
+        />
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <ScrollArea className="flex-1 px-6">
+        <div className="space-y-8 pb-10">
+          <FieldGroup title="Informasi Dasar" icon={User}>
+            <div className="space-y-1"><Label className="text-[10px] font-black uppercase">NIK</Label><Input className="rounded-xl h-10 font-bold" value={localFormData.nik} onChange={e => updateField('nik', e.target.value)} /></div>
+            <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Nama Lengkap</Label><Input className="rounded-xl h-10 font-bold" value={localFormData.nama} onChange={e => updateField('nama', e.target.value)} /></div>
+            <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Departemen</Label><Input className="rounded-xl h-10 font-bold" value={localFormData.dept} onChange={e => updateField('dept', e.target.value)} /></div>
+            <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Jabatan</Label><Input className="rounded-xl h-10 font-bold" value={localFormData.jabatan} onChange={e => updateField('jabatan', e.target.value)} /></div>
+            <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Bulan (e.g. Januari)</Label><Input className="rounded-xl h-10 font-bold" value={localFormData.bulan} onChange={e => updateField('bulan', e.target.value)} /></div>
+            <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Tahun (e.g. 2024)</Label><Input className="rounded-xl h-10 font-bold" value={localFormData.tahun} onChange={e => updateField('tahun', e.target.value)} /></div>
+          </FieldGroup>
+
+          <FieldGroup title="Indikator Keselamatan (Safety)" icon={Activity}>
+            <IndicatorInputs label="Absensi Sakit" target={localFormData.absenTarget} aktual={localFormData.absenAktual} achieve={localFormData.absenAchieve} prefix="absen" />
+            <IndicatorInputs label="Injury / Damage" target={localFormData.injuryTarget} aktual={localFormData.injuryAktual} achieve={localFormData.injuryAchieve} prefix="injury" />
+            
+            {activeTab === 'Non Staf' && (
+              <>
+                <IndicatorInputs label="Yellow Card" target={localFormData.yellowCardTarget} aktual={localFormData.yellowCardAktual} achieve={localFormData.yellowCardAchieve} prefix="yellowCard" />
+                <IndicatorInputs label="P5M" target={localFormData.p5mTarget} aktual={localFormData.p5mAktual} achieve={localFormData.p5mAchieve} prefix="p5m" />
+                <IndicatorInputs label="Coaching" target={localFormData.coachingTarget} aktual={localFormData.coachingAktual} achieve={localFormData.coachingAchieve} prefix="coaching" />
+              </>
+            )}
+            {activeTab === 'HSE Officer' && (
+              <>
+                <IndicatorInputs label="PK2B" target={localFormData.pk2bTarget} aktual={localFormData.pk2bAktual} achieve={localFormData.pk2bAchieve} prefix="pk2b" />
+                <IndicatorInputs label="Safety Talk" target={localFormData.safetyTalkTarget} aktual={localFormData.safetyTalkAktual} achieve={localFormData.safetyTalkAchieve} prefix="safetyTalk" />
+                <IndicatorInputs label="RCCS" target={localFormData.rccsTarget} aktual={localFormData.rccsAktual} achieve={localFormData.rccsAchieve} prefix="rccs" />
+              </>
+            )}
+            {activeTab === 'Staf' && (
+              <>
+                <IndicatorInputs label="SAP" target={localFormData.sapTarget} aktual={localFormData.sapAktual} achieve={localFormData.sapAchieve} prefix="sap" />
+                <IndicatorInputs label="P5M" target={localFormData.p5mTarget} aktual={localFormData.p5mAktual} achieve={localFormData.p5mAchieve} prefix="p5m" />
+                <IndicatorInputs label="Coaching" target={localFormData.coachingTarget} aktual={localFormData.coachingAktual} achieve={localFormData.coachingAchieve} prefix="coaching" />
+              </>
+            )}
+            <IndicatorInputs label="Pelanggaran" target={localFormData.pelanggaranTarget} aktual={localFormData.pelanggaranAktual} achieve={localFormData.pelanggaranAchieve} prefix="pelanggaran" />
+          </FieldGroup>
+
+          <FieldGroup title="Indikator Kesehatan (Health)" icon={HeartPulse}>
+            <IndicatorInputs label="BMI (Body Mass Index)" target={localFormData.bmiTarget} aktual={localFormData.bmiAktual} achieve={localFormData.bmiAchieve} prefix="bmi" />
+            <IndicatorInputs label="Olahraga (Sesi)" target={localFormData.sportTarget} aktual={localFormData.sportAktual} achieve={localFormData.sportAchieve} prefix="sport" />
+            <IndicatorInputs label="Bebas Rokok" target={localFormData.smokeTarget} aktual={localFormData.smokeAktual} achieve={localFormData.smokeAchieve} prefix="smoke" />
+          </FieldGroup>
+
+          <FieldGroup title="Concern & Observasi" icon={AlertTriangle}>
+            <div className="md:col-span-3 space-y-4">
+              <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Catatan Kejadian</Label><Input className="rounded-xl h-10" value={localFormData.catatanKejadian} onChange={e => updateField('catatanKejadian', e.target.value)} /></div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Analisis / Keterangan</Label><Input className="rounded-xl h-10" value={localFormData.catatanKeterangan} onChange={e => updateField('catatanKeterangan', e.target.value)} /></div>
+                <div className="space-y-1"><Label className="text-[10px] font-black uppercase text-primary">Performa Akhir (Achieve)</Label><Input className="rounded-xl h-10 font-black text-primary border-primary/40" value={localFormData.catatanAchieve} onChange={e => updateField('catatanAchieve', e.target.value)} /></div>
+              </div>
+            </div>
+          </FieldGroup>
+
+          <FieldGroup title="Program Pengembangan" icon={Lightbulb}>
+            <div className="md:col-span-3 grid grid-cols-2 gap-4">
+              <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Pelatihan</Label><Input className="rounded-xl h-10" value={localFormData.devPelatihan} onChange={e => updateField('devPelatihan', e.target.value)} /></div>
+              <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Coaching Development</Label><Input className="rounded-xl h-10" value={localFormData.devCoaching} onChange={e => updateField('devCoaching', e.target.value)} /></div>
+            </div>
+          </FieldGroup>
+        </div>
+      </ScrollArea>
+
+      <DialogFooter className="p-6 border-t bg-muted/20">
+        <Button variant="ghost" className="rounded-xl font-bold" onClick={onCancel}>Batal</Button>
+        <Button className="rounded-xl font-black px-12 shadow-xl shadow-primary/20 flex items-center gap-2" onClick={() => onSave(localFormData)}>
+          <Save className="w-4 h-4" /> SIMPAN PERUBAHAN DATA
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
 export default function MasterDataPage() {
   const db = useFirestore();
   const { toast } = useToast();
@@ -187,26 +341,7 @@ export default function MasterDataPage() {
   const [selectedReport, setSelectedReport] = useState<EmployeeSafety | null>(null);
   const [activeTab, setActiveTab] = useState<KategoriKaryawan>('Staf');
   const [logoError, setLogoError] = useState(false);
-  
-  const [formData, setFormData] = useState<EmployeeSafety>({
-    nik: '', nama: '', dept: '', jabatan: '', kategori: 'Staf',
-    absenTarget: '0', absenAktual: '0', absenAchieve: '100%',
-    injuryTarget: '0', injuryAktual: '0', injuryAchieve: '100%',
-    yellowCardTarget: '0', yellowCardAktual: '0', yellowCardAchieve: '100%',
-    sapTarget: '0', sapAktual: '0', sapAchieve: '100%',
-    p5mTarget: '0', p5mAktual: '0', p5mAchieve: '100%',
-    coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
-    pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
-    pk2bTarget: '0', pk2bAktual: '0', pk2bAchieve: '100%',
-    safetyTalkTarget: '0', safetyTalkAktual: '0', safetyTalkAchieve: '100%',
-    rccsTarget: '0', rccsAktual: '0', rccsAchieve: '100%',
-    bmiTarget: 'Normal', bmiAktual: '22', bmiAchieve: '100%',
-    sportTarget: '12', sportAktual: '12', sportAchieve: '100%',
-    smokeTarget: 'Tidak', smokeAktual: 'Tidak', smokeAchieve: '100%',
-    catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
-    devPelatihan: '', devCoaching: '',
-    bulan: '', tahun: ''
-  });
+  const [editingItem, setEditingItem] = useState<EmployeeSafety | null>(null);
 
   const employeesQuery = useMemoFirebase(() => {
     return query(collection(db, 'employees'), orderBy('nik', 'asc'));
@@ -221,17 +356,17 @@ export default function MasterDataPage() {
     setLogoError(false);
   }, [settingsData?.companyLogoUrl]);
 
-  const handleSave = () => {
-    const dataToSave = { ...formData, kategori: activeTab };
-    if (formData.id) {
-      updateDocumentNonBlocking(doc(db, 'employees', formData.id), dataToSave);
+  const handleSave = (dataToSave: EmployeeSafety) => {
+    const finalData = { ...dataToSave, kategori: activeTab };
+    if (finalData.id) {
+      updateDocumentNonBlocking(doc(db, 'employees', finalData.id), finalData);
       toast({ title: "Berhasil", description: "Data berhasil diperbarui." });
     } else {
-      addDocumentNonBlocking(collection(db, 'employees'), dataToSave);
+      addDocumentNonBlocking(collection(db, 'employees'), finalData);
       toast({ title: "Berhasil", description: `Data baru telah ditambahkan ke kategori ${activeTab}.` });
     }
     setIsAddOpen(false);
-    resetForm();
+    setEditingItem(null);
   };
 
   const handleDelete = (id?: string) => {
@@ -251,28 +386,6 @@ export default function MasterDataPage() {
       dataToDelete.forEach(item => { if (item.id) deleteDocumentNonBlocking(doc(db, 'employees', item.id)); });
       toast({ title: "Selesai", description: `Data kategori ${activeTab} telah dibersihkan.` });
     }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      nik: '', nama: '', dept: '', jabatan: '', kategori: activeTab,
-      absenTarget: '0', absenAktual: '0', absenAchieve: '100%',
-      injuryTarget: '0', injuryAktual: '0', injuryAchieve: '100%',
-      yellowCardTarget: '0', yellowCardAktual: '0', yellowCardAchieve: '100%',
-      sapTarget: '0', sapAktual: '0', sapAchieve: '100%',
-      p5mTarget: '0', p5mAktual: '0', p5mAchieve: '100%',
-      coachingTarget: '0', coachingAktual: '0', coachingAchieve: '100%',
-      pelanggaranTarget: '0', pelanggaranAktual: '0', pelanggaranAchieve: '100%',
-      pk2bTarget: '0', pk2bAktual: '0', pk2bAchieve: '100%',
-      safetyTalkTarget: '0', safetyTalkAktual: '0', safetyTalkAchieve: '100%',
-      rccsTarget: '0', rccsAktual: '0', rccsAchieve: '100%',
-      bmiTarget: 'Normal', bmiAktual: '22', bmiAchieve: '100%',
-      sportTarget: '12', sportAktual: '12', sportAchieve: '100%',
-      smokeTarget: 'Tidak', smokeAktual: 'Tidak', smokeAchieve: '100%',
-      catatanKejadian: '', catatanAchieve: '', catatanKeterangan: '',
-      devPelatihan: '', devCoaching: '',
-      bulan: '', tahun: ''
-    });
   };
 
   const filteredByCategory = useMemo(() => {
@@ -383,34 +496,6 @@ export default function MasterDataPage() {
     reader.readAsBinaryString(file);
   };
 
-  const FieldGroup = ({ title, children, icon: Icon }: { title: string, children: React.ReactNode, icon: any }) => (
-    <div className="space-y-4 p-5 bg-muted/20 rounded-2xl border border-dashed hover:border-primary/30 transition-all">
-      <h3 className="text-xs font-black uppercase text-primary tracking-widest flex items-center gap-2 pb-2 border-b">
-        <Icon className="w-4 h-4" /> {title}
-      </h3>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {children}
-      </div>
-    </div>
-  );
-
-  const IndicatorInputs = ({ label, target, aktual, achieve, prefix }: { label: string, target: string, aktual: string, achieve: string, prefix: string }) => (
-    <div className="md:col-span-3 grid grid-cols-3 gap-3 items-end">
-      <div className="space-y-1">
-        <Label className="text-[10px] font-black uppercase text-muted-foreground">{label} (Target)</Label>
-        <Input className="h-9 rounded-xl font-bold" value={target} onChange={e => setFormData({...formData, [`${prefix}Target`]: e.target.value})} />
-      </div>
-      <div className="space-y-1">
-        <Label className="text-[10px] font-black uppercase text-muted-foreground">{label} (Aktual)</Label>
-        <Input className="h-9 rounded-xl font-bold" value={aktual} onChange={e => setFormData({...formData, [`${prefix}Aktual`]: e.target.value})} />
-      </div>
-      <div className="space-y-1">
-        <Label className="text-[10px] font-black uppercase text-muted-foreground">{label} (Achieve)</Label>
-        <Input className="h-9 rounded-xl font-bold" value={achieve} onChange={e => setFormData({...formData, [`${prefix}Achieve`]: e.target.value})} />
-      </div>
-    </div>
-  );
-
   const getAchieveColor = (val: string | undefined) => {
     if (!val) return 'text-gray-400';
     const upperVal = val.toUpperCase();
@@ -439,86 +524,28 @@ export default function MasterDataPage() {
           <Button variant="outline" className="rounded-xl" onClick={handleDownloadTemplate}><FileSpreadsheet className="h-4 w-4 mr-2" /> Template</Button>
           <Button variant="outline" className="rounded-xl" onClick={() => fileInputRef.current?.click()} disabled={isImporting}><FileUp className="h-4 w-4 mr-2" /> Impor</Button>
           <Button variant="destructive" className="rounded-xl font-bold" onClick={handleDeleteAllCategory}><Trash2 className="h-4 w-4 mr-2" /> Hapus Tab</Button>
-          <Dialog open={isAddOpen} onOpenChange={(val) => { setIsAddOpen(val); if(!val) resetForm(); }}>
-            <DialogTrigger asChild><Button className="rounded-xl shadow-lg font-bold"><Plus className="h-4 w-4 mr-2" /> Tambah Data</Button></DialogTrigger>
+          <Dialog open={isAddOpen} onOpenChange={(val) => { setIsAddOpen(val); if(!val) { setEditingItem(null); } }}>
+            <DialogTrigger asChild>
+              <Button className="rounded-xl shadow-lg font-bold" onClick={() => setEditingItem(INITIAL_FORM_STATE)}>
+                <Plus className="h-4 w-4 mr-2" /> Tambah Data
+              </Button>
+            </DialogTrigger>
             <DialogContent className="max-w-4xl max-h-[95vh] flex flex-col p-0 overflow-hidden bg-white">
               <DialogHeader className="p-6 pb-2">
                 <DialogTitle className="text-2xl font-black uppercase flex items-center gap-2">
-                  <Edit2 className="w-6 h-6 text-primary" /> {formData.id ? 'Edit Data Rapor' : 'Input Data Rapor'} : {activeTab}
+                  <Edit2 className="w-6 h-6 text-primary" /> {editingItem?.id ? 'Edit Data Rapor' : 'Input Data Rapor'} : {activeTab}
                 </DialogTitle>
                 <DialogDescription className="font-medium italic">Silakan perbarui atau lengkapi seluruh indikator performa HSE di bawah ini.</DialogDescription>
               </DialogHeader>
               
-              <ScrollArea className="flex-1 px-6">
-                <div className="space-y-8 pb-10">
-                  <FieldGroup title="Informasi Dasar" icon={User}>
-                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">NIK</Label><Input className="rounded-xl h-10 font-bold" value={formData.nik} onChange={e => setFormData({...formData, nik: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Nama Lengkap</Label><Input className="rounded-xl h-10 font-bold" value={formData.nama} onChange={e => setFormData({...formData, nama: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Departemen</Label><Input className="rounded-xl h-10 font-bold" value={formData.dept} onChange={e => setFormData({...formData, dept: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Jabatan</Label><Input className="rounded-xl h-10 font-bold" value={formData.jabatan} onChange={e => setFormData({...formData, jabatan: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Bulan (e.g. Januari)</Label><Input className="rounded-xl h-10 font-bold" value={formData.bulan} onChange={e => setFormData({...formData, bulan: e.target.value})} /></div>
-                    <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Tahun (e.g. 2024)</Label><Input className="rounded-xl h-10 font-bold" value={formData.tahun} onChange={e => setFormData({...formData, tahun: e.target.value})} /></div>
-                  </FieldGroup>
-
-                  <FieldGroup title="Indikator Keselamatan (Safety)" icon={Activity}>
-                    <IndicatorInputs label="Absensi Sakit" target={formData.absenTarget} aktual={formData.absenAktual} achieve={formData.absenAchieve} prefix="absen" />
-                    <IndicatorInputs label="Injury / Damage" target={formData.injuryTarget} aktual={formData.injuryAktual} achieve={formData.injuryAchieve} prefix="injury" />
-                    
-                    {activeTab === 'Non Staf' && (
-                      <>
-                        <IndicatorInputs label="Yellow Card" target={formData.yellowCardTarget} aktual={formData.yellowCardAktual} achieve={formData.yellowCardAchieve} prefix="yellowCard" />
-                        <IndicatorInputs label="P5M" target={formData.p5mTarget} aktual={formData.p5mAktual} achieve={formData.p5mAchieve} prefix="p5m" />
-                        <IndicatorInputs label="Coaching" target={formData.coachingTarget} aktual={formData.coachingAktual} achieve={formData.coachingAchieve} prefix="coaching" />
-                      </>
-                    )}
-                    {activeTab === 'HSE Officer' && (
-                      <>
-                        <IndicatorInputs label="PK2B" target={formData.pk2bTarget} aktual={formData.pk2bAktual} achieve={formData.pk2bAchieve} prefix="pk2b" />
-                        <IndicatorInputs label="Safety Talk" target={formData.safetyTalkTarget} aktual={formData.safetyTalkAktual} achieve={formData.safetyTalkAchieve} prefix="safetyTalk" />
-                        <IndicatorInputs label="RCCS" target={formData.rccsTarget} aktual={formData.rccsAktual} achieve={formData.rccsAchieve} prefix="rccs" />
-                      </>
-                    )}
-                    {activeTab === 'Staf' && (
-                      <>
-                        <IndicatorInputs label="SAP" target={formData.sapTarget} aktual={formData.sapAktual} achieve={formData.sapAchieve} prefix="sap" />
-                        <IndicatorInputs label="P5M" target={formData.p5mTarget} aktual={formData.p5mAktual} achieve={formData.p5mAchieve} prefix="p5m" />
-                        <IndicatorInputs label="Coaching" target={formData.coachingTarget} aktual={formData.coachingAktual} achieve={formData.coachingAchieve} prefix="coaching" />
-                      </>
-                    )}
-                    <IndicatorInputs label="Pelanggaran" target={formData.pelanggaranTarget} aktual={formData.pelanggaranAktual} achieve={formData.pelanggaranAchieve} prefix="pelanggaran" />
-                  </FieldGroup>
-
-                  <FieldGroup title="Indikator Kesehatan (Health)" icon={HeartPulse}>
-                    <IndicatorInputs label="BMI (Body Mass Index)" target={formData.bmiTarget} aktual={formData.bmiAktual} achieve={formData.bmiAchieve} prefix="bmi" />
-                    <IndicatorInputs label="Olahraga (Sesi)" target={formData.sportTarget} aktual={formData.sportAktual} achieve={formData.sportAchieve} prefix="sport" />
-                    <IndicatorInputs label="Bebas Rokok" target={formData.smokeTarget} aktual={formData.smokeAktual} achieve={formData.smokeAchieve} prefix="smoke" />
-                  </FieldGroup>
-
-                  <FieldGroup title="Concern & Observasi" icon={AlertTriangle}>
-                    <div className="md:col-span-3 space-y-4">
-                      <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Catatan Kejadian</Label><Input className="rounded-xl h-10" value={formData.catatanKejadian} onChange={e => setFormData({...formData, catatanKejadian: e.target.value})} /></div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Analisis / Keterangan</Label><Input className="rounded-xl h-10" value={formData.catatanKeterangan} onChange={e => setFormData({...formData, catatanKeterangan: e.target.value})} /></div>
-                        <div className="space-y-1"><Label className="text-[10px] font-black uppercase text-primary">Performa Akhir (Achieve)</Label><Input className="rounded-xl h-10 font-black text-primary border-primary/40" value={formData.catatanAchieve} onChange={e => setFormData({...formData, catatanAchieve: e.target.value})} /></div>
-                      </div>
-                    </div>
-                  </FieldGroup>
-
-                  <FieldGroup title="Program Pengembangan" icon={Lightbulb}>
-                    <div className="md:col-span-3 grid grid-cols-2 gap-4">
-                      <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Pelatihan</Label><Input className="rounded-xl h-10" value={formData.devPelatihan} onChange={e => setFormData({...formData, devPelatihan: e.target.value})} /></div>
-                      <div className="space-y-1"><Label className="text-[10px] font-black uppercase">Coaching Development</Label><Input className="rounded-xl h-10" value={formData.devCoaching} onChange={e => setFormData({...formData, devCoaching: e.target.value})} /></div>
-                    </div>
-                  </FieldGroup>
-                </div>
-              </ScrollArea>
-
-              <DialogFooter className="p-6 border-t bg-muted/20">
-                <Button variant="ghost" className="rounded-xl font-bold" onClick={() => setIsAddOpen(false)}>Batal</Button>
-                <Button className="rounded-xl font-black px-12 shadow-xl shadow-primary/20 flex items-center gap-2" onClick={handleSave}>
-                  <Save className="w-4 h-4" /> SIMPAN PERUBAHAN DATA
-                </Button>
-              </DialogFooter>
+              {editingItem && (
+                <EmployeeEditForm 
+                  initialData={editingItem} 
+                  activeTab={activeTab} 
+                  onSave={handleSave} 
+                  onCancel={() => { setIsAddOpen(false); setEditingItem(null); }} 
+                />
+              )}
             </DialogContent>
           </Dialog>
         </div>
@@ -536,7 +563,7 @@ export default function MasterDataPage() {
             <Table className={activeTab === 'Non Staf' ? "min-w-[4200px]" : activeTab === 'HSE Officer' ? "min-w-[3800px]" : "min-w-[2500px]"}>
               <TableHeader className="bg-muted/30">
                 <TableRow className="text-[10px] font-black uppercase">
-                  <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95">Aksi</TableHead>
+                  <TableHead className="w-[80px] border-r text-center sticky left-0 z-20 bg-muted/95">Aksi</TableHead>
                   {(activeTab === 'Non Staf' ? NON_STAF_HEADERS : activeTab === 'HSE Officer' ? HSE_OFFICER_HEADERS : STAF_HEADERS).map((h, i) => (
                     <TableHead key={i}>{h}</TableHead>
                   ))}
@@ -547,14 +574,14 @@ export default function MasterDataPage() {
                   <TableRow><TableCell colSpan={50} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
                 ) : filteredData.map((item) => (
                   <TableRow key={item.id} className="text-[11px]">
-                    <TableCell className="border-r text-center bg-muted/5 sticky left-0 z-10 w-[120px]">
+                    <TableCell className="border-r text-center bg-muted/5 sticky left-0 z-10 w-[80px]">
                       <div className="flex justify-center gap-1">
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setSelectedReport(item); setIsReportOpen(true); }}><FileText className="h-4 w-4" /></Button>
                         <Button 
                           variant="ghost" 
                           size="icon" 
                           className="h-7 w-7 text-blue-600" 
-                          onClick={() => { setFormData(item); setIsAddOpen(true); }}
+                          onClick={() => { setEditingItem(item); setIsAddOpen(true); }}
                         >
                           <Edit2 className="h-4 w-4" />
                         </Button>
@@ -659,31 +686,31 @@ export default function MasterDataPage() {
                     <Table className="text-[10px] text-center">
                       <TableHeader className="bg-muted/50"><TableRow className="h-8"><TableHead className="text-left py-0 h-8 px-4">Indikator Keselamatan</TableHead><TableHead className="text-center py-0 h-8">Target</TableHead><TableHead className="text-center py-0 h-8">Aktual</TableHead><TableHead className="text-center py-0 h-8 font-black">Achieve</TableHead></TableRow></TableHeader>
                       <TableBody className="font-bold">
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Absensi Sakit</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.absenAchieve))}>{selectedReport?.absenAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Injury / Damage</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.injuryAchieve))}>{selectedReport?.injuryAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Absensi Sakit</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.absenAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.absenAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.absenAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Injury / Damage</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.injuryAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.injuryAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.injuryAchieve}</TableCell></TableRow>
                         
                         {selectedReport?.kategori === 'Non Staf' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.yellowCardAchieve))}>{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.p5mAchieve))}>{selectedReport?.p5mAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.coachingAchieve))}>{selectedReport?.coachingAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.yellowCardAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.yellowCardAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.p5mAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.p5mAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.p5mAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.coachingAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.coachingAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.coachingAchieve}</TableCell></TableRow>
                           </>
                         )}
                         {selectedReport?.kategori === 'HSE Officer' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">PK2B</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.pk2bAchieve))}>{selectedReport?.pk2bAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Safety Talk</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.safetyTalkAchieve))}>{selectedReport?.safetyTalkAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">RCCS</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.rccsAchieve))}>{selectedReport?.rccsAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">PK2B</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.pk2bAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.pk2bAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.pk2bAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Safety Talk</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.safetyTalkAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.safetyTalkAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.safetyTalkAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">RCCS</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.rccsAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.rccsAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.rccsAchieve}</TableCell></TableRow>
                           </>
                         )}
                         {selectedReport?.kategori === 'Staf' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">SAP</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.sapAchieve))}>{selectedReport?.sapAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.p5mAchieve))}>{selectedReport?.p5mAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.coachingAchieve))}>{selectedReport?.coachingAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">SAP</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.sapAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.sapAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.sapAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.p5mAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.p5mAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.p5mAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.coachingAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.coachingAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.coachingAchieve}</TableCell></TableRow>
                           </>
                         )}
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Pelanggaran</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.pelanggaranAchieve))}>{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Pelanggaran</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.pelanggaranAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.pelanggaranAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
                       </TableBody>
                     </Table>
                   </div>
@@ -695,9 +722,9 @@ export default function MasterDataPage() {
                     <Table className="text-[10px] text-center">
                       <TableHeader className="bg-blue-50/50"><TableRow className="h-8"><TableHead className="text-left py-0 h-8 px-4">Kesehatan</TableHead><TableHead className="text-center py-0 h-8">Target</TableHead><TableHead className="text-center py-0 h-8">Aktual</TableHead><TableHead className="text-center py-0 h-8 font-black">Achieve</TableHead></TableRow></TableHeader>
                       <TableBody className="font-bold">
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">BMI (Body Mass Index)</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.bmiAchieve))}>{selectedReport?.bmiAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Olahraga (Sesi)</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.sportAchieve))}>{selectedReport?.sportAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Bebas Rokok</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", getAchieveColor(selectedReport?.smokeAchieve))}>{selectedReport?.smokeAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">BMI (Body Mass Index)</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.bmiAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.bmiAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.bmiAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Olahraga (Sesi)</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.sportAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.sportAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.sportAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Bebas Rokok</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeAktual}</TableCell><TableCell className={cn("py-0 h-8 font-black", (selectedReport?.smokeAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.smokeAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.smokeAchieve}</TableCell></TableRow>
                       </TableBody>
                     </Table>
                   </div>
@@ -715,7 +742,7 @@ export default function MasterDataPage() {
                   </div>
                   <div className="col-span-4 text-right border-l pl-4 border-red-200">
                     <p className="text-[10px] font-black uppercase text-red-900 mb-1">Performa Akhir</p>
-                    <div className={cn("text-2xl font-black", getAchieveColor(selectedReport?.catatanAchieve))}>{selectedReport?.catatanAchieve || '-'}</div>
+                    <div className={cn("text-2xl font-black", (selectedReport?.catatanAchieve?.toUpperCase() === 'TERCAPAI' || (parseFloat(selectedReport?.catatanAchieve?.replace('%','') || '0') >= 100)) ? 'text-green-600' : 'text-red-600')}>{selectedReport?.catatanAchieve || '-'}</div>
                   </div>
                 </div>
               </section>
