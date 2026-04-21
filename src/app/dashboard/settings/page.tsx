@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -177,15 +178,19 @@ export default function SettingsPage() {
   };
 
   const handleDeleteUser = (uid: string) => {
+    if (!uid) return;
     if (uid === currentUser?.uid) {
       toast({ title: "Gagal", description: "Anda tidak bisa menghapus akun Anda sendiri.", variant: "destructive" });
       return;
     }
     const confirmDelete = window.confirm("Hapus pengguna ini secara permanen dari database? Akun dan status adminnya akan dihilangkan.");
     if (confirmDelete) {
+      // Hapus dari koleksi users
       deleteDocumentNonBlocking(doc(db, 'users', uid));
+      // Hapus dari koleksi roles_admin jika ada
       deleteDocumentNonBlocking(doc(db, 'roles_admin', uid));
-      toast({ title: "Terhapus", description: "Data pengguna telah dihapus dari sistem." });
+      
+      toast({ title: "Terhapus", description: "Data pengguna telah dihapus dari sistem secara permanen." });
     }
   };
 
@@ -317,7 +322,7 @@ export default function SettingsPage() {
                     <CardDescription>Pengguna dengan hak akses kontrol penuh terhadap sistem.</CardDescription>
                   </div>
                 </div>
-              </CardHeader>
+              </Header>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -334,7 +339,7 @@ export default function SettingsPage() {
                           <td className="p-4 text-center"><Badge variant="outline" className="font-mono font-bold border-primary text-primary bg-primary/5">{u.nik}</Badge></td>
                           <td className="p-4 text-right">
                             <div className="flex justify-end gap-1">
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600" onClick={() => handleEditUser(u)}><Edit2 className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600" onClick={() => handleEditUser(u)} title="Edit Profil"><Edit2 className="h-4 w-4" /></Button>
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-yellow-600" onClick={() => handleRemoveAdmin(u.id)} disabled={u.id === currentUser?.uid} title="Cabut Akses Admin"><ShieldAlert className="h-4 w-4" /></Button>
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => handleDeleteUser(u.id)} disabled={u.id === currentUser?.uid} title="Hapus User"><Trash2 className="h-4 w-4" /></Button>
                             </div>
@@ -374,7 +379,7 @@ export default function SettingsPage() {
                           <td className="p-4 text-center"><Badge variant="outline" className="font-mono font-bold">{u.nik}</Badge></td>
                           <td className="p-4 text-right">
                             <div className="flex justify-end gap-1">
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600" onClick={() => handleEditUser(u)}><Edit2 className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600" onClick={() => handleEditUser(u)} title="Edit Profil"><Edit2 className="h-4 w-4" /></Button>
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" onClick={() => handleAddAdmin(u.id)} title="Jadikan Admin"><ShieldCheck className="h-4 w-4" /></Button>
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500" onClick={() => handleDeleteUser(u.id)} title="Hapus User"><Trash2 className="h-4 w-4" /></Button>
                             </div>
@@ -422,10 +427,19 @@ export default function SettingsPage() {
                               <Button 
                                 className="rounded-xl font-black text-[10px] h-9 bg-green-600 hover:bg-green-700 shadow-md"
                                 onClick={() => handleVerifyUser(u.id)}
+                                title="Verifikasi & Berikan Akses"
                               >
                                 <CheckCircle2 className="w-4 h-4 mr-1" /> VERIFIKASI NIK
                               </Button>
-                              <Button variant="ghost" size="icon" className="h-9 w-9 text-red-500" onClick={() => handleDeleteUser(u.id)}><Trash2 className="h-4 w-4" /></Button>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="h-9 w-9 text-red-500" 
+                                onClick={() => handleDeleteUser(u.id)}
+                                title="Tolak & Hapus Permintaan"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
                             </div>
                           </td>
                         </tr>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -122,8 +123,8 @@ export default function DashboardPage() {
       );
     }
 
-    // RUANG TUNGGU untuk Karyawan tanpa NIK
-    if (!userData?.nik) {
+    // RUANG TUNGGU untuk Karyawan yang belum diverifikasi admin
+    if (userData?.verified !== true) {
       return (
         <div className="space-y-8 animate-in fade-in duration-500">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -133,7 +134,7 @@ export default function DashboardPage() {
             </div>
             <div className="bg-yellow-50 text-yellow-700 px-4 py-2 rounded-full border border-yellow-100 flex items-center gap-2">
               <Clock className="h-4 w-4" />
-              <span className="text-xs font-bold uppercase tracking-wider">Status: Menunggu Admin</span>
+              <span className="text-xs font-bold uppercase tracking-wider">Status: Menunggu Persetujuan Admin</span>
             </div>
           </div>
 
@@ -144,9 +145,9 @@ export default function DashboardPage() {
                   <UserPlus className="h-8 w-8 text-blue-600" />
                 </div>
                 <div className="space-y-4">
-                  <h2 className="text-2xl font-black text-gray-900 uppercase">Menunggu Tautan NIK</h2>
+                  <h2 className="text-2xl font-black text-gray-900 uppercase">Menunggu Tautan & Verifikasi</h2>
                   <p className="text-muted-foreground leading-relaxed">
-                    Sistem mendeteksi email Anda belum tertaut dengan NIK Karyawan di Data Master. Admin HSE perlu memverifikasi identitas Anda untuk menampilkan laporan yang sesuai.
+                    Sistem mendeteksi akun Anda ({user?.email}) dengan NIK <span className="font-bold text-primary">{userData?.nik || 'Belum Ada'}</span> sedang menunggu konfirmasi dari Admin HSE.
                   </p>
                   <div className="p-4 bg-muted/50 rounded-xl border-l-4 border-primary">
                     <p className="text-xs font-bold uppercase text-muted-foreground">ID Pendaftaran Anda:</p>
@@ -154,7 +155,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <div className="pt-4 border-t">
-                  <p className="text-xs text-muted-foreground italic">Tip: Silakan informasikan email Anda kepada Administrator HSE untuk mempercepat proses verifikasi.</p>
+                  <p className="text-xs text-muted-foreground italic">Tip: Silakan hubungi Admin HSE Anda untuk melakukan "Conteng" verifikasi pada akun Anda.</p>
                 </div>
               </CardContent>
             </Card>
@@ -164,8 +165,8 @@ export default function DashboardPage() {
                 <CardContent className="p-8 space-y-4">
                   <ShieldCheck className="h-10 w-10 opacity-50" />
                   <h3 className="text-xl font-black uppercase">Apa yang Bisa Dilakukan?</h3>
-                  <p className="text-white/80 text-sm leading-relaxed">
-                    Setelah Admin menautkan NIK Anda, halaman ini akan otomatis berubah menjadi dashboard performa pribadi. Anda akan dapat melihat statistik tahunan dan mengunduh rapor bulanan.
+                  <p className="text-white/80 text-sm leading-relaxed font-medium">
+                    Setelah Admin memverifikasi akun Anda, navigasi "Rapor Saya" dan "Statistik" akan muncul secara otomatis. Anda akan dapat memantau performa K3L Anda secara real-time.
                   </p>
                 </CardContent>
               </Card>
@@ -176,8 +177,8 @@ export default function DashboardPage() {
                     <CheckCircle className="h-6 w-6 text-green-600" />
                   </div>
                   <div>
-                    <h4 className="font-black text-green-900 uppercase text-sm">Akun Terdaftar</h4>
-                    <p className="text-xs text-green-700">Email Anda ({user?.email}) telah sukses masuk ke basis data sistem.</p>
+                    <h4 className="font-black text-green-900 uppercase text-sm">Pendaftaran Sukses</h4>
+                    <p className="text-xs text-green-700 leading-tight">Data pendaftaran Anda sudah masuk. Tinggal satu langkah lagi!</p>
                   </div>
                 </CardContent>
               </Card>
