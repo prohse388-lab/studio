@@ -430,7 +430,7 @@ export default function MasterDataPage() {
             <Table className={activeTab === 'Non Staf' ? "min-w-[4200px]" : activeTab === 'HSE Officer' ? "min-w-[3800px]" : "min-w-[2800px]"}>
               <TableHeader className="bg-muted/30">
                 <TableRow className="text-[10px] font-black uppercase">
-                  <TableHead className="w-[120px] border-r text-center sticky left-0 z-20 bg-muted/95">Aksi</TableHead>
+                  <TableHead className="w-[180px] border-r text-center sticky left-0 z-20 bg-muted/95">Aksi</TableHead>
                   {(activeTab === 'Non Staf' ? NON_STAF_HEADERS : activeTab === 'HSE Officer' ? HSE_OFFICER_HEADERS : STAF_HEADERS).map((h, i) => (
                     <TableHead key={i}>{h}</TableHead>
                   ))}
@@ -441,10 +441,17 @@ export default function MasterDataPage() {
                   <TableRow><TableCell colSpan={50} className="h-32 text-center"><Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" /></TableCell></TableRow>
                 ) : filteredData.map((item) => (
                   <TableRow key={item.id} className="text-[11px]">
-                    <TableCell className="border-r text-center bg-muted/5 sticky left-0 z-10">
+                    <TableCell className="border-r text-center bg-muted/5 sticky left-0 z-10 w-[180px]">
                       <div className="flex justify-center gap-1">
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setSelectedReport(item); setIsReportOpen(true); }}><FileText className="h-4 w-4" /></Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-blue-600" onClick={() => { setFormData(item); setIsAddOpen(true); }}><Edit2 className="h-4 w-4" /></Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="h-7 text-[10px] font-bold text-blue-600 border-blue-200" 
+                          onClick={() => { setFormData(item); setIsAddOpen(true); }}
+                        >
+                          <Edit2 className="h-3 w-3 mr-1" /> Edit Data
+                        </Button>
                         <Button variant="ghost" size="icon" className="h-7 w-7 text-red-600" onClick={() => handleDelete(item.id)}><Trash2 className="h-4 w-4" /></Button>
                       </div>
                     </TableCell>

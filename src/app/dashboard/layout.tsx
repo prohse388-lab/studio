@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -69,8 +70,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       ];
     }
     
-    // Ruang Tunggu jika belum ada NIK
-    if (!userData?.nik) {
+    // Prioritaskan Ruang Tunggu jika belum terverifikasi (tidak ada NIK)
+    if (!isUserDataLoading && !userData?.nik) {
       return [
         { label: 'Ruang Tunggu', href: '/dashboard', icon: Clock },
       ];
