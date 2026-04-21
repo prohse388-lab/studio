@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useMemo, useEffect } from 'react';
@@ -21,7 +20,7 @@ import {
   DialogContent, 
   DialogHeader, 
   DialogTitle, 
-  DialogDescription,
+  DialogDescription, 
   DialogTrigger,
   DialogFooter
 } from '@/components/ui/dialog';
@@ -69,6 +68,7 @@ import {
   updateDocumentNonBlocking,
   deleteDocumentNonBlocking
 } from '@/firebase';
+import { cn } from '@/lib/utils';
 
 type KategoriKaryawan = 'Staf' | 'Non Staf' | 'HSE Officer';
 
@@ -413,6 +413,12 @@ export default function MasterDataPage() {
     </div>
   );
 
+  const getAchieveColor = (val: string | undefined) => {
+    if (!val) return 'text-gray-400';
+    const num = parseFloat(val.replace('%', ''));
+    return num >= 100 ? 'text-green-600' : 'text-red-600';
+  };
+
   return (
     <div className="space-y-6">
       <input type="file" ref={fileInputRef} className="hidden" accept=".xlsx" onChange={handleImportExcel} />
@@ -556,43 +562,43 @@ export default function MasterDataPage() {
                     <TableCell className="italic">{item.jabatan}</TableCell>
                     {activeTab === 'Non Staf' ? (
                       <>
-                        <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center font-black text-blue-600">{item.absenAchieve}</TableCell>
-                        <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center font-black text-red-600">{item.injuryAchieve}</TableCell>
-                        <TableCell className="text-center">{item.yellowCardTarget}</TableCell><TableCell className="text-center">{item.yellowCardAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.yellowCardAchieve}</TableCell>
-                        <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.p5mAchieve}</TableCell>
-                        <TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center font-black text-green-700">{item.coachingAchieve}</TableCell>
-                        <TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center font-black text-green-700">{item.pelanggaranAchieve}</TableCell>
-                        <TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center font-black text-blue-700">{item.bmiAchieve}</TableCell>
-                        <TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center font-black text-blue-700">{item.sportAchieve}</TableCell>
-                        <TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center font-black text-blue-700">{item.smokeAchieve}</TableCell>
+                        <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.absenAchieve))}>{item.absenAchieve}</TableCell>
+                        <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.injuryAchieve))}>{item.injuryAchieve}</TableCell>
+                        <TableCell className="text-center">{item.yellowCardTarget}</TableCell><TableCell className="text-center">{item.yellowCardAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.yellowCardAchieve))}>{item.yellowCardAchieve}</TableCell>
+                        <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.p5mAchieve))}>{item.p5mAchieve}</TableCell>
+                        <TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.coachingAchieve))}>{item.coachingAchieve}</TableCell>
+                        <TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.pelanggaranAchieve))}>{item.pelanggaranAchieve}</TableCell>
+                        <TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.bmiAchieve))}>{item.bmiAchieve}</TableCell>
+                        <TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.sportAchieve))}>{item.sportAchieve}</TableCell>
+                        <TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.smokeAchieve))}>{item.smokeAchieve}</TableCell>
                         <TableCell>{item.catatanKejadian}</TableCell><TableCell className="text-center font-bold">{item.catatanAchieve}</TableCell><TableCell className="italic text-[10px]">{item.catatanKeterangan}</TableCell>
                         <TableCell>{item.devPelatihan}</TableCell><TableCell>{item.devCoaching}</TableCell><TableCell className="font-bold">{item.bulan}</TableCell><TableCell className="font-black">{item.tahun}</TableCell>
                       </>
                     ) : activeTab === 'HSE Officer' ? (
                       <>
-                        <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center font-black text-blue-600">{item.absenAchieve}</TableCell>
-                        <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center font-black text-red-600">{item.injuryAchieve}</TableCell>
-                        <TableCell className="text-center">{item.pk2bTarget}</TableCell><TableCell className="text-center">{item.pk2bAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.pk2bAchieve}</TableCell>
-                        <TableCell className="text-center">{item.safetyTalkTarget}</TableCell><TableCell className="text-center">{item.safetyTalkAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.safetyTalkAchieve}</TableCell>
-                        <TableCell className="text-center">{item.rccsTarget}</TableCell><TableCell className="text-center">{item.rccsAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.rccsAchieve}</TableCell>
-                        <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center font-black text-red-700">{item.pelanggaranAchieve}</TableCell>
-                        <TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.bmiAchieve}</TableCell>
-                        <TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.sportAchieve}</TableCell>
-                        <TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.smokeAchieve}</TableCell>
+                        <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.absenAchieve))}>{item.absenAchieve}</TableCell>
+                        <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.injuryAchieve))}>{item.injuryAchieve}</TableCell>
+                        <TableCell className="text-center">{item.pk2bTarget}</TableCell><TableCell className="text-center">{item.pk2bAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.pk2bAchieve))}>{item.pk2bAchieve}</TableCell>
+                        <TableCell className="text-center">{item.safetyTalkTarget}</TableCell><TableCell className="text-center">{item.safetyTalkAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.safetyTalkAchieve))}>{item.safetyTalkAchieve}</TableCell>
+                        <TableCell className="text-center">{item.rccsTarget}</TableCell><TableCell className="text-center">{item.rccsAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.rccsAchieve))}>{item.rccsAchieve}</TableCell>
+                        <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.pelanggaranAchieve))}>{item.pelanggaranAchieve}</TableCell>
+                        <TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.bmiAchieve))}>{item.bmiAchieve}</TableCell>
+                        <TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.sportAchieve))}>{item.sportAchieve}</TableCell>
+                        <TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.smokeAchieve))}>{item.smokeAchieve}</TableCell>
                         <TableCell>{item.catatanKejadian}</TableCell><TableCell className="text-center font-bold">{item.catatanAchieve}</TableCell><TableCell className="italic text-[10px]">{item.catatanKeterangan}</TableCell>
                         <TableCell>{item.devPelatihan}</TableCell><TableCell>{item.devCoaching}</TableCell><TableCell className="font-bold">{item.bulan}</TableCell><TableCell className="font-black">{item.tahun}</TableCell>
                       </>
                     ) : (
                       <>
-                        <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className="text-center font-black text-blue-600">{item.absenAchieve}</TableCell>
-                        <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className="text-center font-black text-red-600">{item.injuryAchieve}</TableCell>
-                        <TableCell className="text-center">{item.sapTarget}</TableCell><TableCell className="text-center">{item.sapAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.sapAchieve}</TableCell>
-                        <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.p5mAchieve}</TableCell>
-                        <TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className="text-center font-black text-green-700">{item.coachingAchieve}</TableCell>
-                        <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className="text-center font-black text-red-700">{item.pelanggaranAchieve}</TableCell>
-                        <TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.bmiAchieve}</TableCell>
-                        <TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.sportAchieve}</TableCell>
-                        <TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className="text-center font-black text-blue-700">{item.smokeAchieve}</TableCell>
+                        <TableCell className="text-center">{item.absenTarget}</TableCell><TableCell className="text-center">{item.absenAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.absenAchieve))}>{item.absenAchieve}</TableCell>
+                        <TableCell className="text-center">{item.injuryTarget}</TableCell><TableCell className="text-center">{item.injuryAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.injuryAchieve))}>{item.injuryAchieve}</TableCell>
+                        <TableCell className="text-center">{item.sapTarget}</TableCell><TableCell className="text-center">{item.sapAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.sapAchieve))}>{item.sapAchieve}</TableCell>
+                        <TableCell className="text-center">{item.p5mTarget}</TableCell><TableCell className="text-center">{item.p5mAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.p5mAchieve))}>{item.p5mAchieve}</TableCell>
+                        <TableCell className="text-center">{item.coachingTarget}</TableCell><TableCell className="text-center">{item.coachingAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.coachingAchieve))}>{item.coachingAchieve}</TableCell>
+                        <TableCell className="text-center">{item.pelanggaranTarget}</TableCell><TableCell className="text-center">{item.pelanggaranAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.pelanggaranAchieve))}>{item.pelanggaranAchieve}</TableCell>
+                        <TableCell className="text-center">{item.bmiTarget}</TableCell><TableCell className="text-center">{item.bmiAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.bmiAchieve))}>{item.bmiAchieve}</TableCell>
+                        <TableCell className="text-center">{item.sportTarget}</TableCell><TableCell className="text-center">{item.sportAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.sportAchieve))}>{item.sportAchieve}</TableCell>
+                        <TableCell className="text-center">{item.smokeTarget}</TableCell><TableCell className="text-center">{item.smokeAktual}</TableCell><TableCell className={cn("text-center font-black", getAchieveColor(item.smokeAchieve))}>{item.smokeAchieve}</TableCell>
                         <TableCell>{item.catatanKejadian}</TableCell><TableCell className="text-center font-bold">{item.catatanAchieve}</TableCell><TableCell className="italic text-[10px]">{item.catatanKeterangan}</TableCell>
                         <TableCell>{item.devPelatihan}</TableCell><TableCell>{item.devCoaching}</TableCell><TableCell className="font-bold">{item.bulan}</TableCell><TableCell className="font-black">{item.tahun}</TableCell>
                       </>
@@ -648,31 +654,31 @@ export default function MasterDataPage() {
                     <Table className="text-[10px] text-center">
                       <TableHeader className="bg-muted/50"><TableRow className="h-8"><TableHead className="text-left py-0 h-8 px-4">Indikator Keselamatan</TableHead><TableHead className="text-center py-0 h-8">Target</TableHead><TableHead className="text-center py-0 h-8">Aktual</TableHead><TableHead className="text-center py-0 h-8 font-black">Achieve</TableHead></TableRow></TableHeader>
                       <TableBody className="font-bold">
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Absensi Sakit</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenAktual}</TableCell><TableCell className="py-0 h-8 text-blue-600">{selectedReport?.absenAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Injury / Damage</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryAktual}</TableCell><TableCell className="py-0 h-8 text-red-600">{selectedReport?.injuryAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Absensi Sakit</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.absenAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.absenAchieve))}>{selectedReport?.absenAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Injury / Damage</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.injuryAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.injuryAchieve))}>{selectedReport?.injuryAchieve}</TableCell></TableRow>
                         
                         {selectedReport?.kategori === 'Non Staf' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.coachingAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Yellow Card</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.yellowCardAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.yellowCardAchieve))}>{selectedReport?.yellowCardAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.p5mAchieve))}>{selectedReport?.p5mAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.coachingAchieve))}>{selectedReport?.coachingAchieve}</TableCell></TableRow>
                           </>
                         )}
                         {selectedReport?.kategori === 'HSE Officer' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">PK2B</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.pk2bAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Safety Talk</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.safetyTalkAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">RCCS</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.rccsAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">PK2B</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pk2bAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.pk2bAchieve))}>{selectedReport?.pk2bAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Safety Talk</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.safetyTalkAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.safetyTalkAchieve))}>{selectedReport?.safetyTalkAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">RCCS</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.rccsAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.rccsAchieve))}>{selectedReport?.rccsAchieve}</TableCell></TableRow>
                           </>
                         )}
                         {selectedReport?.kategori === 'Staf' && (
                           <>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">SAP</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.sapAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.p5mAchieve}</TableCell></TableRow>
-                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className="py-0 h-8 text-green-700">{selectedReport?.coachingAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">SAP</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sapAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.sapAchieve))}>{selectedReport?.sapAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">P5M</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.p5mAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.p5mAchieve))}>{selectedReport?.p5mAchieve}</TableCell></TableRow>
+                            <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Coaching</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.coachingAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.coachingAchieve))}>{selectedReport?.coachingAchieve}</TableCell></TableRow>
                           </>
                         )}
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Pelanggaran</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className="py-0 h-8 text-red-700">{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Pelanggaran</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.pelanggaranAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.pelanggaranAchieve))}>{selectedReport?.pelanggaranAchieve}</TableCell></TableRow>
                       </TableBody>
                     </Table>
                   </div>
@@ -684,9 +690,9 @@ export default function MasterDataPage() {
                     <Table className="text-[10px] text-center">
                       <TableHeader className="bg-blue-50/50"><TableRow className="h-8"><TableHead className="text-left py-0 h-8 px-4">Kesehatan</TableHead><TableHead className="text-center py-0 h-8">Target</TableHead><TableHead className="text-center py-0 h-8">Aktual</TableHead><TableHead className="text-center py-0 h-8 font-black">Achieve</TableHead></TableRow></TableHeader>
                       <TableBody className="font-bold">
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">BMI (Body Mass Index)</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiAktual}</TableCell><TableCell className="py-0 h-8 text-blue-700">{selectedReport?.bmiAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Olahraga (Sesi)</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportAktual}</TableCell><TableCell className="py-0 h-8 text-blue-700">{selectedReport?.sportAchieve}</TableCell></TableRow>
-                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Bebas Rokok</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeAktual}</TableCell><TableCell className="py-0 h-8 text-blue-700">{selectedReport?.smokeAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">BMI (Body Mass Index)</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.bmiAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.bmiAchieve))}>{selectedReport?.bmiAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Olahraga (Sesi)</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.sportAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.sportAchieve))}>{selectedReport?.sportAchieve}</TableCell></TableRow>
+                        <TableRow className="h-8"><TableCell className="text-left py-0 h-8 px-4">Bebas Rokok</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeTarget}</TableCell><TableCell className="py-0 h-8">{selectedReport?.smokeAktual}</TableCell><TableCell className={cn("py-0 h-8", getAchieveColor(selectedReport?.smokeAchieve))}>{selectedReport?.smokeAchieve}</TableCell></TableRow>
                       </TableBody>
                     </Table>
                   </div>
@@ -704,7 +710,7 @@ export default function MasterDataPage() {
                   </div>
                   <div className="col-span-4 text-right border-l pl-4 border-red-200">
                     <p className="text-[10px] font-black uppercase text-red-900 mb-1">Performa Akhir</p>
-                    <div className="text-2xl font-black text-red-700">{selectedReport?.catatanAchieve || '-'}</div>
+                    <div className={cn("text-2xl font-black", getAchieveColor(selectedReport?.catatanAchieve))}>{selectedReport?.catatanAchieve || '-'}</div>
                   </div>
                 </div>
               </section>
