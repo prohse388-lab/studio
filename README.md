@@ -17,19 +17,28 @@ Aplikasi ini menggunakan **Firebase Spark Plan**, yang memungkinkan operasional 
     *   Penyimpanan: **10 GB**.
     *   Transfer Data: **360 MB per hari**.
 
-### 2. Skalabilitas (Blaze Plan - Pay As You Go)
+### 2. Kalkulasi Simulasi Pemakaian (Kapasitas Gratis)
+Untuk memberi gambaran seberapa besar kuota 50.000 reads/hari:
+*   Jika Anda memiliki **500 Karyawan**.
+*   Setiap karyawan melihat rapor **2 kali sehari** (Total 1.000 kunjungan).
+*   Admin melakukan update data **100 kali sehari**.
+*   **Total Pemakaian:** ~3.000 Reads & 100 Writes.
+*   **Sisa Kuota:** Anda masih memiliki **47.000 Reads** yang tidak terpakai hari itu. 
+*   *Kesimpulan: Aplikasi ini sangat aman di paket gratis untuk perusahaan menengah.*
+
+### 3. Skalabilitas (Blaze Plan - Pay As You Go)
 Jika perusahaan Anda berkembang melampaui batas di atas, Anda dapat beralih ke Blaze Plan. Biayanya sangat murah karena hanya membayar yang digunakan:
 *   Tambahan Penyimpanan: ~$0.18 per GB/bulan.
 *   Tambahan Baca: ~$0.06 per 100.000 data.
 *   Tambahan Tulis: ~$0.18 per 100.000 data.
 
 ## Fitur Utama Terpasang
-- **Dashboard Admin Dinamis**: Statistik real-time, grafik rata-rata SAP, dan tren BMI.
-- **Manajemen Data Master**: Input 38+ indikator HSE dengan filter per departemen.
-- **Sistem Verifikasi (Conteng)**: Admin mengontrol akses pendaftaran NIK karyawan.
-- **Rapor HSE Profesional**: Pratinjau otomatis dengan pewarnaan dinamis (Tercapai = Hijau, Tidak Tercapai = Merah).
-- **Ekspor PDF & Template Excel**: Memudahkan distribusi laporan fisik.
-- **Tanda Tangan Digital Persisten**: Link tanda tangan tersimpan secara global untuk validasi laporan.
+- **Dashboard Admin Dinamis**: Statistik real-time per kategori (Staf, Non Staf, HSE) dan filter departemen.
+- **Visualisasi Tren**: Grafik rata-rata SAP dan tren BMI bulanan.
+- **Sistem Verifikasi Berlapis**: Pendaftaran NIK wajib dan sistem "Conteng" (Verifikasi) manual oleh Admin.
+- **Rapor HSE Otomatis**: Pewarnaan dinamis (TERCAPAI = Hijau, TIDAK TERCAPAI = Merah) berdasarkan angka pencapaian.
+- **Keamanan Data**: Akses dibatasi ketat melalui Firestore Security Rules.
+- **Tanda Tangan & Logo**: Persistensi gambar tanda tangan digital dan logo instansi di seluruh akun.
 
 ## Keamanan Data
 Data disimpan secara aman di Google Cloud (Firebase Firestore) dengan aturan keamanan (Security Rules) yang membatasi akses hanya untuk pengguna terverifikasi dan administrator yang sah.
